@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Linili</title></head><body>
+<html data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Linili</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#151112"><link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="icon" type="image/png" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Linili"></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
@@ -1313,7 +1313,7 @@ const CFG_DEFAULT = {
   pricing:{localPct:1.4, localCapN:2000, intlPct:3.9, fxSpread:1.5, lockMins:15, t1:10, t2:25, t3:50},
   cur:{},
   partner:{name:'', type:'Sponsor bank (holds wallets and settlement accounts)', model:'share', local:25, intl:20, fx:20, payout:30, float:50, fixed:15, minimum:0, paid:'Monthly, by the 10th'},
-  features:{paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
+  features:{circles:true, safepay:true, easymode:true, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
   merchants:{linds:'live', awelen:'live', everfreshly:'live'},
   leads:{endpoint:'', popup:true},
   ussd:{code:''},
@@ -2809,7 +2809,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.']];
+  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -4180,7 +4180,7 @@ function payShell(r, inner){
     <a class="mini" href="#pay" style="font-weight:700">Top up</a></div>`;
   return `<section class="band phead"><div class="wrap"><div class="eyebrow">${h[0]}</div><h1>${h[1]}</h1><p>${h[2]}</p></div></section>
   <section class="s cpage"><div class="wrap cgrid">
-    <nav class="cside" aria-label="Pay">${PNAV.map(n=>n[0]==='g'?`<span class="grp">${n[1]}</span>`:`<a href="#${n[0]}" ${n[0]===r?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}
+    <nav class="cside" aria-label="Pay">${PNAV.filter(n=>!n[3]||feat(n[3])).map(n=>n[0]==='g'?`<span class="grp">${n[1]}</span>`:`<a href="#${n[0]}" ${n[0]===r?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}
       ${sum}<a class="cdash" href="#pricing">${ic('invoice')}Fees and limits</a></nav>
     <div class="cmain">${inner}</div>
   </div></section>`;
@@ -5665,4 +5665,605 @@ render();
 initStore();
 </script>
 
+<style>
+/* ============ Dec 2026: Circles, SafePay, Easy Mode, app install ============ */
+.hbtn svg,.listenbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.ezbtn,#installBtn{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:720px){.hbtn.ezbtn span,#installBtn span{display:none}}
+.listenbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(201,162,74,.6);background:transparent;color:var(--lemon);border-radius:999px;padding:5px 12px;font:700 13px var(--body);cursor:pointer}
+.listenbtn:hover{background:rgba(244,228,9,.08)}
+.offbar{position:sticky;top:0;z-index:60;background:var(--warn-tint);color:var(--warn);border-bottom:1px solid var(--warn);padding:8px 16px;text-align:center;font-weight:600;font-size:13.5px}
+
+/* Circles */
+.cart{width:64px;height:64px;flex:none}
+.circ .rowh{align-items:flex-start}
+.circring{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:center}
+@media (max-width:640px){.circring{grid-template-columns:1fr;justify-items:center}}
+.cring{position:relative;width:200px;height:200px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--gold,#C9A24A) 60%,transparent)}
+.cseat{--a:calc(var(--i) / var(--n) * 360deg - 90deg);position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;display:grid;place-items:center;
+  transform:rotate(var(--a)) translate(100px) rotate(calc(var(--a) * -1));background:var(--sunk);color:var(--muted);font:800 11px var(--body);border:2px solid var(--line)}
+.cseat.had{background:color-mix(in srgb,#C9A24A 25%,var(--surface));color:var(--ink);border-color:#C9A24A}
+.cseat.now{background:var(--lemon);color:#151112;border-color:#151112;box-shadow:0 0 0 4px rgba(244,228,9,.35)}
+.cseat.me{outline:2px solid var(--red);outline-offset:2px}
+.ccenter{position:absolute;inset:44px;border-radius:50%;background:var(--band);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.ccenter small{font-size:11px;color:var(--band-muted)} .ccenter b{font:800 19px var(--display);color:var(--lemon)}
+.cstat{display:flex;flex-direction:column;gap:2px} .cstat span{font-size:12.5px;color:var(--muted);font-weight:600} .cstat b{font:800 18px var(--display)}
+.cstat .fbar,.ccenter .fbar{display:block;height:6px;border-radius:9px;background:var(--sunk);overflow:hidden;max-width:260px} .cstat .fbar i{display:block;height:100%;background:#C9A24A}
+.cmembers summary{cursor:pointer;font-weight:700;padding:6px 0}
+.qrwrap{display:grid;place-items:center;background:#fff;border-radius:14px;padding:14px;border:1px solid var(--line);align-self:center}
+.qrwrap svg{width:200px;height:200px} .qrwrap.big svg{width:min(72vw,280px);height:min(72vw,280px)}
+
+/* SafePay */
+.potintro .sstep{width:56px;height:56px;border-radius:16px;background:var(--band);color:var(--lemon);display:grid;place-items:center;flex:none}
+.potintro .sstep svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;counter-reset:s}
+.stl li{position:relative;padding-top:16px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.stl li::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;border-radius:9px;background:var(--sunk)}
+.stl li.ok{color:var(--ink)} .stl li.ok::before{background:var(--good)} .stl li.bad{color:var(--bad)} .stl li.bad::before{background:var(--bad)}
+.scheck{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--good-tint);border-radius:12px;padding:10px 12px}
+.scheck.w{background:var(--warn-tint)} .scheck>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scheck .av{width:38px;height:38px;border-radius:50%;background:var(--band);color:var(--lemon);display:grid;place-items:center;font:800 13px var(--body);flex:none}
+.slinks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.slinks li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px;flex-wrap:wrap}
+.slinks li>span:first-child{display:flex;flex-direction:column;min-width:0}
+.sbadge{flex-direction:row;align-items:center;gap:14px;background:var(--band);border-color:var(--band-line);color:#fff}
+.sbadge .muted{color:var(--band-muted)}
+.sbmark{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#E9D18A,#C9A24A);color:#151112;display:grid;place-items:center;flex:none}
+.sbmark svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* Home: Only on Linili */
+.newgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.newgrid{grid-template-columns:1fr}}
+.newcard{border-top:3px solid #C9A24A}
+.newcard .more{margin-top:auto;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.newcard .more svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(180deg)}
+
+/* Easy Mode */
+.ezpage{background:var(--bg)}
+.ezwrap{max-width:720px;display:flex;flex-direction:column;gap:18px}
+.eztop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.eztop .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.ezlangs{display:flex;gap:6px;flex-wrap:wrap}
+.ezlangs button{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font:700 15px var(--body);color:var(--ink);min-height:44px}
+.ezlangs button[aria-pressed="true"]{background:var(--band);color:var(--lemon);border-color:var(--band)}
+.ezhello{display:flex;align-items:center;gap:14px}
+.ezhello img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #C9A24A}
+.ezhello div{display:flex;flex-direction:column} .ezhello b{font:800 26px var(--display)} .ezhello span{color:var(--muted);font-weight:600}
+.ezbal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--band);color:#fff;border:0;border-radius:22px;padding:22px 24px;text-align:left;cursor:pointer;border-bottom:4px solid #C9A24A}
+.ezbal>span:first-child{color:var(--band-muted);font-weight:700;font-size:16px}
+.ezbal b{font:800 clamp(40px,10vw,60px) var(--display);color:var(--lemon);font-variant-numeric:tabular-nums;line-height:1.05}
+.ezsay{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#fff;opacity:.9}
+.ezsay svg,.ezcard .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.eztiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.eztile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:170px;border-radius:22px;border:0;background:var(--c);color:#fff;cursor:pointer;padding:16px;text-align:center;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.eztile:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.eztile:last-child:nth-child(odd){grid-column:1/-1;min-height:120px;flex-direction:row}
+.ezic{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.ezic svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eztile b{font:800 24px var(--display)}
+.ezcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.ezcard h2{font:800 28px var(--display);text-align:center}
+.ezcard .cta{justify-content:center}
+.btn.big{min-height:60px;font-size:19px;padding:14px 26px;border-radius:14px}
+.ezhint{text-align:center;font-size:18px;font-weight:600;color:var(--muted);margin:0}
+.ezid{text-align:center} .ezid small{display:block;color:var(--muted);font-weight:700} .ezid b{font-size:30px;letter-spacing:.06em}
+.ezpeople{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ezpeople button,.ezpnew{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px 8px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.ezpeople span,.ezwho span{width:64px;height:64px;border-radius:50%;background:var(--c,var(--sunk));color:#fff;display:grid;place-items:center;font:800 22px var(--display)}
+.ezpnew span{width:64px;height:64px;border-radius:50%;border:2px dashed var(--muted);display:grid;place-items:center;font:300 34px var(--display)}
+.ezpeople b,.ezpnew b{font-size:17px}
+.ezwho{display:flex;align-items:center;gap:12px;justify-content:center} .ezwho b{font:800 22px var(--display)}
+.ezamt{font:800 clamp(44px,12vw,64px) var(--display);text-align:center;font-variant-numeric:tabular-nums;margin:0}
+.ezquick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ezquick button{border:2px solid #C9A24A;background:color-mix(in srgb,#C9A24A 10%,var(--surface));border-radius:12px;min-height:52px;font:800 17px var(--body);color:var(--ink)}
+.ezpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ezpad button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);font:800 26px var(--display);color:var(--ink)}
+.ezpad button:active{background:var(--line)}
+.ezwarn{text-align:center;color:var(--bad);font-weight:800;font-size:18px;margin:0}
+.ezdone{align-items:center;text-align:center}
+.ezok{width:96px;height:96px;border-radius:50%;background:var(--good);display:grid;place-items:center}
+.ezok svg{width:56px;height:56px;fill:none;stroke:#fff;stroke-width:3}
+.ezjars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ezjars button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;cursor:pointer;color:var(--ink)}
+.ezjars svg{width:70px;height:auto} .ezjars b{font-size:15px} .ezjars span{font:800 17px var(--display)}
+@media (max-width:480px){.eztile{min-height:140px}.eztile b{font-size:20px}.ezic{width:60px;height:60px}.ezpeople{grid-template-columns:repeat(2,1fr)}.ezjars{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>
+/* ============ Dec 2026: features that set Linili apart ============
+   1. Linili Circles  (#pay-circles) — rotating group savings: ajo, esusu, adashe, susu, chama.
+   2. SafePay         (#pay-safe)    — buyer protection: money is held until the buyer confirms delivery.
+   3. Easy Mode       (#easy)        — big buttons, faces, five languages and read-aloud for traders who read little.
+   4. Install as an app, and an offline notice (works once the site is served over https, e.g. on Vercel).
+   All data is kept in this browser in WALLET (lp-wallet) until the Linili backend exists.
+   BACKEND: circle contributions must sit in a protected circle account at the licence partner, never in a member's
+   wallet; SafePay holds must sit in a held-funds ledger at the partner and release only on the rules below. */
+
+Object.assign(IC, {
+  circle:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="3.5" r="1.8"/><circle cx="20.5" cy="12" r="1.8"/><circle cx="12" cy="20.5" r="1.8"/><circle cx="3.5" cy="12" r="1.8"/>',
+  safe:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.4 2.4 2 4 2s3-.6 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  speaker:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>'
+});
+
+/* ---------- Store ---------- */
+function xfNorm(){
+  if(!Array.isArray(WALLET.circles)) WALLET.circles=[];
+  if(!Array.isArray(WALLET.safe)) WALLET.safe=[];
+  if(!WALLET.safeLinks || !Array.isArray(WALLET.safeLinks)) WALLET.safeLinks=[];
+}
+xfNorm();
+const meName = () => (ACCT && ACCT.name) || 'You';
+const PERIOD = {day:DAY, week:7*DAY, month:30*DAY};
+const FREQ_LABEL = {day:'every day', week:'every week', month:'every month'};
+const FREQ_NOUN = {day:'daily', week:'weekly', month:'monthly'};
+
+/* =====================================================================
+   1. LINILI CIRCLES
+   ===================================================================== */
+const CIRCLE_TEMPLATES = [
+  ['Market ajo', 500000, 'week', 10, 'Traders in one market, paying in every market day'],
+  ['Office esusu', 5000000, 'month', 6, 'Colleagues who want a lump sum for rent or school fees'],
+  ['Family circle', 2000000, 'month', 5, 'Brothers, sisters and cousins, at home and abroad'],
+  ['Daily contribution', 100000, 'day', 30, 'A thrift collector’s daily savers, now with no cash to carry']
+];
+const circlePot = c => c.amt * c.members.length;
+const circleDue = (c, r) => new Date(new Date(c.start).getTime() + (r ?? c.round) * PERIOD[c.freq]).toISOString();
+const circleTurn = (c, r) => c.members.find(m => m.id === c.order[(r ?? c.round) % c.order.length]);
+const circleMe = c => c.members.find(m => m.me);
+const circlePaidCount = c => c.members.filter(m => c.paid[m.id]).length;
+const myTurnRound = c => c.order.indexOf(circleMe(c).id);
+const onTimeOf = m => m.onTime || 0;
+
+let CB = null; /* the circle being set up */
+const cbBlank = () => ({name:'', amt:'', freq:'week', order:'draw', members:'', start:ymd(Date.now()+DAY)});
+
+function circleCard(c){
+  const me=circleMe(c), turn=circleTurn(c), paidN=circlePaidCount(c), n=c.members.length, done=c.status==='done';
+  const myR=myTurnRound(c), myDate=circleDue(c, myR), iPaid=!!c.paid[me.id];
+  const pct=Math.round(paidN/n*100);
+  return `<article class="panel circ" data-cid="${c.id}">
+    <div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px">${esc(c.name)}</h3><span class="muted mini">${fmtN(c.amt)} ${FREQ_LABEL[c.freq]} · ${n} members · code <span class="mono">${esc(c.code)}</span></span></div>
+      ${done?'<span class="pill good">completed</span>':`<span class="pill">Round ${c.round+1} of ${n}</span>`}</div>
+    ${done?`<p class="muted">Every member has had their turn. ${fmtN(circlePot(c)*n)} went round the circle with no one holding the box.</p>`:`
+    <div class="circring">
+      <div class="cring" style="--n:${n}">${c.order.map((id,i)=>{ const m=c.members.find(x=>x.id===id); const cls=[i<c.round?'had':'', i===c.round?'now':'', m.me?'me':''].join(' ');
+        return `<span class="cseat ${cls}" style="--i:${i}" title="${esc(m.name)} · turn ${i+1}">${esc(initials(m.name))}</span>`; }).join('')}
+        <div class="ccenter"><small>This turn</small><b>${naira(circlePot(c))}</b><small>to ${esc(turn.me?'you':turn.name.split(' ')[0])}</small></div></div>
+      <div class="stack" style="gap:10px;min-width:0">
+        <div class="cstat"><span>Due</span><b>${shortDate(circleDue(c))}</b></div>
+        <div class="cstat"><span>Paid this round</span><b>${paidN} of ${n}</b><span class="fbar"><i style="width:${pct}%"></i></span></div>
+        <div class="cstat"><span>Your turn</span><b>${myR===c.round?'Now':myR<c.round?'Had it':'Round '+(myR+1)}</b><small class="muted">${myR<c.round?'Keep contributing till everyone has had theirs':shortDate(myDate)}</small></div>
+        <div class="cta">${iPaid?`<span class="pill good">${ic('check')} You have paid this round</span>`:`<button class="btn red small" type="button" data-ca="pay">Pay my ${fmtN(c.amt)}</button>`}
+          <button class="btn soft small" type="button" data-ca="invite">Invite</button>
+          ${AIDS()&&paidN<n?'<button class="btn soft small" type="button" data-ca="others">Others pay (test)</button>':''}</div>
+      </div></div>
+    <details class="cmembers"><summary>Members and payments</summary>
+      <div class="tw"><table><thead><tr><th>Member</th><th>Turn</th><th>This round</th><th>On time</th><th></th></tr></thead><tbody>
+      ${c.order.map((id,i)=>{ const m=c.members.find(x=>x.id===id), p=!!c.paid[m.id];
+        return `<tr><td><b>${esc(m.me?m.name+' (you)':m.name)}</b>${m.phone?`<span class="sub mono">${esc(m.phone)}</span>`:''}</td><td>${i+1}${i<c.round?' · had it':i===c.round?' · now':''}</td><td>${p?'<span class="pill good">paid</span>':'<span class="pill warn">not yet</span>'}</td><td>${onTimeOf(m)} of ${c.round+(p?1:0)}</td>
+          <td>${!p&&!m.me?`<button class="btn soft small" type="button" data-ca="remind" data-mid="${m.id}">Remind</button>`:''}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      ${c.history.length?`<p class="mini muted"><b>Paid out so far:</b> ${c.history.map(h=>`${esc(h.to)} ${fmtN(h.amt)} on ${shortDate(h.at)}`).join(' · ')}</p>`:''}
+    </details>`}
+  </article>`;
+}
+
+function ppCircles(){
+  if(!feat('circles')) return offPanel('Linili Circles');
+  xfNorm(); const C=WALLET.circles, s=CB||cbBlank(), live=C.filter(c=>c.status!=='done');
+  const inAll=live.reduce((a,c)=>a+c.amt*(c.round+(c.paid[circleMe(c).id]?1:0)),0);
+  return `<div class="stack" style="gap:24px">
+    <div class="panel potintro" aria-label="How circles work">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Gather your people</b><span>Friends, colleagues, traders or family. Agree the amount, how often, and who collects first.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Everyone pays in</b><span>Linili takes each contribution on the day it is due and shows the whole circle who has paid.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Each takes a turn</b><span>When everyone has paid, the full pot lands in the wallet of whoever’s turn it is. Nobody holds the box.</span></div></div></div>
+    <div class="rowh"><h2 style="font-size:26px">Your circles</h2><div class="cta"><button class="btn soft small" type="button" data-ca="join">Join with a code</button><a class="btn red small" href="#pay-circles" data-cbgo>Start a circle</a></div></div>
+    ${C.length?`${live.length?`<div class="kpis"><div class="kpi dark"><span>Circles running</span><b>${live.length}</b><small>${C.length-live.length} completed</small></div><div class="kpi"><span>You have put in</span><b>${fmtBal(inAll)}</b><small>Across your running circles</small></div><div class="kpi"><span>Coming to you</span><b>${fmtN(live.filter(c=>myTurnRound(c)>=c.round).reduce((a,c)=>a+circlePot(c),0))}</b><small>On your turns still ahead</small></div><div class="kpi"><span>Paid on time</span><b>${(()=>{ const t=live.reduce((a,c)=>a+c.round+(c.paid[circleMe(c).id]?1:0),0), o=live.reduce((a,c)=>a+onTimeOf(circleMe(c)),0); return t?Math.round(o/t*100)+'%':'—'; })()}</b><small>Your record, shown to new circles</small></div></div>`:''}
+      ${C.map(circleCard).join('')}`
+    :`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No circles yet</h3><p class="muted">Start one for your market, office or family, or join one with the code a member sent you.</p></div></div>`}
+    <form class="panel" id="cbForm" novalidate><h3 style="font-size:22px">Start a circle</h3>
+      <div class="stack" style="gap:6px"><b class="mini">Start from a common circle</b><div class="ideas">${CIRCLE_TEMPLATES.map((t,i)=>`<button type="button" data-ctpl="${i}" title="${esc(t[4])}">${ic('circle')}${esc(t[0])}</button>`).join('')}</div></div>
+      <label class="f" for="cb-n">Circle name<input id="cb-n" maxlength="40" placeholder="e.g. Balogun Market Ajo" value="${esc(s.name)}"></label>
+      <div class="fgrid"><label class="f" for="cb-a">Each person pays (₦)<input id="cb-a" type="number" min="100" step="100" value="${esc(s.amt)}"></label>
+        <label class="f" for="cb-f">How often<select id="cb-f">${Object.keys(FREQ_LABEL).map(k=>`<option value="${k}" ${s.freq===k?'selected':''}>${FREQ_LABEL[k][0].toUpperCase()+FREQ_LABEL[k].slice(1)}</option>`).join('')}</select></label>
+        <label class="f" for="cb-s">First contribution on<input id="cb-s" type="date" min="${ymd(Date.now())}" value="${esc(s.start)}"></label></div>
+      <label class="f" for="cb-m">Members, one per line: name and phone<textarea id="cb-m" rows="5" placeholder="Mama Tobi, 0803 111 2222&#10;Aisha Bello, 0805 333 4444&#10;Chuka Obi, 0817 555 6666">${esc(s.members)}</textarea><span class="hint">You are added for you. Each member gets a WhatsApp or SMS invite to accept with their PIN.</span></label>
+      <div class="stack" style="gap:6px"><b class="mini">Who collects first?</b><div class="kinds" role="radiogroup" aria-label="Payout order">
+        <label><input type="radio" name="cb-o" value="draw" ${s.order==='draw'?'checked':''}><b>Fair draw</b>Linili shuffles the order in front of everyone</label>
+        <label><input type="radio" name="cb-o" value="list" ${s.order==='list'?'checked':''}><b>As listed</b>You first, then members in the order above</label>
+        <label><input type="radio" name="cb-o" value="last" ${s.order==='last'?'checked':''}><b>Organiser last</b>Members first, you collect at the end</label></div></div>
+      <div class="callout mini" id="cbSum">${cbSummary(s)}</div>
+      <p class="err" id="cbErr" hidden></p>
+      <button class="btn red" type="submit" style="align-self:flex-start">Create circle</button></form>
+    <div class="two" style="align-items:start">
+      <div class="panel"><h3>Why circles on Linili are safer</h3><ul class="ticks">${['Contributions go into a protected circle account, never into one person’s pocket','The pot pays out by itself to whoever’s turn it is, the moment everyone has paid','Every member sees who has paid and who has not, so no one has to chase','Linili reminds late members on WhatsApp, and can take the contribution from their wallet on the due day','Each member builds an on-time record that other circles can see before they accept them'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+      <div class="panel"><h3>Ajo, esusu, adashe, susu, chama</h3><p class="muted">Whatever your people call it, it works the same way: everyone puts in the same amount, and each person takes the full pot in turn. Linili keeps the book, holds the money safely and pays out on time. Members abroad can pay in their own currency.</p>
+        <p class="note">Contributions between Linili wallets are free. A member who pays from a bank card or account pays the usual fee for that payment.</p></div></div>
+  </div>`;
+}
+function circleArt(k){
+  const seats=[0,1,2,3,4,5].map(i=>{ const a=i/6*Math.PI*2-Math.PI/2, x=40+26*Math.cos(a), y=40+26*Math.sin(a), on=k===2?i===0:k===1?i<4:false;
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${on?'#C9A24A':'var(--sunk)'}" stroke="#C9A24A" stroke-width="1.5"/>`; }).join('');
+  return `<svg class="cart" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="26" fill="none" stroke="#C9A24A" stroke-dasharray="3 4"/>${seats}<circle cx="40" cy="40" r="${k===2?11:8}" fill="${k===2?'var(--lemon)':'var(--surface)'}" stroke="#C9A24A" stroke-width="1.5"/></svg>`;
+}
+function parseMembers(txt){
+  return String(txt||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{ const [n,...r]=l.split(','); return {name:n.trim().slice(0,40), phone:r.join(',').trim().slice(0,20)}; }).filter(m=>m.name);
+}
+function cbSummary(s){
+  const n=parseMembers(s.members).length+1, a=nKobo(s.amt);
+  if(!a || n<2) return 'Add an amount and at least one other member to see how the circle will run.';
+  return `<b>${n} members × ${fmtN(a)} = ${fmtN(a*n)}</b> for each turn. The circle runs ${n} ${s.freq==='day'?'days':s.freq==='week'?'weeks':'months'}, and every member puts in ${fmtN(a*n)} in all and takes out ${fmtN(a*n)} once.`;
+}
+function readCB(){ const g=id=>{ const e=$(id); return e?e.value:''; }; const o=document.querySelector('input[name="cb-o"]:checked');
+  CB={name:g('cb-n'), amt:g('cb-a'), freq:g('cb-f')||'week', start:g('cb-s'), members:g('cb-m'), order:o?o.value:'draw'}; return CB; }
+
+function circleRelease(c){
+  /* All members have paid this round: pay the pot to whoever's turn it is, then open the next round. */
+  const turn=circleTurn(c), pot=circlePot(c);
+  c.history.push({round:c.round, to:turn.me?'You':turn.name, amt:pot, at:new Date().toISOString()});
+  if(turn.me) walletMove(pot, 'Circle payout · '+c.name, rid('CIR_'));
+  c.round++; c.paid={};
+  if(c.round>=c.members.length) c.status='done';
+  saveWallet();
+  return turn;
+}
+function wireCircles(){
+  const m=$('main'); const pg=m.querySelector('.cmain'); if(!pg) return;
+  const again=()=>refocus(()=>{ pg.innerHTML=ppCircles(); wireCircles(); });
+  const f=$('cbForm');
+  if(f){
+    f.oninput=()=>{ const s=readCB(); const sum=$('cbSum'); if(sum) sum.innerHTML=cbSummary(s); };
+    f.onchange=f.oninput;
+    f.onsubmit=e=>{ e.preventDefault(); const s=readCB(), er=$('cbErr'), bad=t=>{ er.textContent=t; er.hidden=false; };
+      const a=nKobo(s.amt), mem=parseMembers(s.members);
+      if(!s.name.trim()) return bad('Give the circle a name members will recognise.');
+      if(a<10000) return bad('Each contribution should be at least ₦100.');
+      if(!mem.length) return bad('Add at least one other member, one per line.');
+      if(mem.length>49) return bad('A circle can have up to 50 members. Start a second circle for the rest.');
+      const me={id:'me', name:meName(), phone:WALLET.id, me:true, onTime:0};
+      const others=mem.map(x=>({id:rid('m_',6), name:x.name, phone:x.phone, onTime:0}));
+      let order=[me,...others].map(x=>x.id);
+      if(s.order==='draw'){ for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; } }
+      if(s.order==='last') order=[...others.map(x=>x.id),'me'];
+      const c={id:rid('cir_',6), name:s.name.trim().slice(0,40), amt:a, freq:s.freq, start:new Date((s.start||ymd(Date.now()))+'T09:00:00').toISOString(), members:[me,...others], order, round:0, paid:{}, history:[], status:'active', code:rid('',6).toUpperCase(), at:new Date().toISOString()};
+      WALLET.circles.unshift(c); CB=null; saveWallet(); again();
+      toast(`${c.name} is set up. Invites are on their way to ${others.length} member${others.length>1?'s':''}.`);
+    };
+  }
+  pg.onclick=e=>{
+    const tp=e.target.closest('[data-ctpl]'); if(tp){ const t=CIRCLE_TEMPLATES[+tp.dataset.ctpl]; readCB(); Object.assign(CB,{name:CB.name||t[0], amt:String(t[1]/100), freq:t[2]}); again(); return; }
+    if(e.target.closest('[data-cbgo]')){ e.preventDefault(); const n=$('cb-n'); if(n){ n.scrollIntoView({behavior:'smooth',block:'center'}); n.focus({preventScroll:true}); } return; }
+    const b=e.target.closest('[data-ca]'); if(!b) return; const a=b.dataset.ca;
+    if(a==='join') return joinDrawer();
+    const card=b.closest('[data-cid]'); const c=card&&WALLET.circles.find(z=>z.id===card.dataset.cid); if(!c) return;
+    if(a==='invite'){ const t=`Join my Linili circle "${c.name}": ${fmtN(c.amt)} ${FREQ_LABEL[c.freq]}, ${c.members.length} of us, ${fmtN(circlePot(c))} for each turn. Open https://linili.io/circle/${c.code} or enter code ${c.code} in Linili Circles.`;
+      drawer(`<div class="rowh"><h2 style="font-size:24px">Invite to ${esc(c.name)}</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+        <div class="qrwrap">${qrSVG('https://linili.io/circle/'+c.code,5)}</div><p class="muted">Members scan this, or enter the code <b class="mono">${esc(c.code)}</b> in Linili Circles.</p>
+        <div class="cta"><a class="btn red" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn soft" type="button" data-cp="${esc(t)}">Copy invite</button></div>`); return; }
+    if(a==='remind'){ const mm=c.members.find(x=>x.id===b.dataset.mid); if(!mm) return; b.disabled=true; b.textContent='Reminded'; toast(`Linili has reminded ${mm.name.split(' ')[0]} on WhatsApp.`); return; }
+    if(a==='others'){ c.members.filter(x=>!x.me&&!c.paid[x.id]).forEach(x=>{ c.paid[x.id]=true; x.onTime=(x.onTime||0)+1; });
+      if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone paid. ${fmtN(circlePot(c))} is in your wallet.`:`Everyone paid. ${fmtN(circlePot(c))} went to ${t.name}.`); }
+      else { saveWallet(); again(); toast('The other members have paid. Your contribution is the last one.'); } return; }
+    if(a==='pay'){ const me=circleMe(c), g=walletGuard(c.amt);
+      if(g) return toast(g); if(WALLET.bal<c.amt) return toast('Top up your wallet first: you need '+fmtN(c.amt)+' and have '+fmtN(WALLET.bal)+'.');
+      const late=Date.now()>new Date(circleDue(c)).getTime()+DAY;
+      pinConfirm({title:'Pay into '+c.name, rows:[['Round',`${c.round+1} of ${c.members.length}`],['This turn goes to',esc(circleTurn(c).me?'You':circleTurn(c).name)],['Amount','<b>'+fmtN(c.amt)+'</b>'],['Fee','Free'],['Wallet after',fmtN(WALLET.bal-c.amt)]], btn:'Pay '+fmtN(c.amt), onOk:()=>{
+        walletMove(-c.amt, 'Circle contribution · '+c.name, rid('CIR_')); c.paid[me.id]=true; if(!late) me.onTime=(me.onTime||0)+1;
+        if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone has paid. ${fmtN(circlePot(c))} is in your wallet.`:`Paid. That completes the round, and ${fmtN(circlePot(c))} has gone to ${t.name}.`); }
+        else { saveWallet(); again(); toast(`Paid. ${c.members.length-circlePaidCount(c)} member${c.members.length-circlePaidCount(c)>1?'s':''} still to pay this round.`); } } }); return; }
+  };
+}
+function joinDrawer(){
+  drawer(`<div class="rowh"><h2 style="font-size:24px">Join a circle</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+    <form id="cjForm" class="stack" style="gap:10px" novalidate><label class="f" for="cj-c">Circle code<input id="cj-c" maxlength="8" autocomplete="off" placeholder="e.g. K7M3QX" style="text-transform:uppercase;letter-spacing:.2em"></label>
+    <p class="muted mini">The organiser can find the code under Invite. You will see the amount, the members and your turn before you accept.</p>
+    <p class="err" id="cjErr" hidden></p><button class="btn red" type="submit">Find circle</button></form>`);
+  $('cjForm').onsubmit=e=>{ e.preventDefault(); const code=$('cj-c').value.trim().toUpperCase(), er=$('cjErr');
+    if(!/^[A-Z0-9]{6}$/.test(code)){ er.textContent='Circle codes have 6 letters and numbers.'; er.hidden=false; return; }
+    if(WALLET.circles.some(c=>c.code===code)){ er.textContent='You are already in this circle.'; er.hidden=false; return; }
+    if(!AIDS()){ er.textContent='No circle has that code. Check it with the organiser.'; er.hidden=false; return; }
+    /* Test aid: any well-formed code finds a sample circle run by someone else. */
+    const names=['Mama Tobi','Aisha Bello','Chuka Obi','Funke Adeyemi','Musa Garba'];
+    const me={id:'me', name:meName(), phone:WALLET.id, me:true, onTime:0}, others=names.map(n=>({id:rid('m_',6), name:n, phone:'', onTime:1}));
+    const c={id:rid('cir_',6), name:'Ojota Traders Ajo', amt:1000000, freq:'week', start:new Date(Date.now()-7*DAY).toISOString(), members:[...others,me], order:[...others.map(x=>x.id).slice(0,1),'me',...others.map(x=>x.id).slice(1)], round:1, paid:{}, history:[{round:0,to:'Mama Tobi',amt:6000000,at:new Date(Date.now()-7*DAY).toISOString()}], status:'active', code, at:new Date().toISOString()};
+    others.slice(0,3).forEach(x=>c.paid[x.id]=true);
+    drawerUpdate(`<div class="rowh"><h2 style="font-size:24px">${esc(c.name)}</h2><button class="btn soft small" type="button" data-close>Cancel</button></div>
+      <dl class="dl"><dt>Organiser</dt><dd>${esc(others[0].name)}</dd><dt>Contribution</dt><dd><b>${fmtN(c.amt)}</b> every week</dd><dt>Members</dt><dd>${c.members.length}, including you</dd><dt>Each turn</dt><dd>${fmtN(circlePot(c))}</dd><dt>Your turn</dt><dd>Round 2 · ${shortDate(circleDue(c,1))}</dd></dl>
+      <button class="btn red" type="button" id="cjOk">Accept and join</button>`);
+    $('cjOk').onclick=()=>{ WALLET.circles.unshift(c); saveWallet(); closeDrawer(); render(); toast('You are in. Your first contribution is due '+shortDate(circleDue(c))+'.'); };
+  };
+}
+
+/* =====================================================================
+   2. SAFEPAY — buyer protection
+   ===================================================================== */
+/* Placeholder fee until it is set in Admin pricing: 1% paid by the buyer, at least ₦100 and at most ₦2,000. */
+const SAFE_FEE = {pct:1, min:10000, cap:200000, releaseDays:3};
+const safeFee = k => Math.min(SAFE_FEE.cap, Math.max(SAFE_FEE.min, Math.round(k*SAFE_FEE.pct/100)));
+const SAFE_STEPS = [['held','Paid and held'],['sent','Seller sent it'],['released','Received, seller paid']];
+let SAFE_TAB='buying';
+
+function sellerCheck(id){
+  /* BACKEND: replace with the real record of the Linili ID: verified name, joined date, completed SafePay deals and disputes. */
+  const d=String(id||'').replace(/\D/g,''); const n=+d.slice(-3)||7;
+  return {name:lookupName(d), since:2023+(n%3), deals:12+n%140, disputes:n%9===0?2:n%5===0?1:0, verified:n%4!==0};
+}
+function safeTimeline(t){
+  const at=SAFE_STEPS.findIndex(s=>s[0]===t.status);
+  if(t.status==='dispute') return `<ol class="stl"><li class="ok">Paid and held</li><li class="bad">Problem raised</li><li>Linili decides</li></ol>`;
+  if(t.status==='refunded') return `<ol class="stl"><li class="ok">Paid and held</li><li class="bad">Problem raised</li><li class="ok">Money back to buyer</li></ol>`;
+  return `<ol class="stl">${SAFE_STEPS.map((s,i)=>`<li class="${i<=at?'ok':''}">${s[1]}</li>`).join('')}</ol>`;
+}
+function safeCard(t){
+  const buy=t.role==='buyer', who=buy?t.seller:t.buyer, rel=t.sentAt?new Date(new Date(t.sentAt).getTime()+SAFE_FEE.releaseDays*DAY):null;
+  const pill={held:'<span class="pill warn">held by Linili</span>',sent:'<span class="pill warn">on its way</span>',released:'<span class="pill good">completed</span>',dispute:'<span class="pill bad">problem raised</span>',refunded:'<span class="pill">refunded</span>'}[t.status];
+  let acts='';
+  if(buy && t.status==='sent') acts=`<button class="btn red small" type="button" data-sa="release">I have it. Pay the seller</button><button class="btn soft small" type="button" data-sa="problem">Something is wrong</button>`;
+  if(buy && t.status==='held') acts=`<button class="btn soft small" type="button" data-sa="problem">Something is wrong</button>${AIDS()?'<button class="btn soft small" type="button" data-sa="tsent">Seller sends it (test)</button>':''}`;
+  if(!buy && t.status==='held') acts=`<button class="btn red small" type="button" data-sa="mark">I have sent it</button>`;
+  if(!buy && t.status==='sent' && AIDS()) acts=`<button class="btn soft small" type="button" data-sa="tconfirm">Buyer confirms (test)</button>`;
+  if(t.status==='dispute' && AIDS()) acts=`<button class="btn soft small" type="button" data-sa="tdecide" data-v="buyer">Decide for buyer (test)</button><button class="btn soft small" type="button" data-sa="tdecide" data-v="seller">Decide for seller (test)</button>`;
+  return `<article class="panel sdeal" data-sid="${t.id}">
+    <div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:19px">${esc(t.item)}</h3><span class="muted mini">${buy?'From':'To'} ${esc(who)} · <span class="mono">${esc(t.ref)}</span></span></div><div class="stack" style="gap:4px;align-items:flex-end"><b style="font:800 22px var(--display)">${fmtN(t.amt)}</b>${pill}</div></div>
+    ${safeTimeline(t)}
+    ${t.status==='sent'&&rel?`<p class="mini muted">${buy?`If you do nothing, Linili pays the seller on ${shortDate(rel.toISOString())}. Press <b>Something is wrong</b> before then if it has not arrived or is not as described.`:`Money is released when the buyer confirms, or by itself on ${shortDate(rel.toISOString())}.`}${t.note?' Delivery note: '+esc(t.note)+'.':''}</p>`:''}
+    ${t.status==='dispute'?`<p class="mini muted">Reason: ${esc(t.problem)}. The money stays held while Linili looks at both sides, usually within 2 working days.</p>`:''}
+    ${acts?`<div class="cta">${acts}</div>`:''}
+  </article>`;
+}
+function ppSafe(){
+  if(!feat('safepay')) return offPanel('SafePay');
+  xfNorm(); const T=WALLET.safe, held=T.filter(t=>t.status==='held'||t.status==='sent'||t.status==='dispute');
+  const list=T.filter(t=>SAFE_TAB==='buying'?t.role==='buyer':t.role==='seller');
+  return `<div class="stack" style="gap:24px">
+    <div class="panel potintro" aria-label="How SafePay works">
+      <div><span class="sstep">${ic('wallet')}</span><div><b><span class="num">1</span>Buyer pays Linili</b><span>The money leaves the buyer, but the seller cannot touch it yet. The seller sees it is there and safe.</span></div></div>
+      <div><span class="sstep">${ic('send')}</span><div><b><span class="num">2</span>Seller delivers</b><span>The seller sends the goods or does the job, and marks it sent with a rider or tracking note.</span></div></div>
+      <div><span class="sstep">${ic('safe')}</span><div><b><span class="num">3</span>Buyer confirms</b><span>One tap and the seller is paid at once. If it never came or is not as described, the buyer gets the money back.</span></div></div></div>
+    <div class="two" style="align-items:start">
+      <form class="panel" id="sbForm" novalidate><h3 style="font-size:22px">Pay a seller with SafePay</h3>
+        <label class="f" for="sb-id">Seller’s Linili ID or phone<input id="sb-id" inputmode="tel" placeholder="0803 000 0000"></label>
+        <div id="sbCheck"></div>
+        <label class="f" for="sb-i">What are you buying?<input id="sb-i" maxlength="60" placeholder="e.g. 2 Ankara gowns, size 12"></label>
+        <div class="fgrid"><label class="f" for="sb-a">Price (₦)<input id="sb-a" type="number" min="500" step="50"></label><label class="f" for="sb-d">Should arrive by<input id="sb-d" type="date" min="${ymd(Date.now())}" value="${ymd(Date.now()+3*DAY)}"></label></div>
+        <div class="callout mini" id="sbSum">SafePay costs 1% of the price, at least ₦100 and at most ₦2,000, paid by the buyer.</div>
+        <p class="err" id="sbErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Pay safely</button></form>
+      <div class="stack" style="gap:16px">
+        <div class="panel"><h3>Selling on Instagram, WhatsApp or TikTok?</h3><p class="muted">Make a SafePay link for an item and put it in your bio or chat. Buyers who were scared to pay a stranger pay with confidence, because their money is protected until it arrives.</p>
+          <form id="slForm" class="stack" style="gap:10px" novalidate><div class="fgrid"><label class="f" for="sl-i">Item<input id="sl-i" maxlength="60" placeholder="e.g. Shea butter, 1 kg"></label><label class="f" for="sl-a">Price (₦)<input id="sl-a" type="number" min="500" step="50"></label></div>
+          <p class="err" id="slErr" hidden></p><button class="btn soft" type="submit" style="align-self:flex-start">Make a SafePay link</button></form>
+          ${WALLET.safeLinks.length?`<ul class="slinks">${WALLET.safeLinks.slice(0,4).map(l=>`<li><span><b>${esc(l.item)}</b><span class="mini muted">${fmtN(l.amt)} · <span class="mono">linili.io/s/${esc(l.code)}</span></span></span><span class="cta" style="flex-wrap:nowrap"><button class="btn soft small" type="button" data-cp="https://linili.io/s/${esc(l.code)}">Copy</button>${AIDS()?`<button class="btn soft small" type="button" data-sl="${esc(l.code)}">A buyer pays (test)</button>`:''}</span></li>`).join('')}</ul>`:''}</div>
+        <div class="panel sbadge"><span class="sbmark">${ic('safe')}</span><div><b>SafePay seller badge</b><p class="muted mini">Sellers who complete SafePay deals without disputes get a badge on their Linili page and links, so buyers can see they deliver.</p></div></div>
+      </div></div>
+    <div class="rowh"><h2 style="font-size:26px">Your SafePay deals</h2><div class="chips" role="group" aria-label="Show">${[['buying','Buying'],['selling','Selling']].map(c=>`<button type="button" data-stab="${c[0]}" aria-pressed="${SAFE_TAB===c[0]}">${c[1]} (${T.filter(t=>t.role===(c[0]==='buying'?'buyer':'seller')).length})</button>`).join('')}</div></div>
+    ${held.length?`<div class="callout mini">${ic('safe')} <b>${fmtN(held.reduce((a,t)=>a+t.amt,0))} is held by Linili</b> across ${held.length} deal${held.length>1?'s':''}, waiting for delivery or a decision.</div>`:''}
+    ${list.length?`<div class="stack" style="gap:12px">${list.map(safeCard).join('')}</div>`:`<div class="panel"><p class="muted">${SAFE_TAB==='buying'?'Nothing bought with SafePay yet. Use the form above the next time you pay someone you have not met.':'No sales through SafePay yet. Make a link above and share it with buyers.'}</p></div>`}
+    <div class="panel"><h3>The rules, in plain words</h3><ul class="ticks">${[
+      'The seller is paid the moment the buyer presses “I have it”.',
+      `If the buyer says nothing, the seller is paid ${SAFE_FEE.releaseDays} days after marking the item sent.`,
+      'If the seller never marks it sent by the delivery date, the buyer can cancel and get everything back, fee included.',
+      'If there is a problem, the money stays held until Linili has heard from both sides and seen the evidence.',
+      'SafePay is for goods and services between people and small businesses. It does not cover payments outside Linili.'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+  </div>`;
+}
+function wireSafe(){
+  const pg=$('main').querySelector('.cmain'); if(!pg) return;
+  const again=()=>refocus(()=>{ pg.innerHTML=ppSafe(); wireSafe(); });
+  const sum=()=>{ const k=nKobo(($('sb-a')||{}).value), el=$('sbSum'); if(!el) return; el.innerHTML=k>=50000?`You pay <b>${fmtN(k+safeFee(k))}</b>: ${fmtN(k)} for the item and ${fmtN(safeFee(k))} for SafePay. The seller gets ${fmtN(k)} when you confirm it has arrived.`:'SafePay costs 1% of the price, at least ₦100 and at most ₦2,000, paid by the buyer.'; };
+  const chk=()=>{ const v=($('sb-id')||{}).value||'', el=$('sbCheck'); if(!el) return; const d=v.replace(/\D/g,'');
+    if(d.length<10){ el.innerHTML=''; return; } const s=sellerCheck(d);
+    el.innerHTML=`<div class="scheck ${s.disputes>1||!s.verified?'w':''}"><span class="av">${esc(initials(s.name))}</span><div><b>${esc(s.name)}</b> ${s.verified?'<span class="pill good">ID verified</span>':'<span class="pill warn">not verified</span>'}
+      <span class="mini muted">On Linili since ${s.since} · ${s.deals} SafePay deals · ${s.disputes?s.disputes+' upheld problem'+(s.disputes>1?'s':''):'no upheld problems'}</span></div></div>
+      ${!s.verified||s.disputes>1?`<p class="mini" style="color:var(--warn);margin:0">Take care: ${!s.verified?'this seller has not verified their identity':'buyers have had problems with this seller'}. SafePay still protects your money until you confirm.</p>`:''}`; };
+  const sb=$('sbForm'); if(sb){ sb.oninput=e=>{ if(e.target.id==='sb-id') chk(); sum(); };
+    sb.onsubmit=e=>{ e.preventDefault(); const er=$('sbErr'), bad=t=>{ er.textContent=t; er.hidden=false; };
+      const id=$('sb-id').value.replace(/\D/g,''), item=$('sb-i').value.trim(), k=nKobo($('sb-a').value), by=$('sb-d').value;
+      if(id.length<10) return bad('Enter the seller’s Linili ID, which is their phone number.');
+      if(id===String(WALLET.id).replace(/\D/g,'')) return bad('That is your own Linili ID.');
+      if(!item) return bad('Say what you are buying, so both of you agree on it.');
+      if(k<50000) return bad('SafePay is for payments of ₦500 and above.');
+      const fee=safeFee(k), tot=k+fee, g=walletGuard(tot); if(g) return bad(g);
+      if(WALLET.bal<tot) return bad('You need '+fmtN(tot)+' in your wallet and have '+fmtN(WALLET.bal)+'. Top up first.');
+      const s=sellerCheck(id);
+      pinConfirm({title:'Pay with SafePay', rows:[['Seller','<b>'+esc(s.name)+'</b> · '+esc($('sb-id').value)],['For',esc(item)],['Price',fmtN(k)],['SafePay fee',fmtN(fee)],['Total','<b>'+fmtN(tot)+'</b>'],['Arrives by',by?shortDate(by):'—']], lead:'<p class="muted">Linili holds the price until you confirm the item has arrived. The seller can see the money is there.</p>', btn:'Pay '+fmtN(tot)+' safely', onOk:()=>{
+        const ref=rid('SFP_'); walletMove(-tot, 'SafePay · '+item+' (held)', ref);
+        WALLET.safe.unshift({id:rid('sp_',6), ref, role:'buyer', seller:s.name, sellerId:id, item, amt:k, fee, by, status:'held', at:new Date().toISOString()}); saveWallet(); SAFE_TAB='buying'; again();
+        toast('Paid. Linili is holding '+fmtN(k)+' until you confirm.'); } }); }; }
+  const sl=$('slForm'); if(sl) sl.onsubmit=e=>{ e.preventDefault(); const er=$('slErr'), item=$('sl-i').value.trim(), k=nKobo($('sl-a').value);
+    if(!item||k<50000){ er.textContent='Add the item and a price of ₦500 or more.'; er.hidden=false; return; }
+    const code=rid('',7); WALLET.safeLinks.unshift({code, item, amt:k, at:new Date().toISOString()}); saveWallet(); again(); copyText('https://linili.io/s/'+code); };
+  pg.onclick=e=>{
+    const st=e.target.closest('[data-stab]'); if(st){ SAFE_TAB=st.dataset.stab; again(); return; }
+    const sl=e.target.closest('[data-sl]'); if(sl){ const l=WALLET.safeLinks.find(x=>x.code===sl.dataset.sl); if(!l) return;
+      WALLET.safe.unshift({id:rid('sp_',6), ref:rid('SFP_'), role:'seller', buyer:['Amaka Eze','Kola Adeyemi','Zainab Musa'][Math.floor(Math.random()*3)], item:l.item, amt:l.amt, fee:safeFee(l.amt), status:'held', at:new Date().toISOString()}); saveWallet(); SAFE_TAB='selling'; again(); toast('A buyer paid. Linili is holding '+fmtN(l.amt)+' for you.'); return; }
+    const b=e.target.closest('[data-sa]'); if(!b) return; const card=b.closest('[data-sid]'), t=card&&WALLET.safe.find(z=>z.id===card.dataset.sid); if(!t) return; const a=b.dataset.sa;
+    const paySeller=()=>{ t.status='released'; t.doneAt=new Date().toISOString(); if(t.role==='seller') walletMove(t.amt,'SafePay sale · '+t.item, t.ref); saveWallet(); again(); };
+    if(a==='release'){ if(!b.dataset.arm){ b.dataset.arm='1'; b.textContent='Confirm: pay '+fmtN(t.amt)+' to '+t.seller.split(' ')[0]; return; } paySeller(); toast(t.seller+' has been paid. Thank you for using SafePay.'); return; }
+    if(a==='tconfirm'){ paySeller(); toast('The buyer confirmed. '+fmtN(t.amt)+' is in your wallet.'); return; }
+    if(a==='tsent'){ t.status='sent'; t.sentAt=new Date().toISOString(); t.note='Sent with a dispatch rider'; saveWallet(); again(); toast(t.seller+' has marked it sent.'); return; }
+    if(a==='mark'){ drawer(`<div class="rowh"><h2 style="font-size:24px">Mark as sent</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+        <p class="muted">${esc(t.buyer)} is told at once. You are paid when they confirm, or by itself ${SAFE_FEE.releaseDays} days from now.</p>
+        <form id="smForm" class="stack" style="gap:10px" novalidate><label class="f" for="sm-n">How did you send it? <span class="count">optional</span><input id="sm-n" maxlength="80" placeholder="e.g. GIG Logistics, waybill 55120; or rider Sola, 0809 …"></label>
+        <label class="f" for="sm-p">Photo of the parcel or finished job <span class="count">optional</span><input id="sm-p" type="file" accept="image/*"></label><button class="btn red" type="submit">Mark as sent</button></form>`);
+      $('smForm').onsubmit=ev=>{ ev.preventDefault(); t.status='sent'; t.sentAt=new Date().toISOString(); t.note=$('sm-n').value.trim(); saveWallet(); closeDrawer(); again(); toast(t.buyer.split(' ')[0]+' has been told it is on its way.'); }; return; }
+    if(a==='problem'){ drawer(`<div class="rowh"><h2 style="font-size:24px">Something is wrong</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+        <p class="muted">The ${fmtN(t.amt)} stays held. Linili asks the seller for their side and decides, usually within 2 working days.</p>
+        <form id="spForm" class="stack" style="gap:10px" novalidate><label class="f" for="sp-r">What happened?<select id="sp-r"><option>It has not arrived</option><option>It is not what was described</option><option>It arrived damaged</option><option>The job was not done</option><option>Something else</option></select></label>
+        <label class="f" for="sp-n">In your own words<textarea id="sp-n" rows="3" placeholder="Say what you expected and what you got."></textarea></label>
+        <label class="f" for="sp-p">Photos <span class="count">optional</span><input id="sp-p" type="file" accept="image/*" multiple></label>
+        <p class="err" id="spErr" hidden></p><button class="btn red" type="submit">Send to Linili</button></form>`);
+      $('spForm').onsubmit=ev=>{ ev.preventDefault(); if($('sp-n').value.trim().length<10){ const er=$('spErr'); er.textContent='Tell us what happened in a sentence or two.'; er.hidden=false; return; }
+        t.status='dispute'; t.problem=$('sp-r').value; saveWallet(); closeDrawer(); again(); toast('Sent. The money stays held while Linili looks into it.'); }; return; }
+    if(a==='tdecide'){ if(b.dataset.v==='buyer'){ t.status='refunded'; if(t.role==='buyer') walletMove(t.amt+t.fee,'SafePay refund · '+t.item, t.ref, {rev:true}); saveWallet(); again(); toast('Decided for the buyer. The money has gone back.'); }
+      else { paySeller(); toast('Decided for the seller. The seller has been paid.'); } return; }
+  };
+}
+function offPanel(name){ return `<div class="panel"><h3>${esc(name)} is not available right now</h3><p class="muted">Check back soon.</p></div>`; }
+
+/* ---------- Register the two Pay pages ---------- */
+{ const iSave=PNAV.findIndex(n=>n[0]==='pay-save'); PNAV.splice(iSave+1,0,['pay-circles','Linili Circles','circle','circles']);
+  const iSend=PNAV.findIndex(n=>n[0]==='pay-send'); PNAV.splice(iSend+1,0,['pay-safe','SafePay','safe','safepay']);
+  PNAV.push(['g','Simpler']); PNAV.push(['easy','Easy Mode','smile','easymode']); }
+PHEAD['pay-circles']=['Linili Circles','Save together. Collect in <em>turns</em>.','Ajo, esusu, adashe or susu, run properly. Everyone pays the same amount, the full pot goes to one member each round, and Linili keeps the book so nobody has to hold the money.'];
+PHEAD['pay-safe']=['SafePay','Pay strangers <em>safely</em>.','Buying from someone you met online, or paying for a job before it is done? Linili holds the money until you confirm you got what you paid for, then pays the seller in seconds.'];
+PPAGES['pay-circles']=ppCircles; PPAGES['pay-safe']=ppSafe;
+PROUTE.circ='pay-circles'; PROUTE.safe='pay-safe'; PTAB['pay-circles']='circ'; PTAB['pay-safe']='safe';
+ROUTES['pay-circles']=[payPage('pay-circles'), ()=>{ payWire('pay-circles')(); wireCircles(); }];
+ROUTES['pay-safe']=[payPage('pay-safe'), ()=>{ payWire('pay-safe')(); wireSafe(); }];
+FACE_ROUTE_PREF['pay-circles']='duo'; FACE_ROUTE_PREF['pay-safe']='zee';
+FACE_CHIPS['pay-circles']=[['bl',`${okDot}<div><small>Your turn · Market ajo</small><b>₦50,000 paid out</b></div>`],['tr',`<div><small>Paid this round</small><b>9 of 10</b></div>`]];
+FACE_CHIPS['pay-safe']=[['br',`<div><small>SafePay · held</small><b>₦38,000</b><small>Paid to seller when it arrives</small></div>`]];
+
+/* =====================================================================
+   3. EASY MODE — big buttons, faces, five languages, read-aloud
+   Translations are short and plain; have a native speaker of each language check them before launch.
+   Real recorded voices in each language will sound better than the phone's own voice; record them when ready
+   and drop them in EASY_AUDIO[lang][key] as URLs.
+   ===================================================================== */
+const EASY_LANGS = [['en','English','en-NG'],['pcm','Pidgin','en-NG'],['yo','Yorùbá','yo-NG'],['ha','Hausa','ha-NG'],['ig','Igbo','ig-NG']];
+const EASY_T = {
+  en:{hi:'Hello', title:'Easy Mode', bal:'Your money', receive:'Receive money', pay:'Pay bills', send:'Send money', save:'My savings', circle:'Ajo', listen:'Listen', how:'How much?', who:'Who are you sending to?', ok:'Confirm', done:'Done. Money sent.', show:'Show this code to the person paying you', back:'Back', id:'Your Linili number', pin:'Enter your PIN', normal:'Normal view', hide:'Hide', low:'Not enough money', pots:'pots', newp:'New person'},
+  pcm:{hi:'How far', title:'Easy Mode', bal:'Your money wey dey', receive:'Collect money', pay:'Pay bill', send:'Send money', save:'My savings', circle:'Ajo', listen:'Hear am', how:'How much?', who:'Who you wan send am give?', ok:'Confam', done:'E don go. Money don send.', show:'Show dis code to the person wey wan pay you', back:'Go back', id:'Your Linili number', pin:'Put your PIN', normal:'Normal view', hide:'Hide am', low:'Money no reach', pots:'pots', newp:'New person'},
+  yo:{hi:'Ẹ n lẹ́ o', title:'Ìlò Rọrùn', bal:'Owó rẹ', receive:'Gba owó', pay:'San owó', send:'Fi owó ránṣẹ́', save:'Owó ìpamọ́ mi', circle:'Àjọ', listen:'Gbọ́', how:'Èló ni?', who:'Ta ni o fẹ́ fi ránṣẹ́ sí?', ok:'Jẹ́rìísí', done:'Ó ti lọ. A ti fi owó ránṣẹ́.', show:'Fi kóòdù yìí han ẹni tí ó fẹ́ sanwó fún ọ', back:'Padà', id:'Nọ́ńbà Linili rẹ', pin:'Tẹ PIN rẹ', normal:'Ìlò déédéé', hide:'Fi pamọ́', low:'Owó kò tó', pots:'àpò', newp:'Ẹni tuntun'},
+  ha:{hi:'Sannu', title:'Yanayi Mai Sauƙi', bal:'Kuɗinka', receive:'Karɓi kuɗi', pay:'Biya kuɗi', send:'Aika kuɗi', save:'Ajiyata', circle:'Adashe', listen:'Saurara', how:'Nawa ne?', who:'Wa za ka aika wa?', ok:'Tabbatar', done:'An gama. An aika kuɗin.', show:'Nuna wannan lambar ga mai biyanka', back:'Koma baya', id:'Lambar Linili ɗinka', pin:'Shigar da PIN ɗinka', normal:'Yanayi na yau da kullum', hide:'Ɓoye', low:'Kuɗi bai isa ba', pots:'tukwane', newp:'Sabon mutum'},
+  ig:{hi:'Ndeewo', title:'Ụzọ Dị Mfe', bal:'Ego gị', receive:'Nata ego', pay:'Kwụọ ụgwọ', send:'Zipu ego', save:'Ego m chekwara', circle:'Isusu', listen:'Gee ntị', how:'Ego ole?', who:'Onye ka ị na-ezigara ya?', ok:'Kwado', done:'Emechaala. E zipụla ego.', show:'Gosi onye na-akwụ gị ụgwọ koodu a', back:'Laghachi', id:'Nọmba Linili gị', pin:'Tinye PIN gị', normal:'Ụzọ nkịtị', hide:'Zoo', low:'Ego ezughị', pots:'ite', newp:'Onye ọhụrụ'}
+};
+const EASY_AUDIO = {}; /* e.g. EASY_AUDIO.yo = {receive:'/audio/yo/receive.mp3', ...} */
+let EZ = lsGet('lp-easy', {lang:'en'}); if(!EZ || !EASY_T[EZ.lang]) EZ={lang:'en'};
+let EZV = {step:'home', amt:'', to:null};
+const et = k => (EASY_T[EZ.lang]||EASY_T.en)[k] || EASY_T.en[k];
+const naira = k => '₦'+Math.round(k/100).toLocaleString('en-NG');
+
+function say(text, key){
+  try{
+    const au=key && EASY_AUDIO[EZ.lang] && EASY_AUDIO[EZ.lang][key];
+    if(au){ new Audio(au).play(); return; }
+    if(!('speechSynthesis' in window)) return toast(text);
+    speechSynthesis.cancel(); const L=EASY_LANGS.find(l=>l[0]===EZ.lang)||EASY_LANGS[0];
+    const vs=speechSynthesis.getVoices(), v=vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(L[2].slice(0,2)))||vs.find(x=>/en[-_](NG|GB)/i.test(x.lang))||null;
+    const u=new SpeechSynthesisUtterance(text.replace(/₦/g,'naira ')); if(v) u.voice=v; u.lang=v?v.lang:'en-NG'; u.rate=.92; speechSynthesis.speak(u);
+  }catch(e){}
+}
+function easyPeople(){
+  const seen=[]; (WALLET.rec||[]).forEach(r=>{ const n=r.name||r.to; if(n&&!seen.some(s=>s.name===n)) seen.push({name:n, id:r.id||r.acct||r.phone||''}); });
+  [['Mama Tobi','08031112222'],['Aisha Bello','08053334444'],['Chuka Obi','08175556666'],['Funke Adeyemi','08027778888']].forEach(p=>{ if(seen.length<6 && !seen.some(s=>s.name===p[0])) seen.push({name:p[0], id:p[1]}); });
+  return seen.slice(0,6);
+}
+const EZ_COLORS=['#C8102E','#C9A24A','#11643A','#3F4AA8','#7A2E8E','#0F7C80'];
+function pageEasy(){
+  if(!feat('easymode')) return `<section class="s"><div class="wrap">${offPanel('Easy Mode')}</div></section>`;
+  const langs=`<div class="ezlangs" role="group" aria-label="Language">${EASY_LANGS.map(l=>`<button type="button" data-ezl="${l[0]}" aria-pressed="${EZ.lang===l[0]}">${l[1]}</button>`).join('')}</div>`;
+  const top=`<div class="eztop"><a class="btn soft small" href="#pay">${ic('home')} ${esc(et('normal'))}</a>${langs}</div>`;
+  let body='';
+  if(EZV.step==='home'){
+    const tiles=[['receive','qr','#11643A'],['send','send','#C8102E'],['pay','store','#3F4AA8'],['save','pot','#C9A24A']];
+    if(feat('circles')) tiles.push(['circle','circle','#7A2E8E']);
+    body=`<div class="ezhello"><img src="${facePick('pay','zee')}" alt=""><div><b>${esc(et('hi'))}${ACCT&&ACCT.name?', '+esc(ACCT.name.split(' ')[0]):''}</b><span>${esc(et('title'))}</span></div></div>
+      <button class="ezbal" type="button" data-ez="bal"><span>${esc(et('bal'))}</span><b>${WALLET.hide?'₦ • • • •':naira(WALLET.bal)}</b><span class="ezsay">${ic('speaker')} ${esc(et('listen'))}</span></button>
+      <div class="eztiles">${tiles.map(t=>`<button type="button" class="eztile" data-ez="${t[0]}" style="--c:${t[2]}"><span class="ezic">${ic(t[1])}</span><b>${esc(et(t[0]))}</b></button>`).join('')}</div>`;
+  }
+  if(EZV.step==='receive'){
+    body=`<div class="ezcard"><h2>${esc(et('receive'))}</h2><div class="qrwrap big">${qrSVG('https://linili.io/p/'+String(WALLET.id).replace(/\D/g,''),7)}</div>
+      <p class="ezhint">${esc(et('show'))}</p><div class="ezid"><small>${esc(et('id'))}</small><b class="mono">${esc(WALLET.id)}</b></div>
+      <div class="cta"><button class="btn lemon big" type="button" data-ez="sayid">${ic('speaker')} ${esc(et('listen'))}</button><button class="btn soft big" type="button" data-ez="home">${esc(et('back'))}</button></div></div>`;
+  }
+  if(EZV.step==='send'){
+    const P=easyPeople();
+    body=`<div class="ezcard"><h2>${esc(et('who'))}</h2><div class="ezpeople">${P.map((p,i)=>`<button type="button" data-ezp="${i}" style="--c:${EZ_COLORS[i%6]}"><span>${esc(initials(p.name))}</span><b>${esc(p.name.split(' ')[0])}</b></button>`).join('')}
+      <a href="#pay-send" class="ezpnew"><span>+</span><b>${esc(et('newp'))}</b></a></div><button class="btn soft big" type="button" data-ez="home">${esc(et('back'))}</button></div>`;
+  }
+  if(EZV.step==='amount'){
+    const k=nKobo(EZV.amt);
+    body=`<div class="ezcard"><div class="ezwho"><span style="--c:${EZ_COLORS[EZV.to.i%6]}">${esc(initials(EZV.to.name))}</span><b>${esc(EZV.to.name)}</b></div><h2>${esc(et('how'))}</h2>
+      <div class="ezamt" aria-live="polite">${EZV.amt?naira(k):'₦0'}</div>
+      <div class="ezquick">${[1000,2000,5000,10000].map(v=>`<button type="button" data-ezq="${v}">${naira(v*100)}</button>`).join('')}</div>
+      <div class="ezpad">${['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(d=>`<button type="button" data-ezd="${d}" aria-label="${d==='⌫'?'Delete':d}">${d}</button>`).join('')}</div>
+      ${k>WALLET.bal?`<p class="ezwarn">${esc(et('low'))}</p>`:''}
+      <div class="cta"><button class="btn red big" type="button" data-ez="go" ${k>=10000&&k<=WALLET.bal?'':'disabled'}>${esc(et('ok'))} ${k?naira(k):''}</button><button class="btn soft big" type="button" data-ez="send">${esc(et('back'))}</button></div></div>`;
+  }
+  if(EZV.step==='done'){
+    body=`<div class="ezcard ezdone"><span class="ezok">${ic('check')}</span><h2>${esc(et('done'))}</h2><p class="ezamt">${naira(EZV.sent.k)}</p><p class="ezhint">${esc(EZV.sent.name)}</p><button class="btn lemon big" type="button" data-ez="home">${esc(et('back'))}</button></div>`;
+  }
+  if(EZV.step==='save'){
+    const P=WALLET.pots||[];
+    body=`<div class="ezcard"><h2>${esc(et('save'))}</h2>${P.length?`<div class="ezjars">${P.slice(0,6).map(p=>{ const pc=p.goal?Math.min(100,Math.round(p.bal/p.goal*100)):0; return `<button type="button" data-ezsay="${esc(p.name+'. '+naira(p.bal)+(p.goal?'. '+pc+'%':''))}">${jarArt(pc||(p.bal?40:0),p.col||'#C9A24A')}<b>${esc(p.name)}</b><span>${naira(p.bal)}</span></button>`; }).join('')}</div>`:`<p class="ezhint">0 ${esc(et('pots'))}</p>`}
+      <div class="cta"><a class="btn red big" href="#pay-save">+</a><button class="btn soft big" type="button" data-ez="home">${esc(et('back'))}</button></div></div>`;
+  }
+  return `<section class="s ezpage"><div class="wrap ezwrap">${top}${body}</div></section>`;
+}
+function wireEasy(){
+  const m=$('main'); const redo=()=>{ m.innerHTML=pageEasy(); wireEasy(); };
+  m.onclick=e=>{
+    const l=e.target.closest('[data-ezl]'); if(l){ EZ.lang=l.dataset.ezl; lsSet('lp-easy',EZ); redo(); say(et('title')); return; }
+    const sp=e.target.closest('[data-ezsay]'); if(sp){ say(sp.dataset.ezsay); return; }
+    const p=e.target.closest('[data-ezp]'); if(p){ const P=easyPeople(), i=+p.dataset.ezp; EZV.to={...P[i], i}; EZV.amt=''; EZV.step='amount'; redo(); say(et('how')); return; }
+    const q=e.target.closest('[data-ezq]'); if(q){ EZV.amt=q.dataset.ezq; redo(); say(naira(nKobo(EZV.amt))); return; }
+    const d=e.target.closest('[data-ezd]'); if(d){ const v=d.dataset.ezd; EZV.amt = v==='⌫' ? EZV.amt.slice(0,-1) : (EZV.amt+v).replace(/^0+/,'').slice(0,8); redo(); return; }
+    const b=e.target.closest('[data-ez]'); if(!b) return; const a=b.dataset.ez;
+    if(a==='bal'){ say(et('bal')+'. '+naira(WALLET.bal)); return; }
+    if(a==='sayid'){ say(et('id')+'. '+String(WALLET.id).replace(/\D/g,'').split('').join(' ')); return; }
+    if(a==='pay'){ location.hash='pay-collector'; return; }
+    if(a==='circle'){ location.hash='pay-circles'; return; }
+    if(a==='go'){ const k=nKobo(EZV.amt), g=walletGuard(k); if(g) return toast(g);
+      pinConfirm({title:et('send')+' · '+naira(k), rows:[['→','<b>'+esc(EZV.to.name)+'</b>'],['₦','<b>'+naira(k)+'</b>']], btn:et('ok'), onOk:()=>{
+        walletMove(-k, 'Sent to '+EZV.to.name, rid('LNL_')); EZV.sent={k, name:EZV.to.name}; EZV.step='done'; redo(); say(et('done')+' '+naira(k)); } });
+      setTimeout(()=>say(et('pin')),200); return; }
+    EZV.step=a; redo(); if(et(a)) say(et(a), a);
+  };
+}
+NOPOP.push('easy'); /* no newsletter pop-up over Easy Mode */
+ROUTES.easy=[()=>{ if(EZV.step==='done'||EZV.step==='amount') EZV.step='home'; return pageEasy(); }, wireEasy];
+FACE_ROUTE_PREF.easy='duo';
+
+/* Easy Mode switch in the top bar, and a Listen button on every public page header */
+{ const hr=document.querySelector('header.top .hright'), tb=$('themeBtn');
+  if(hr && tb && !$('easyBtn')) tb.insertAdjacentHTML('beforebegin', `<a class="hbtn dim ezbtn" id="easyBtn" href="#easy" aria-label="Easy Mode: big buttons and read-aloud">${ic('smile')}<span>Easy</span></a>`); }
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-listen]'); if(!b) return; const ph=document.querySelector('section.phead .wrap'); if(!ph) return;
+  const t=[...ph.querySelectorAll('.eyebrow,h1,p')].map(x=>x.textContent.trim()).filter(Boolean).join('. '); const keep=EZ.lang; EZ.lang='en'; say(t); EZ.lang=keep; });
+
+/* =====================================================================
+   Home page: show the new features
+   ===================================================================== */
+function homeNew(){
+  const cards=[['circles','pay-circles','circle','Linili Circles','Ajo and esusu without the risk. Everyone pays in, the pot goes round, and Linili holds the money so nobody holds the box.','Start a circle'],
+    ['safepay','pay-safe','safe','SafePay','Buy from anyone online without fear. Linili holds your money until you confirm the goods arrived, then pays the seller in seconds.','Pay safely'],
+    ['easymode','easy','smile','Easy Mode','Big buttons, faces and a voice that reads every screen aloud, in English, Pidgin, Yorùbá, Hausa and Igbo.','Try Easy Mode']].filter(c=>feat(c[0]));
+  if(!cards.length) return '';
+  return `<section class="s newband"><div class="wrap stack" style="gap:18px"><div class="stack" style="gap:6px"><div class="eyebrow">Only on Linili</div><h2 style="font-size:clamp(28px,4vw,40px);font-weight:300">Money the way <em style="font-style:normal;font-weight:600;color:var(--red)">we</em> actually move it.</h2></div>
+    <div class="newgrid">${cards.map(c=>`<a class="pcard newcard" href="#${c[1]}"><span class="ic">${ic(c[2])}</span><h3>${c[3]}</h3><p>${c[4]}</p><span class="more">${c[5]} ${ic('arrow')}</span></a>`).join('')}</div></div></section>`;
+}
+{ const base=ROUTES.home[0]; ROUTES.home=[()=>{ const h=base(); const cut=h.search(/<section class="s svc"/); return cut>0 ? h.slice(0,cut)+homeNew()+h.slice(cut) : h+homeNew(); }, ROUTES.home[1]]; }
+
+/* Footer: add the new pages to the Pay column */
+{ const base=renderFoot; renderFoot=function(){ base(); const f=$('foot'); if(!f) return; const a=f.querySelector('a[href="#pay-save"]'); if(a && !f.querySelector('a[href="#pay-circles"]')){
+    const li=a.closest('li'); const mk=(h,t)=>li?`<li><a href="#${h}">${t}</a></li>`:`<a href="#${h}">${t}</a>`;
+    (li||a).insertAdjacentHTML('afterend', [feat('circles')?mk('pay-circles','Linili Circles'):'', feat('safepay')?mk('pay-safe','SafePay'):'', feat('easymode')?mk('easy','Easy Mode'):''].join('')); } }; }
+
+/* =====================================================================
+   4. Install as an app, offline notice
+   ===================================================================== */
+let INSTALL_EVT=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); INSTALL_EVT=e; const b=$('installBtn'); if(b) b.hidden=false; });
+{ const hr=document.querySelector('header.top .hright'), tb=$('themeBtn');
+  if(hr && tb && !$('installBtn')) tb.insertAdjacentHTML('beforebegin', `<button class="hbtn dim" id="installBtn" type="button" hidden>${ic('download')}<span>Get the app</span></button>`);
+  const ib=$('installBtn'); const ios=/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+  if(ib){ if(ios && location.protocol==='https:') ib.hidden=false;
+    ib.onclick=async()=>{ if(INSTALL_EVT){ INSTALL_EVT.prompt(); const r=await INSTALL_EVT.userChoice; INSTALL_EVT=null; ib.hidden=true; if(r.outcome==='accepted') toast('Linili is on your home screen.'); }
+      else toast('Tap the Share button, then “Add to Home Screen”.'); }; } }
+window.addEventListener('appinstalled', ()=>{ const b=$('installBtn'); if(b) b.hidden=true; });
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function netState(){ let n=$('offbar'); if(!n){ document.body.insertAdjacentHTML('afterbegin','<div id="offbar" class="offbar" role="status" hidden></div>'); n=$('offbar'); }
+  const c=String((CFG.ussd||{}).code||'').trim();
+  n.innerHTML=`You are offline. Balances show what they were when you were last online.${c?` To send money now, dial <b class="mono">${esc(c)}</b>.`:''}`;
+  n.hidden=navigator.onLine; }
+window.addEventListener('online', netState); window.addEventListener('offline', netState); netState();
+
+/* Listen button on public page headers. render() is wrapped for direct calls; the hash listener covers navigation. */
+function postRender(){ const ph=document.querySelector('section.phead .wrap'); if(ph && !ph.querySelector('[data-listen]')){ const h=ph.querySelector('h1'); if(h) h.insertAdjacentHTML('afterend','<button class="listenbtn" type="button" data-listen aria-label="Read this page aloud">'+ic('speaker')+'<span>Listen</span></button>'); } }
+{ const base=render; render=function(){ base(); postRender(); }; }
+window.addEventListener('hashchange', postRender);
+render();
+</script>
 </body></html>
