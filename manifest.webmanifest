@@ -1,0 +1,21 @@
+{
+  "name": "Linili",
+  "short_name": "Linili",
+  "description": "Collect, pay and move money in your own currency.",
+  "start_url": "/#pay",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#151112",
+  "theme_color": "#151112",
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Easy Mode", "url": "/#easy"},
+    {"name": "Send money", "url": "/#pay-send"},
+    {"name": "Linili Circles", "url": "/#pay-circles"},
+    {"name": "SafePay", "url": "/#pay-safe"}
+  ]
+}
