@@ -36,6 +36,29 @@ For traders who read little. It has big coloured buttons (Receive, Send, Pay bil
 ### 4. Install as an app and offline notice
 There's a "Get the app" button (with instructions on iPhone), home-screen shortcuts, and a notice when the phone goes offline. If a USSD code is set in Admin, the notice points people to it.
 
+## Added 15 December 2026
+
+### Circle Shield (in Linili Circles)
+Built so that no one person can take a circle's money, whether organiser, member or anyone at Linili.
+- **Held, not handed over.** Each circle card shows the amount held for the round in the protected circle account, and who the pot will pay out to.
+- **Paid only to the right person.** A full round pays out only to the member whose turn it is, and only once that member has verified their name and agreed the rules. Until then the pot stays held.
+- **Rules locked.** The amount, schedule and payout order are locked when the circle starts. Members agree them with their PIN when they join.
+- **Changes by vote.** "Propose a change" offers four changes: change the amount (from the next round), pause one round, appoint a new organiser, or end the circle early. A change passes with two-thirds of members. A change that moves someone's turn also needs that person's consent.
+- **Ending early.** Every member gets back what they put in less what they have taken out, worked out from the circle book. A member who took out more than they put in owes the difference. With Circle Cover the insurer pays it; otherwise it is recovered against that member's verified identity.
+- **Circle book.** Every contribution, payout, premium, refund, vote and rule change, with references, in order. Members can download it as a spreadsheet.
+- **Circle Cover (optional).** A small premium on each contribution (set in `CFG.circlecover.pct`, 0.5% to start), paid to a partner insurer (`CFG.circlecover.insurer`). If a member who has already collected stops paying, or dies, the insurer pays their remaining contributions. Switch it on or off in Admin › Features.
+
+### Insurance premiums (`#collect-premiums`) and My cover (`#pay-cover`)
+- **Insurance premiums (Collect).** For insurers and HMOs: set up premium plans (daily to yearly), choose how policyholders pay (wallet auto-debit, a pot, card/transfer/USSD, agents in cash, from abroad), with a grace period and a payment link for each plan. It works with Collect by reference (policy numbers) and with bulk claim payouts in Transfers and payouts.
+- **My cover (Pay).** People add the policies they pay for, pay premiums from the wallet (automatically or by hand), see when cover is in its grace period or has lapsed, and receive claim payouts in the wallet. Circles with Circle Cover show here too.
+- Linili is the payment gateway: it collects on behalf of licensed insurers and HMOs and settles to them. It does not sell, advise on or underwrite insurance.
+
+### Notes for the backend
+- **Circle book:** an append-only ledger at the licence partner. No single person can move circle money. Payouts go only to an account whose name matches the member's verified identity (BVN/NIN check).
+- **Votes:** record each vote with the member's PIN confirmation, and apply a passed change only by the rules above.
+- **Premium collectors:** activate a premium collector only after checking its NAICOM licence. Settle premiums to the insurer immediately, tagged with the policy number.
+- **Circle Cover:** premiums go to the partner insurer under a group policy for the circle. Claims are paid by the insurer into the circle account.
+
 ## Decisions still to make before launch
 
 - **SafePay fee.** It's set as a placeholder: 1% paid by the buyer, at least ₦100 and at most ₦2,000. You change it in `SAFE_FEE` in `index.html`. The auto-release period (3 days) is set there too.

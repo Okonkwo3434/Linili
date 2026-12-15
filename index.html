@@ -1313,11 +1313,12 @@ const CFG_DEFAULT = {
   pricing:{localPct:1.4, localCapN:2000, intlPct:3.9, fxSpread:1.5, lockMins:15, t1:10, t2:25, t3:50},
   cur:{},
   partner:{name:'', type:'Sponsor bank (holds wallets and settlement accounts)', model:'share', local:25, intl:20, fx:20, payout:30, float:50, fixed:15, minimum:0, paid:'Monthly, by the 10th'},
-  features:{circles:true, safepay:true, easymode:true, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
+  features:{circles:true, circlecover:true, premiums:true, safepay:true, easymode:true, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
   merchants:{linds:'live', awelen:'live', everfreshly:'live'},
   leads:{endpoint:'', popup:true},
   ussd:{code:''},
   cashback:{airtime:2},
+  circlecover:{pct:0.5, insurer:''},
   earn:EARN_DEF(),
   banks:{},
   partners:[],
@@ -2809,7 +2810,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
+  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -5767,6 +5768,18 @@ initStore();
 .ezjars button{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px;cursor:pointer;color:var(--ink)}
 .ezjars svg{width:70px;height:auto} .ezjars b{font-size:15px} .ezjars span{font:800 17px var(--display)}
 @media (max-width:480px){.eztile{min-height:140px}.eztile b{font-size:20px}.ezic{width:60px;height:60px}.ezpeople{grid-template-columns:repeat(2,1fr)}.ezjars{grid-template-columns:repeat(2,1fr)}}
+
+/* Circle Shield (15 Dec 2026) */
+.cshield{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.cshead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cshead svg{width:18px;height:18px;stroke:var(--good);fill:none;stroke-width:2}
+.csgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.csgrid>div{display:flex;flex-direction:column;gap:2px;background:var(--sunk);border-radius:10px;padding:10px 12px}
+.csgrid span{font-size:12px;color:var(--muted)}.csgrid b{font-size:16px}.csgrid small{font-size:11.5px;color:var(--muted)}
+@media (max-width:820px){.csgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.csvote{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}
+.csvote>div:first-child{display:flex;flex-direction:column;gap:2px}
+.prgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:900px){.prgrid{grid-template-columns:minmax(0,1fr)}}
+.prgrid .panel h3{font-size:17px}
 </style>
 <script>
 /* ============ Dec 2026: features that set Linili apart ============
@@ -5820,13 +5833,13 @@ let CB = null; /* the circle being set up */
 const cbBlank = () => ({name:'', amt:'', freq:'week', order:'draw', members:'', start:ymd(Date.now()+DAY)});
 
 function circleCard(c){
-  const me=circleMe(c), turn=circleTurn(c), paidN=circlePaidCount(c), n=c.members.length, done=c.status==='done';
+  const me=circleMe(c), turn=circleTurn(c), paidN=circlePaidCount(c), n=c.members.length, done=c.status==='done'||c.status==='ended';
   const myR=myTurnRound(c), myDate=circleDue(c, myR), iPaid=!!c.paid[me.id];
   const pct=Math.round(paidN/n*100);
   return `<article class="panel circ" data-cid="${c.id}">
     <div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px">${esc(c.name)}</h3><span class="muted mini">${fmtN(c.amt)} ${FREQ_LABEL[c.freq]} · ${n} members · code <span class="mono">${esc(c.code)}</span></span></div>
-      ${done?'<span class="pill good">completed</span>':`<span class="pill">Round ${c.round+1} of ${n}</span>`}</div>
-    ${done?`<p class="muted">Every member has had their turn. ${fmtN(circlePot(c)*n)} went round the circle with no one holding the box.</p>`:`
+      ${c.status==='ended'?'<span class="pill">ended early</span>':done?'<span class="pill good">completed</span>':`<span class="pill">Round ${c.round+1} of ${n}</span>`}</div>
+    ${done?`<p class="muted">${c.status==='ended'?'The members voted to end this circle early. Each member got back what they put in, as shown in the circle book.':`Every member has had their turn. ${fmtN(circlePot(c)*n)} went round the circle with no one holding the box.`}</p><div class="cta"><button class="btn soft small" type="button" data-ca="book">Circle book</button></div>`:`
     <div class="circring">
       <div class="cring" style="--n:${n}">${c.order.map((id,i)=>{ const m=c.members.find(x=>x.id===id); const cls=[i<c.round?'had':'', i===c.round?'now':'', m.me?'me':''].join(' ');
         return `<span class="cseat ${cls}" style="--i:${i}" title="${esc(m.name)} · turn ${i+1}">${esc(initials(m.name))}</span>`; }).join('')}
@@ -5837,8 +5850,11 @@ function circleCard(c){
         <div class="cstat"><span>Your turn</span><b>${myR===c.round?'Now':myR<c.round?'Had it':'Round '+(myR+1)}</b><small class="muted">${myR<c.round?'Keep contributing till everyone has had theirs':shortDate(myDate)}</small></div>
         <div class="cta">${iPaid?`<span class="pill good">${ic('check')} You have paid this round</span>`:`<button class="btn red small" type="button" data-ca="pay">Pay my ${fmtN(c.amt)}</button>`}
           <button class="btn soft small" type="button" data-ca="invite">Invite</button>
+          <button class="btn soft small" type="button" data-ca="book">Circle book</button>
+          <button class="btn soft small" type="button" data-ca="propose">Propose a change</button>
           ${AIDS()&&paidN<n?'<button class="btn soft small" type="button" data-ca="others">Others pay (test)</button>':''}</div>
       </div></div>
+    ${shieldHTML(c)}
     <details class="cmembers"><summary>Members and payments</summary>
       <div class="tw"><table><thead><tr><th>Member</th><th>Turn</th><th>This round</th><th>On time</th><th></th></tr></thead><tbody>
       ${c.order.map((id,i)=>{ const m=c.members.find(x=>x.id===id), p=!!c.paid[m.id];
@@ -5852,7 +5868,7 @@ function circleCard(c){
 
 function ppCircles(){
   if(!feat('circles')) return offPanel('Linili Circles');
-  xfNorm(); const C=WALLET.circles, s=CB||cbBlank(), live=C.filter(c=>c.status!=='done');
+  xfNorm(); const C=WALLET.circles, s=CB||cbBlank(), live=C.filter(c=>c.status!=='done'&&c.status!=='ended');
   const inAll=live.reduce((a,c)=>a+c.amt*(c.round+(c.paid[circleMe(c).id]?1:0)),0);
   return `<div class="stack" style="gap:24px">
     <div class="panel potintro" aria-label="How circles work">
@@ -5874,11 +5890,13 @@ function ppCircles(){
         <label><input type="radio" name="cb-o" value="draw" ${s.order==='draw'?'checked':''}><b>Fair draw</b>Linili shuffles the order in front of everyone</label>
         <label><input type="radio" name="cb-o" value="list" ${s.order==='list'?'checked':''}><b>As listed</b>You first, then members in the order above</label>
         <label><input type="radio" name="cb-o" value="last" ${s.order==='last'?'checked':''}><b>Organiser last</b>Members first, you collect at the end</label></div></div>
+      ${feat('circlecover')?`<label class="chk" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="cb-cov" ${s.cover?'checked':''} style="width:auto;margin-top:4px"><span><b>Add Circle Cover</b> <span class="muted">· ${CFG.circlecover.pct}% of each contribution, paid to ${esc(coverInsurer())}</span><br><span class="mini muted">If a member who has already collected stops paying, or dies, the cover pays their remaining contributions, so nobody else in the circle loses money.</span></span></label>`:''}
       <div class="callout mini" id="cbSum">${cbSummary(s)}</div>
+      <p class="mini muted" style="margin:0">${ic('lock')} Once the circle starts, the amount, schedule and payout order are locked. Changing them needs two-thirds of the members to agree, and the consent of anyone whose turn would move.</p>
       <p class="err" id="cbErr" hidden></p>
       <button class="btn red" type="submit" style="align-self:flex-start">Create circle</button></form>
     <div class="two" style="align-items:start">
-      <div class="panel"><h3>Why circles on Linili are safer</h3><ul class="ticks">${['Contributions go into a protected circle account, never into one person’s pocket','The pot pays out by itself to whoever’s turn it is, the moment everyone has paid','Every member sees who has paid and who has not, so no one has to chase','Linili reminds late members on WhatsApp, and can take the contribution from their wallet on the due day','Each member builds an on-time record that other circles can see before they accept them'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+      <div class="panel"><h3>Why no one person can take your circle’s money</h3><ul class="ticks">${['Contributions go into a protected circle account at our licensed partner bank, kept apart from Linili’s own money and never in one person’s pocket','Nobody can withdraw from it: not the organiser, not any member, and not any one person at Linili','The pot pays out by itself, only to the member whose turn it is, into a wallet in their own verified name','The amount, schedule and payout order are locked. Changing them needs two-thirds of the members, and the consent of anyone whose turn would move','Every member sees every contribution and payout in the circle book, and gets a message each time money moves','If the circle has to end early, each member gets back what they put in, worked out from the circle book','With Circle Cover, a partner insurer pays the share of a member who stops paying after collecting, or dies'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
       <div class="panel"><h3>Ajo, esusu, adashe, susu, chama</h3><p class="muted">Whatever your people call it, it works the same way: everyone puts in the same amount, and each person takes the full pot in turn. Linili keeps the book, holds the money safely and pays out on time. Members abroad can pay in their own currency.</p>
         <p class="note">Contributions between Linili wallets are free. A member who pays from a bank card or account pays the usual fee for that payment.</p></div></div>
   </div>`;
@@ -5897,12 +5915,14 @@ function cbSummary(s){
   return `<b>${n} members × ${fmtN(a)} = ${fmtN(a*n)}</b> for each turn. The circle runs ${n} ${s.freq==='day'?'days':s.freq==='week'?'weeks':'months'}, and every member puts in ${fmtN(a*n)} in all and takes out ${fmtN(a*n)} once.`;
 }
 function readCB(){ const g=id=>{ const e=$(id); return e?e.value:''; }; const o=document.querySelector('input[name="cb-o"]:checked');
-  CB={name:g('cb-n'), amt:g('cb-a'), freq:g('cb-f')||'week', start:g('cb-s'), members:g('cb-m'), order:o?o.value:'draw'}; return CB; }
+  const cv=$('cb-cov'); CB={name:g('cb-n'), amt:g('cb-a'), freq:g('cb-f')||'week', start:g('cb-s'), members:g('cb-m'), order:o?o.value:'draw', cover:!!(cv&&cv.checked)}; return CB; }
 
 function circleRelease(c){
   /* All members have paid this round: pay the pot to whoever's turn it is, then open the next round. */
   const turn=circleTurn(c), pot=circlePot(c);
   c.history.push({round:c.round, to:turn.me?'You':turn.name, amt:pot, at:new Date().toISOString()});
+  cbook(c,'out',turn,pot);
+  if(c.nextAmt){ c.amt=c.nextAmt; delete c.nextAmt; }
   if(turn.me) walletMove(pot, 'Circle payout · '+c.name, rid('CIR_'));
   c.round++; c.paid={};
   if(c.round>=c.members.length) c.status='done';
@@ -5922,12 +5942,13 @@ function wireCircles(){
       if(a<10000) return bad('Each contribution should be at least ₦100.');
       if(!mem.length) return bad('Add at least one other member, one per line.');
       if(mem.length>49) return bad('A circle can have up to 50 members. Start a second circle for the rest.');
-      const me={id:'me', name:meName(), phone:WALLET.id, me:true, onTime:0};
-      const others=mem.map(x=>({id:rid('m_',6), name:x.name, phone:x.phone, onTime:0}));
+      const me={id:'me', name:meName(), phone:WALLET.id, me:true, onTime:0, agreed:true, verified:true};
+      const others=mem.map(x=>({id:rid('m_',6), name:x.name, phone:x.phone, onTime:0, agreed:false, verified:false}));
       let order=[me,...others].map(x=>x.id);
       if(s.order==='draw'){ for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; } }
       if(s.order==='last') order=[...others.map(x=>x.id),'me'];
-      const c={id:rid('cir_',6), name:s.name.trim().slice(0,40), amt:a, freq:s.freq, start:new Date((s.start||ymd(Date.now()))+'T09:00:00').toISOString(), members:[me,...others], order, round:0, paid:{}, history:[], status:'active', code:rid('',6).toUpperCase(), at:new Date().toISOString()};
+      const c={id:rid('cir_',6), name:s.name.trim().slice(0,40), amt:a, freq:s.freq, start:new Date((s.start||ymd(Date.now()))+'T09:00:00').toISOString(), members:[me,...others], order, round:0, paid:{}, history:[], status:'active', code:rid('',6).toUpperCase(), at:new Date().toISOString(), organiser:'me', cover:!!(s.cover&&feat('circlecover')), book:[], votes:[], rules:{amt:a, freq:s.freq, order:[...order]}};
+      cbook(c,'rules',me,0,'Circle created. Rules locked: '+fmtN(a)+' '+FREQ_LABEL[s.freq]+', '+order.length+' members, payout order '+(s.order==='draw'?'by fair draw':s.order==='last'?'organiser last':'as listed')+'.');
       WALLET.circles.unshift(c); CB=null; saveWallet(); again();
       toast(`${c.name} is set up. Invites are on their way to ${others.length} member${others.length>1?'s':''}.`);
     };
@@ -5938,20 +5959,27 @@ function wireCircles(){
     const b=e.target.closest('[data-ca]'); if(!b) return; const a=b.dataset.ca;
     if(a==='join') return joinDrawer();
     const card=b.closest('[data-cid]'); const c=card&&WALLET.circles.find(z=>z.id===card.dataset.cid); if(!c) return;
+    if(a==='book') return circleBook(c);
+    if(a==='propose') return proposeDrawer(c, again);
+    if(a==='vote'){ const v=(c.votes||[]).find(z=>z.id===b.dataset.vid); if(!v) return; return castVote(c, v, b.dataset.yes==='1', again); }
+    if(a==='othersvote'){ const v=(c.votes||[]).find(z=>z.id===b.dataset.vid); if(!v) return; c.members.filter(x=>!x.me&&!v.yes.includes(x.id)&&!v.no.includes(x.id)).forEach(x=>v.yes.push(x.id)); settleVote(c, v); saveWallet(); again(); return; }
+    if(a==='agree'){ c.members.forEach(x=>{ x.agreed=true; x.verified=true; }); cbook(c,'rules',circleMe(c),0,'Every member has agreed the rules with their PIN.'); saveWallet(); again(); toast('Every member has agreed the rules and verified their name.'); return; }
     if(a==='invite'){ const t=`Join my Linili circle "${c.name}": ${fmtN(c.amt)} ${FREQ_LABEL[c.freq]}, ${c.members.length} of us, ${fmtN(circlePot(c))} for each turn. Open https://linili.io/circle/${c.code} or enter code ${c.code} in Linili Circles.`;
       drawer(`<div class="rowh"><h2 style="font-size:24px">Invite to ${esc(c.name)}</h2><button class="btn soft small" type="button" data-close>Close</button></div>
         <div class="qrwrap">${qrSVG('https://linili.io/circle/'+c.code,5)}</div><p class="muted">Members scan this, or enter the code <b class="mono">${esc(c.code)}</b> in Linili Circles.</p>
         <div class="cta"><a class="btn red" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn soft" type="button" data-cp="${esc(t)}">Copy invite</button></div>`); return; }
     if(a==='remind'){ const mm=c.members.find(x=>x.id===b.dataset.mid); if(!mm) return; b.disabled=true; b.textContent='Reminded'; toast(`Linili has reminded ${mm.name.split(' ')[0]} on WhatsApp.`); return; }
-    if(a==='others'){ c.members.filter(x=>!x.me&&!c.paid[x.id]).forEach(x=>{ c.paid[x.id]=true; x.onTime=(x.onTime||0)+1; });
-      if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone paid. ${fmtN(circlePot(c))} is in your wallet.`:`Everyone paid. ${fmtN(circlePot(c))} went to ${t.name}.`); }
+    if(a==='others'){ c.members.filter(x=>!x.me&&!c.paid[x.id]).forEach(x=>{ c.paid[x.id]=true; x.onTime=(x.onTime||0)+1; x.agreed=true; x.verified=true; cbook(c,'in',x,c.amt); const pr=circlePrem(c); if(pr) cbook(c,'cover',x,pr); });
+      if(circlePaidCount(c)===c.members.length && !payoutReady(c)){ saveWallet(); again(); toast(`Everyone has paid. The pot is held until ${circleTurn(c).name.split(' ')[0]} verifies their name and agrees the rules.`); }
+      else if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone paid. ${fmtN(circlePot(c))} is in your wallet.`:`Everyone paid. ${fmtN(circlePot(c))} went to ${t.name}.`); }
       else { saveWallet(); again(); toast('The other members have paid. Your contribution is the last one.'); } return; }
     if(a==='pay'){ const me=circleMe(c), g=walletGuard(c.amt);
-      if(g) return toast(g); if(WALLET.bal<c.amt) return toast('Top up your wallet first: you need '+fmtN(c.amt)+' and have '+fmtN(WALLET.bal)+'.');
+      if(g) return toast(g); if(c.status==='ended') return toast('This circle has ended.'); if(WALLET.bal<c.amt+circlePrem(c)) return toast('Top up your wallet first: you need '+fmtN(c.amt+circlePrem(c))+' and have '+fmtN(WALLET.bal)+'.');
       const late=Date.now()>new Date(circleDue(c)).getTime()+DAY;
-      pinConfirm({title:'Pay into '+c.name, rows:[['Round',`${c.round+1} of ${c.members.length}`],['This turn goes to',esc(circleTurn(c).me?'You':circleTurn(c).name)],['Amount','<b>'+fmtN(c.amt)+'</b>'],['Fee','Free'],['Wallet after',fmtN(WALLET.bal-c.amt)]], btn:'Pay '+fmtN(c.amt), onOk:()=>{
-        walletMove(-c.amt, 'Circle contribution · '+c.name, rid('CIR_')); c.paid[me.id]=true; if(!late) me.onTime=(me.onTime||0)+1;
-        if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone has paid. ${fmtN(circlePot(c))} is in your wallet.`:`Paid. That completes the round, and ${fmtN(circlePot(c))} has gone to ${t.name}.`); }
+      pinConfirm({title:'Pay into '+c.name, rows:[['Round',`${c.round+1} of ${c.members.length}`],['This turn goes to',esc(circleTurn(c).me?'You':circleTurn(c).name)],['Amount','<b>'+fmtN(c.amt)+'</b>'],...(circlePrem(c)?[['Circle Cover',fmtN(circlePrem(c))+' to '+esc(coverInsurer())]]:[]),['Fee','Free'],['Wallet after',fmtN(WALLET.bal-c.amt-circlePrem(c))]], btn:'Pay '+fmtN(c.amt), onOk:()=>{
+        const prem=circlePrem(c); walletMove(-(c.amt+prem), 'Circle contribution · '+c.name, rid('CIR_')); c.paid[me.id]=true; cbook(c,'in',me,c.amt); if(prem) cbook(c,'cover',me,prem); if(!late) me.onTime=(me.onTime||0)+1;
+        if(circlePaidCount(c)===c.members.length && !payoutReady(c)){ saveWallet(); again(); toast(`Paid. The pot is held until ${circleTurn(c).name.split(' ')[0]} verifies their name and agrees the rules.`); }
+        else if(circlePaidCount(c)===c.members.length){ const t=circleRelease(c); again(); toast(t.me?`Everyone has paid. ${fmtN(circlePot(c))} is in your wallet.`:`Paid. That completes the round, and ${fmtN(circlePot(c))} has gone to ${t.name}.`); }
         else { saveWallet(); again(); toast(`Paid. ${c.members.length-circlePaidCount(c)} member${c.members.length-circlePaidCount(c)>1?'s':''} still to pay this round.`); } } }); return; }
   };
 }
@@ -5972,8 +6000,109 @@ function joinDrawer(){
     drawerUpdate(`<div class="rowh"><h2 style="font-size:24px">${esc(c.name)}</h2><button class="btn soft small" type="button" data-close>Cancel</button></div>
       <dl class="dl"><dt>Organiser</dt><dd>${esc(others[0].name)}</dd><dt>Contribution</dt><dd><b>${fmtN(c.amt)}</b> every week</dd><dt>Members</dt><dd>${c.members.length}, including you</dd><dt>Each turn</dt><dd>${fmtN(circlePot(c))}</dd><dt>Your turn</dt><dd>Round 2 · ${shortDate(circleDue(c,1))}</dd></dl>
       <button class="btn red" type="button" id="cjOk">Accept and join</button>`);
-    $('cjOk').onclick=()=>{ WALLET.circles.unshift(c); saveWallet(); closeDrawer(); render(); toast('You are in. Your first contribution is due '+shortDate(circleDue(c))+'.'); };
+    Object.assign(c,{organiser:others[0].id, book:[], votes:[], rules:{amt:c.amt, freq:c.freq, order:[...c.order]}});
+    c.members.forEach(x=>{ x.agreed=true; x.verified=true; }); me.agreed=false;
+    c.history.forEach(h=>cbook(c,'out',{name:h.to},h.amt,'',h.at));
+    $('cjOk').onclick=()=>pinConfirm({title:'Agree the rules of '+c.name,
+      lead:'<p class="muted">These rules are locked. Your agreement is recorded in the circle book, and every member can see it.</p>',
+      rows:[['You pay','<b>'+fmtN(c.amt)+'</b> every week'],['Your turn','Round 2 · '+shortDate(circleDue(c,1))],['You collect','<b>'+fmtN(circlePot(c))+'</b>, paid only to your own verified wallet'],['Changes','Need two-thirds of members, and your consent if your turn moves']],
+      btn:'Agree and join', onOk:()=>{ me.agreed=true; me.verified=true; cbook(c,'rules',me,0,meName()+' agreed the rules with their PIN.'); WALLET.circles.unshift(c); saveWallet(); render(); toast('You are in. Your first contribution is due '+shortDate(circleDue(c))+'.'); }});
   };
+}
+
+/* ---------- Circle Shield (15 Dec 2026): no one person can take the circle's money ----------
+   BACKEND: the circle book must be an append-only ledger at the licence partner. Payouts go only to the member whose
+   turn it is, to an account whose name matches their verified identity; no single person (organiser, member or Linili
+   staff) can move circle money. Rule changes need two-thirds of members and the consent of anyone whose turn moves. */
+const coverInsurer = () => String((CFG.circlecover||{}).insurer||'').trim() || 'our partner insurer';
+const circlePrem = c => c.cover && feat('circlecover') ? Math.round(c.amt*(+(CFG.circlecover||{}).pct||0)/100) : 0;
+function cbook(c, kind, m, amt, note, at){
+  if(!Array.isArray(c.book)) c.book=[];
+  c.book.push({at:at||new Date().toISOString(), kind, who:m?(m.me?meName():m.name):'', amt:amt||0, round:c.round, note:note||'', ref:rid(kind==='out'?'CPO_':kind==='in'?'CPI_':'CBK_')});
+}
+const memberOK = m => !!(m && m.agreed!==false && m.verified!==false);
+const payoutReady = c => memberOK(circleTurn(c));
+const needVotes = c => Math.ceil(c.members.length*2/3);
+function circleTotals(c){
+  const T={}; c.members.forEach(m=>T[m.id]={in:0,out:0});
+  const byName=n=>c.members.find(m=>(m.me?meName():m.name)===n||(n==='You'&&m.me));
+  (c.book||[]).forEach(e=>{ const m=byName(e.who); if(!m) return; if(e.kind==='in') T[m.id].in+=e.amt; if(e.kind==='out') T[m.id].out+=e.amt; });
+  return T;
+}
+function shieldHTML(c){
+  const held=circlePaidCount(c)*c.amt, turn=circleTurn(c), agreed=c.members.filter(memberOK).length, n=c.members.length;
+  const open=(c.votes||[]).filter(v=>v.status==='open');
+  return `<div class="cshield">
+    <div class="cshead">${ic('safe')}<b>Circle Shield</b><span class="mini muted">No one person can move this money</span></div>
+    <div class="csgrid">
+      <div><span>Held for this round</span><b>${fmtN(held)}</b><small>In the protected circle account, not in anyone’s wallet</small></div>
+      <div><span>Pays out to</span><b>${esc(turn.me?'You':turn.name)}</b><small>${memberOK(turn)?'Verified name · only into their own wallet':'Waiting for them to verify and agree the rules'}</small></div>
+      <div><span>Rules agreed</span><b>${agreed} of ${n}</b><small>Each member confirms with their PIN</small></div>
+      <div><span>Changing a rule</span><b>${needVotes(c)} of ${n} votes</b><small>Plus anyone whose turn would move</small></div>
+    </div>
+    ${c.cover&&feat('circlecover')?`<p class="mini" style="margin:0">${ic('check')} <b>Circle Cover is on.</b> If a member who has collected stops paying, or dies, ${esc(coverInsurer())} pays their remaining contributions.</p>`:''}
+    ${agreed<n&&AIDS()?`<div><button class="btn soft small" type="button" data-ca="agree">Members agree and verify (test)</button></div>`:''}
+    ${open.map(v=>{ const me=circleMe(c), voted=v.yes.includes(me.id)||v.no.includes(me.id);
+      return `<div class="csvote"><div><b>Vote: ${esc(v.title)}</b><span class="mini muted">Proposed by ${esc(v.byName)} · ${v.yes.length} yes, ${v.no.length} no · needs ${needVotes(c)}${v.consent&&v.consent.length?' and the consent of '+esc(v.consent.map(id=>(c.members.find(m=>m.id===id)||{}).name||'').join(', ')):''}</span></div>
+        <div class="cta">${voted?'<span class="pill">You have voted</span>':`<button class="btn red small" type="button" data-ca="vote" data-vid="${v.id}" data-yes="1">Vote yes</button><button class="btn soft small" type="button" data-ca="vote" data-vid="${v.id}" data-yes="0">Vote no</button>`}
+        ${AIDS()?`<button class="btn soft small" type="button" data-ca="othersvote" data-vid="${v.id}">Others vote yes (test)</button>`:''}</div></div>`; }).join('')}
+  </div>`;
+}
+function circleBook(c){
+  const B=[...(c.book||[])].reverse(), K={in:'Contribution',out:'Payout',cover:'Circle Cover premium',refund:'Refund',rules:'Rules'};
+  const csv=()=>['When,What,Member,Amount (NGN),Round,Reference,Note',...(c.book||[]).map(e=>[new Date(e.at).toISOString(),K[e.kind]||e.kind,e.who,(e.amt/100).toFixed(2),e.round+1,e.ref,e.note].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
+  drawer(`<div class="rowh"><h2 style="font-size:24px">Circle book · ${esc(c.name)}</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+    <p class="muted">Every naira that has moved in this circle, in order. Every member sees the same book, and nothing in it can be edited or deleted.</p>
+    ${B.length?`<div class="tw"><table><thead><tr><th>When</th><th>What</th><th>Member</th><th class="r">Amount</th></tr></thead><tbody>${B.map(e=>`<tr><td style="white-space:nowrap">${shortDate(e.at)}</td><td>${K[e.kind]||esc(e.kind)}${e.note?`<span class="sub">${esc(e.note)}</span>`:''}<span class="sub mono">${esc(e.ref)}</span></td><td>${esc(e.who)}</td><td class="r">${e.amt?fmtN(e.amt):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nothing has moved yet.</p>'}
+    <div class="cta"><button class="btn red" type="button" id="cbDl">Download the book</button></div>`);
+  $('cbDl').onclick=()=>{ const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv()); a.download=(c.name||'circle').replace(/[^a-z0-9]+/gi,'-')+'-circle-book.csv'; a.click(); };
+}
+function proposeDrawer(c, again){
+  if(c.status!=='active') return toast('This circle is no longer running.');
+  if((c.votes||[]).some(v=>v.status==='open')) return toast('There is already a vote open. Settle it first.');
+  const others=c.members.filter(m=>!m.me);
+  drawer(`<div class="rowh"><h2 style="font-size:24px">Propose a change</h2><button class="btn soft small" type="button" data-close>Cancel</button></div>
+    <p class="muted">Every member gets the proposal on WhatsApp and votes in Linili. It passes with ${needVotes(c)} of ${c.members.length} votes. A change that moves someone’s turn also needs that person’s consent.</p>
+    <form id="cvForm" class="stack" style="gap:12px" novalidate>
+      <div class="kinds" role="radiogroup" aria-label="Change">
+        <label><input type="radio" name="cv-k" value="amount" checked><b>Change the amount</b>From the next round</label>
+        <label><input type="radio" name="cv-k" value="pause"><b>Pause one round</b>Every due date moves back one ${c.freq==='day'?'day':c.freq==='week'?'week':'month'}</label>
+        <label><input type="radio" name="cv-k" value="organiser"><b>New organiser</b>The organiser sends invites and reminders. They never hold money</label>
+        <label><input type="radio" name="cv-k" value="end"><b>End the circle early</b>Everyone gets back what they put in, from the circle book</label></div>
+      <label class="f" for="cv-a">New amount (₦)<input id="cv-a" type="number" min="100" step="100" value="${c.amt/100}"></label>
+      <label class="f" for="cv-o">New organiser<select id="cv-o">${others.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label>
+      <p class="err" id="cvErr" hidden></p><button class="btn red" type="submit">Send to members</button></form>`);
+  $('cvForm').onsubmit=e=>{ e.preventDefault(); const k=document.querySelector('input[name="cv-k"]:checked').value, er=$('cvErr');
+    const me=circleMe(c), v={id:rid('v_',6), kind:k, by:me.id, byName:meName(), at:new Date().toISOString(), yes:[me.id], no:[], status:'open', consent:[]};
+    if(k==='amount'){ const a=nKobo($('cv-a').value); if(a<10000){ er.textContent='The amount should be at least ₦100.'; er.hidden=false; return; } if(a===c.amt){ er.textContent='That is the amount already.'; er.hidden=false; return; } v.amt=a; v.title='Change the amount to '+fmtN(a)+' from the next round'; }
+    if(k==='pause') v.title='Pause the circle for one round';
+    if(k==='organiser'){ v.to=$('cv-o').value; v.title='Make '+((c.members.find(m=>m.id===v.to)||{}).name||'')+' the organiser'; }
+    if(k==='end'){ v.title='End the circle early and refund everyone'; }
+    c.votes=c.votes||[]; c.votes.push(v); cbook(c,'rules',me,0,'Proposed: '+v.title+'.');
+    saveWallet(); closeDrawer(); again(); toast('Sent to every member. It passes with '+needVotes(c)+' votes.'); };
+}
+function castVote(c, v, yes, again){
+  pinConfirm({title:(yes?'Vote yes':'Vote no')+': '+v.title, rows:[['Circle',esc(c.name)],['Votes so far',v.yes.length+' yes, '+v.no.length+' no'],['Passes with',needVotes(c)+' of '+c.members.length]], btn:yes?'Vote yes':'Vote no', onOk:()=>{
+    const me=circleMe(c); (yes?v.yes:v.no).push(me.id); settleVote(c, v); saveWallet(); again(); toast(v.status==='passed'?'Vote passed. The change is in the circle book.':v.status==='failed'?'The vote did not pass. Nothing changes.':'Your vote is in.'); }});
+}
+function settleVote(c, v){
+  const need=needVotes(c), n=c.members.length;
+  if(v.no.length > n-need){ v.status='failed'; cbook(c,'rules',null,0,'Vote failed: '+v.title+'.'); return; }
+  if(v.yes.length < need) return;
+  v.status='passed'; cbook(c,'rules',null,0,'Vote passed ('+v.yes.length+' of '+n+'): '+v.title+'.');
+  if(v.kind==='amount'){ if(circlePaidCount(c)===0){ c.amt=v.amt; } else c.nextAmt=v.amt; c.rules.amt=v.amt; }
+  if(v.kind==='pause'){ c.start=new Date(new Date(c.start).getTime()+PERIOD[c.freq]).toISOString(); }
+  if(v.kind==='organiser'){ c.organiser=v.to; }
+  if(v.kind==='end') endCircle(c);
+}
+function endCircle(c){
+  /* Each member gets back what they put in less what they have taken out. A member who took out more than they put in owes the
+     difference; with Circle Cover the insurer pays it, otherwise Linili pursues it against their verified identity. */
+  const T=circleTotals(c);
+  c.members.forEach(m=>{ const net=T[m.id].in-T[m.id].out;
+    if(net>0){ cbook(c,'refund',m,net,'Refund on ending the circle early'); if(m.me) walletMove(net,'Circle refund · '+c.name,rid('CIR_')); }
+    else if(net<0) cbook(c,'rules',m,0,(m.me?'You owe ':m.name+' owes ')+fmtN(-net)+(c.cover?' · paid by Circle Cover':' · recovered from their verified account')); });
+  c.paid={}; c.status='ended';
 }
 
 /* =====================================================================
@@ -6240,11 +6369,143 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-listen]'
   const t=[...ph.querySelectorAll('.eyebrow,h1,p')].map(x=>x.textContent.trim()).filter(Boolean).join('. '); const keep=EZ.lang; EZ.lang='en'; say(t); EZ.lang=keep; });
 
 /* =====================================================================
+   INSURANCE PREMIUMS (15 Dec 2026)
+   Collect side (#collect-premiums): insurers and HMOs collect premiums, daily to yearly, by policy number.
+   Pay side (#pay-cover): people see their policies, pay premiums from the wallet and receive claim payouts.
+   Linili is the payment gateway: it collects on behalf of licensed insurers and settles to them. It does not sell,
+   advise on or underwrite insurance. BACKEND: activate a premium collector only after checking its NAICOM licence.
+   ===================================================================== */
+let PREM = lsGet('lp-prem', null); if(!PREM || !Array.isArray(PREM.plans)) PREM={plans:[]};
+const savePrem = () => lsSet('lp-prem', PREM);
+const PFREQ = {day:['every day','Daily',DAY], week:['every week','Weekly',7*DAY], month:['every month','Monthly',30*DAY], quarter:['every quarter','Quarterly',91*DAY], year:['every year','Yearly',365*DAY]};
+const PCLASS = ['Life','Health (HMO)','Motor','Home and property','Farm and weather index','Shop and stock','Personal accident','Micro-insurance','Other'];
+const PCHAN = [['wallet','Linili Wallet auto-debit'],['pot','From a Linili Pot'],['card','Card, transfer and USSD'],['agent','Agents, cash with receipts'],['abroad','Paid from abroad']];
+let PRB = null;
+const prbBlank = () => ({name:'', cls:'Micro-insurance', amt:'', freq:'week', grace:'7', chans:['wallet','card','agent']});
+
+function cpPremiums(){
+  if(!feat('premiums')) return offPanel('Insurance premiums');
+  const s=PRB||prbBlank();
+  return `<div class="stack" style="gap:24px">
+    <div class="panel potintro" aria-label="How premium collection works">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Set up each premium</b><span>Name the cover, the premium and how often it is paid: daily for a market trader, monthly for a salary earner, yearly for a fleet.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Policyholders pay their way</b><span>By policy number, from their Linili Wallet or a pot, by card, transfer or USSD, through your agents in cash, or from abroad.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>You are paid at once</b><span>Every premium settles to your account the moment it is paid, matched to the policy number, with a receipt to the policyholder.</span></div></div></div>
+    <div class="rowh"><h2 style="font-size:26px">Your premium plans</h2></div>
+    ${PREM.plans.length?`<div class="tw"><table><thead><tr><th>Cover</th><th>Premium</th><th>Grace</th><th>Paid by</th><th>Payment link</th></tr></thead><tbody>${PREM.plans.map(p=>`<tr><td><b>${esc(p.name)}</b><span class="sub">${esc(p.cls)}</span></td><td>${fmtN(p.amt)} ${PFREQ[p.freq][0]}</td><td>${p.grace} day${p.grace==1?'':'s'}</td><td class="mini">${p.chans.map(k=>esc((PCHAN.find(x=>x[0]===k)||[k,k])[1])).join(' · ')}</td><td><span class="mono mini">linili.io/p/${esc(p.code)}</span></td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No premium plans yet</h3><p class="muted">Set up your first one below. Each plan gets a payment link and works with collection by policy number.</p></div></div>`}
+    <form class="panel" id="prForm" novalidate><h3 style="font-size:22px">Set up a premium</h3>
+      <div class="fgrid"><label class="f" for="pr-n">Name of the cover<input id="pr-n" maxlength="50" placeholder="e.g. Market Shop Cover" value="${esc(s.name)}"></label>
+        <label class="f" for="pr-c">Class<select id="pr-c">${PCLASS.map(c=>`<option ${s.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+      <div class="fgrid"><label class="f" for="pr-a">Premium (₦)<input id="pr-a" type="number" min="50" step="50" value="${esc(s.amt)}"></label>
+        <label class="f" for="pr-f">How often<select id="pr-f">${Object.keys(PFREQ).map(k=>`<option value="${k}" ${s.freq===k?'selected':''}>${PFREQ[k][1]}</option>`).join('')}</select></label>
+        <label class="f" for="pr-g">Grace period (days)<input id="pr-g" type="number" min="0" max="90" value="${esc(s.grace)}"></label></div>
+      <div class="stack" style="gap:6px"><b class="mini">Policyholders can pay by</b><div class="ideas">${PCHAN.map(c=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-prch="${c[0]}" ${s.chans.includes(c[0])?'checked':''} style="width:auto">${esc(c[1])}</label>`).join('')}</div></div>
+      <p class="err" id="prErr" hidden></p>
+      <button class="btn red" type="submit" style="align-self:flex-start">Create premium plan</button></form>
+    <div class="prgrid">
+      ${[['Collect by policy number','Policyholders enter the policy number they already have, see what is due, and pay. Every premium is matched to the right policy, so your books reconcile themselves.'],
+        ['Small, regular premiums','Daily and weekly premiums that fit how traders, riders and farmers earn, collected from the wallet without anyone carrying cash.'],
+        ['Grace and lapse, handled','Reminders on WhatsApp and SMS before each due date, a notice when a policy enters its grace period, and a reinstatement link if it lapses.'],
+        ['Agents with receipts','Your agents collect cash in the field and every payment lands at once with a receipt to the policyholder, so no premium goes missing between the market and the office.'],
+        ['Claims paid in seconds','Pay settled claims straight into policyholders’ Linili Wallets or bank accounts in bulk, with names checked before money leaves.'],
+        ['Cover sold with other things','Platforms that sell cover with their own goods, such as farm marketplaces, ride apps and rescue services, collect the premium in the same payment and split it to you automatically.']]
+        .map(x=>`<div class="panel"><h3>${x[0]}</h3><p class="muted">${x[1]}</p></div>`).join('')}
+    </div>
+    <div class="panel"><h3>Who does what</h3><p class="muted">Linili is a payment gateway. We collect premiums on behalf of licensed insurers and HMOs and settle them straight to the insurer. We don’t sell, advise on or underwrite insurance: the insurer issues every policy and pays every claim. Before a premium collector goes live, we check its licence with the National Insurance Commission (NAICOM).</p>
+      <div class="cta"><a class="btn soft small" href="#collect-reference">Collect by reference</a><a class="btn soft small" href="#collect-transfers">Pay claims in bulk</a></div></div>
+  </div>`;
+}
+function readPRB(){ const g=id=>{ const e=$(id); return e?e.value:''; };
+  PRB={name:g('pr-n'), cls:g('pr-c')||'Micro-insurance', amt:g('pr-a'), freq:g('pr-f')||'week', grace:g('pr-g'), chans:[...document.querySelectorAll('[data-prch]')].filter(x=>x.checked).map(x=>x.dataset.prch)}; return PRB; }
+function cWirePremiums(){
+  const f=$('prForm'); if(!f) return;
+  f.onsubmit=e=>{ e.preventDefault(); const s=readPRB(), er=$('prErr'), bad=t=>{ er.textContent=t; er.hidden=false; };
+    const a=nKobo(s.amt), gr=Math.max(0,Math.min(90,Math.round(+s.grace||0)));
+    if(!s.name.trim()) return bad('Name the cover the way policyholders know it.');
+    if(a<5000) return bad('The premium should be at least ₦50.');
+    if(!s.chans.length) return bad('Choose at least one way for policyholders to pay.');
+    PREM.plans.unshift({id:rid('prm_',6), name:s.name.trim().slice(0,50), cls:s.cls, amt:a, freq:s.freq, grace:gr, chans:s.chans, code:rid('',7), at:new Date().toISOString()});
+    PRB=null; savePrem(); const m=$('main').querySelector('.cmain'); if(m){ m.innerHTML=cpPremiums(); cWirePremiums(); }
+    toast('Premium plan created. Share its link, or let policyholders pay by policy number.'); };
+}
+
+/* ---------- Pay side: My cover ---------- */
+function coverNorm(){ if(!Array.isArray(WALLET.covers)) WALLET.covers=[]; }
+let CV=null;
+const cvBlank = () => ({insurer:'', product:'', policy:'', amt:'', freq:'month', due:ymd(Date.now()+7*DAY), auto:true});
+function coverState(p){ const due=new Date(p.next).getTime(), now=Date.now();
+  if(now<=due) return ['active','Active','good'];
+  if(now<=due+(p.grace||7)*DAY) return ['grace','In grace period','warn'];
+  return ['lapsed','Lapsed','bad']; }
+function insurerNames(){ return Object.keys(MERCHANTS).filter(k=>catOf(k)==='insurance').map(k=>MERCHANTS[k].name); }
+function ppCover(){
+  if(!feat('premiums')) return offPanel('My cover');
+  coverNorm(); const P=WALLET.covers, s=CV||cvBlank(), circ=(WALLET.circles||[]).filter(c=>c.cover&&c.status==='active');
+  const monthly=P.reduce((a,p)=>a+p.amt*(30*DAY/PFREQ[p.freq][2]),0);
+  return `<div class="stack" style="gap:24px">
+    ${P.length||circ.length?`<div class="kpis"><div class="kpi dark"><span>Policies</span><b>${P.length+circ.length}</b><small>${P.filter(p=>coverState(p)[0]!=='active').length} need attention</small></div>
+      <div class="kpi"><span>Premiums a month</span><b>${fmtN(Math.round(monthly))}</b><small>About, across your policies</small></div>
+      <div class="kpi"><span>Claims paid to you</span><b>${fmtN(P.reduce((a,p)=>a+(p.claims||[]).reduce((b,x)=>b+x.amt,0),0))}</b><small>Straight into your wallet</small></div>
+      <div class="kpi"><span>Wallet</span><b>${fmtBal(WALLET.bal)}</b><small>Premiums are paid from here</small></div></div>`:''}
+    ${P.map(p=>{ const st=coverState(p);
+      return `<article class="panel" data-cvid="${p.id}"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px">${esc(p.product)}</h3><span class="muted mini">${esc(p.insurer)} · policy <span class="mono">${esc(p.policy)}</span></span></div><span class="pill ${st[2]}">${st[1]}</span></div>
+        <dl class="dl"><dt>Premium</dt><dd><b>${fmtN(p.amt)}</b> ${PFREQ[p.freq][0]}</dd><dt>Next due</dt><dd>${shortDate(p.next)}${st[0]==='grace'?` · <b>pay by ${shortDate(new Date(new Date(p.next).getTime()+(p.grace||7)*DAY).toISOString())} to keep your cover</b>`:st[0]==='lapsed'?' · <b>your cover has lapsed. Pay now to ask the insurer to reinstate it</b>':''}</dd>
+          <dt>Paying</dt><dd>${p.auto?'Automatically from your wallet on the due date':'You pay each time'}</dd>${(p.claims||[]).length?`<dt>Claims paid</dt><dd>${p.claims.map(x=>fmtN(x.amt)+' on '+shortDate(x.at)).join(' · ')}</dd>`:''}</dl>
+        <div class="cta"><button class="btn red small" type="button" data-cv="pay">Pay ${fmtN(p.amt)} now</button><button class="btn soft small" type="button" data-cv="auto">${p.auto?'Stop auto-pay':'Turn on auto-pay'}</button>${AIDS()?'<button class="btn soft small" type="button" data-cv="claim">Insurer pays a claim (test)</button>':''}<button class="btn soft small" type="button" data-cv="remove">Remove</button></div></article>`; }).join('')}
+    ${circ.map(c=>`<article class="panel"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px">Circle Cover · ${esc(c.name)}</h3><span class="muted mini">${esc(coverInsurer())}</span></div><span class="pill good">Active</span></div>
+      <p class="muted" style="margin:0">${fmtN(circlePrem(c))} with each contribution. If a member who has collected stops paying, or dies, the insurer pays their share to the circle.</p></article>`).join('')}
+    ${!P.length&&!circ.length?`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No cover added yet</h3><p class="muted">Add the policies you pay for, and Linili pays each premium on time from your wallet, warns you before cover lapses, and receives claim payouts for you.</p></div></div>`:''}
+    <form class="panel" id="cvForm2" novalidate><h3 style="font-size:22px">Add a policy</h3>
+      <div class="fgrid"><label class="f" for="cv-i">Insurer or HMO<input id="cv-i" list="cv-il" maxlength="60" placeholder="Name on your policy" value="${esc(s.insurer)}"><datalist id="cv-il">${insurerNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+        <label class="f" for="cv-p">Cover<input id="cv-p" maxlength="50" placeholder="e.g. Family health plan" value="${esc(s.product)}"></label>
+        <label class="f" for="cv-n">Policy number<input id="cv-n" maxlength="30" value="${esc(s.policy)}"></label></div>
+      <div class="fgrid"><label class="f" for="cv-a">Premium (₦)<input id="cv-a" type="number" min="50" step="50" value="${esc(s.amt)}"></label>
+        <label class="f" for="cv-f">How often<select id="cv-f">${Object.keys(PFREQ).map(k=>`<option value="${k}" ${s.freq===k?'selected':''}>${PFREQ[k][1]}</option>`).join('')}</select></label>
+        <label class="f" for="cv-d">Next due<input id="cv-d" type="date" value="${esc(s.due)}"></label></div>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="cv-auto" ${s.auto?'checked':''} style="width:auto"><span>Pay it automatically from my wallet on the due date</span></label>
+      <p class="err" id="cvErr2" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add policy</button></form>
+    <p class="note">Linili pays your premium to the insurer named on your policy. The insurer issues your policy and pays your claims. To check an insurer’s licence, ask the National Insurance Commission (NAICOM).</p>
+  </div>`;
+}
+function wireCover(){
+  const m=$('main'); const pg=m.querySelector('.cmain')||m; const again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=ppCover(); wireCover(); } else render(); };
+  const f=$('cvForm2');
+  if(f) f.onsubmit=e=>{ e.preventDefault(); coverNorm(); const g=id=>($(id)||{}).value||'', er=$('cvErr2'), bad=t=>{ er.textContent=t; er.hidden=false; };
+    const a=nKobo(g('cv-a'));
+    if(!g('cv-i').trim()) return bad('Enter the insurer or HMO named on your policy.');
+    if(!g('cv-p').trim()) return bad('Say what the cover is, so you recognise it.');
+    if(!g('cv-n').trim()) return bad('Enter the policy number, so the insurer can match your premium.');
+    if(a<5000) return bad('The premium should be at least ₦50.');
+    WALLET.covers.unshift({id:rid('cov_',6), insurer:g('cv-i').trim(), product:g('cv-p').trim(), policy:g('cv-n').trim(), amt:a, freq:g('cv-f')||'month', next:new Date((g('cv-d')||ymd(Date.now()))+'T09:00:00').toISOString(), grace:7, auto:!!($('cv-auto')||{}).checked, claims:[], at:new Date().toISOString()});
+    CV=null; saveWallet(); again(); toast('Policy added. Linili will remind you before each premium is due.'); };
+  pg.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{ const card=b.closest('[data-cvid]'); const p=card&&WALLET.covers.find(z=>z.id===card.dataset.cvid); if(!p) return; const a=b.dataset.cv;
+    if(a==='auto'){ p.auto=!p.auto; saveWallet(); again(); toast(p.auto?'Auto-pay is on.':'Auto-pay is off. Linili will still remind you.'); return; }
+    if(a==='remove'){ WALLET.covers=WALLET.covers.filter(z=>z!==p); saveWallet(); again(); toast('Removed from My cover. Your policy with the insurer is not cancelled.'); return; }
+    if(a==='claim'){ const amt=p.amt*20; p.claims=p.claims||[]; p.claims.push({amt, at:new Date().toISOString()}); walletMove(amt,'Claim payout · '+p.insurer,rid('CLM_')); saveWallet(); again(); toast(fmtN(amt)+' claim payout from '+p.insurer+' is in your wallet.'); return; }
+    if(a==='pay'){ const gd=walletGuard(p.amt); if(gd) return toast(gd); if(WALLET.bal<p.amt) return toast('Top up your wallet first: you need '+fmtN(p.amt)+'.');
+      pinConfirm({title:'Pay premium · '+p.product, rows:[['Insurer',esc(p.insurer)],['Policy','<span class="mono">'+esc(p.policy)+'</span>'],['Amount','<b>'+fmtN(p.amt)+'</b>'],['Covers until',shortDate(new Date(Math.max(Date.now(),new Date(p.next).getTime())+PFREQ[p.freq][2]).toISOString())]], btn:'Pay '+fmtN(p.amt), onOk:()=>{
+        walletMove(-p.amt,'Premium · '+p.insurer+' · '+p.policy,rid('PRM_')); p.next=new Date(Math.max(Date.now(),new Date(p.next).getTime())+PFREQ[p.freq][2]).toISOString(); saveWallet(); again(); toast('Premium paid. '+p.insurer+' has it now, matched to your policy.'); }}); return; }
+  });
+}
+
+/* ---------- Register the pages ---------- */
+{ const iP=CNAV.findIndex(n=>n[0]==='collect-plans'); CNAV.splice(iP+1,0,['collect-premiums','Insurance premiums','shield']); }
+CHEAD['collect-premiums']=['Insurance premiums','Premiums, collected <em>on time</em>.','For insurers and HMOs. Collect premiums daily, weekly, monthly or yearly, by policy number, from the wallet, through your agents or from abroad, and pay claims back in seconds.'];
+CPAGES['collect-premiums']=[cpPremiums,cWirePremiums];
+ROUTES['collect-premiums']=[collectPage('collect-premiums'), collectWire('collect-premiums')];
+{ const iR=PNAV.findIndex(n=>n[0]==='pay-recurring'); PNAV.splice(iR+1,0,['pay-cover','My cover','shield','premiums']); }
+PHEAD['pay-cover']=['My cover','Your cover, <em>always</em> paid.','Add the insurance and health plans you pay for. Linili pays each premium on time from your wallet, warns you before cover lapses, and receives claim payouts straight into your wallet.'];
+PPAGES['pay-cover']=ppCover; PROUTE.cover='pay-cover'; PTAB['pay-cover']='cover';
+ROUTES['pay-cover']=[payPage('pay-cover'), ()=>{ payWire('pay-cover')(); wireCover(); }];
+
+/* =====================================================================
    Home page: show the new features
    ===================================================================== */
 function homeNew(){
-  const cards=[['circles','pay-circles','circle','Linili Circles','Ajo and esusu without the risk. Everyone pays in, the pot goes round, and Linili holds the money so nobody holds the box.','Start a circle'],
+  const cards=[['circles','pay-circles','circle','Linili Circles','Ajo and esusu where no one person can take the money. Linili holds every contribution, pays each turn only to the right member, and every member sees the book.','Start a circle'],
     ['safepay','pay-safe','safe','SafePay','Buy from anyone online without fear. Linili holds your money until you confirm the goods arrived, then pays the seller in seconds.','Pay safely'],
+    ['premiums','pay-cover','shield','My cover','Pay your insurance and health plans on time from your wallet, and get claims paid straight back in. Insurers collect premiums daily to yearly.','See My cover'],
     ['easymode','easy','smile','Easy Mode','Big buttons, faces and a voice that reads every screen aloud, in English, Pidgin, Yorùbá, Hausa and Igbo.','Try Easy Mode']].filter(c=>feat(c[0]));
   if(!cards.length) return '';
   return `<section class="s newband"><div class="wrap stack" style="gap:18px"><div class="stack" style="gap:6px"><div class="eyebrow">Only on Linili</div><h2 style="font-size:clamp(28px,4vw,40px);font-weight:300">Money the way <em style="font-style:normal;font-weight:600;color:var(--red)">we</em> actually move it.</h2></div>
