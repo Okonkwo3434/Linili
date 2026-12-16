@@ -77,6 +77,25 @@ Linili as a government's collection rail for small, frequent payments: market le
 ### Public
 - **`#check`.** Anyone can check a Stall ID or receipt number. Stall QR codes point to `linili.io/check/<Stall ID>`.
 
+### Part 2: rates, permits and payouts (block marked "GOVERNMENT COLLECTIONS, PART 2")
+- **Rates and permits (`#collect-rates`).** Has a payer register of business premises (`BIZ-00001`) and properties (`PRP-00001`), each with the rates or permits it owes.
+  - **Issue demand notices** creates one notice a year per payer per charge (`DN-2027-00012`), skipping any already issued.
+  - The notices table shows due, part-paid, overdue and paid, plus the next reminder (60, 30 and 7 days before the due date).
+  - A switch turns part-payments on or off. A notice that is fully paid gets a certificate (`CT-2027-XXXXXX`) with a QR code.
+- **Government payouts (`#collect-payouts`).** Programmes for stipends, social transfers, field workers or citizen rewards.
+  - Add people one by one or from a CSV (name, phone, area). Duplicate phone numbers are flagged and left out.
+  - One officer prepares a batch and a second officer must approve it. Money goes to the Linili Wallet, or as a cash-out code for people without a wallet.
+  - Optional conditional payments ("condition met, pay"), a breakdown by area and a CSV report. The fee is `GOVFEE.payout`, a placeholder of ₦50 per successful payout.
+- **Rates and permits for payers (`#pay-rates`).** A payer adds their ID or notice number, then sees every notice.
+  - Pay in full or in parts with a PIN.
+  - Start a **Rates Pot**, a real Linili Pot with monthly auto-save sized to clear the bill by its due date, and pay notices from it.
+  - Switch on **auto-renewal**: each new notice is paid from the pot or wallet as soon as it arrives.
+  - View certificates.
+- **`#check`** now also verifies notices, certificates and payer IDs.
+- **Revenue dashboard** adds rates and permits (billed, collected and overdue by charge) and a payouts summary.
+- The sample council now includes 30 businesses and properties, notices for this year and next, and two payout programmes.
+- **Backend:** payouts are drawn from the government account only at approval. Each beneficiary is checked against BVN or NIN at the partner bank. Cash-out codes are redeemed at agents and the redemption is recorded. Certificates need a real `/check/<id>` route.
+
 ### Placeholders to settle (in `GOVFEE`)
 - The trader convenience fee is ₦0.
 - Linili's fee to the government is 1% per payment, capped at ₦2,000.

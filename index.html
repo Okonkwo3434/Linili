@@ -6514,7 +6514,7 @@ ROUTES['pay-cover']=[payPage('pay-cover'), ()=>{ payWire('pay-cover')(); wireCov
 /* Placeholders for the pilot (open decisions): trader convenience fee (kobo), Linili fee to the government (%),
    the cap on that fee per payment (kobo), and the agent commission (%) agreed in each MoU. */
 const GOVFEE = {trader:0, pct:1, cap:200000, agentPct:2.5};
-const govBlank = () => ({body:null, lines:[], markets:[], stalls:[], agents:[], pay:[], remits:[]});
+const govBlank = () => ({body:null, lines:[], markets:[], stalls:[], agents:[], pay:[], remits:[], assets:[], notices:[], progs:[]});
 let GOV = lsGet('lp-gov', null);
 if(!GOV || typeof GOV!=='object') GOV=govBlank();
 for(const k of ['lines','markets','stalls','agents','pay','remits']) if(!Array.isArray(GOV[k])) GOV[k]=[];
@@ -6940,6 +6940,287 @@ PHEAD['pay-levies']=['Market Pass','One ticket for your <em>stall</em>.','Your m
 PPAGES['pay-levies']=ppLevies; PROUTE.levies='pay-levies'; PTAB['pay-levies']='levies';
 ROUTES['pay-levies']=[()=>{ if(feat('government')) govAutoPay(); return payPage('pay-levies')(); }, ()=>{ payWire('pay-levies')(); wireLevies(); }];
 ROUTES.check=[pageCheck, wireCheck];
+
+/* =====================================================================
+   GOVERNMENT COLLECTIONS, PART 2 (16 Dec 2026): rates and permits, government payouts
+   Collect side: #collect-rates (asset register, yearly demand notices, part-payments, certificates),
+   #collect-payouts (beneficiary lists, maker and checker approval, instant payouts, conditional payments).
+   Pay side: #pay-rates (a payer's notices, pay in full or in parts, a Rates Pot that saves monthly,
+   auto-renewal, digital certificates with QR).
+   BACKEND: payouts are funded from the government's own account at the moment of payment; Linili never
+   holds a float. Beneficiaries are checked against BVN or NIN at the partner bank before money moves.
+   ===================================================================== */
+GOVFEE.payout = 5000; /* placeholder: ₦50 per successful payout, paid by the government */
+for(const k of ['assets','notices','progs']) if(!Array.isArray(GOV[k])) GOV[k]=[];
+const ASSETKIND = {business:['Business premises','BIZ'], property:['Property','PRP']};
+const PROGKIND = [['stipend','Stipend or allowance'],['transfer','Social transfer'],['field','Field workers and enumerators'],['reward','Citizen reward']];
+const gAsset = id => { const k=String(id||'').trim().toUpperCase(); return k ? GOV.assets.find(a=>a.id===k) : null; };
+const gNotice = id => { const k=String(id||'').trim().toUpperCase(); return k ? GOV.notices.find(n=>n.id===k||n.cert===k) : null; };
+const rateLines = () => GOV.lines.filter(l=>(l.kind==='rate'||l.kind==='permit')&&lineLive(l));
+const nBal = n => Math.max(0, n.amt-(n.paid||0));
+function nState(n){ if(nBal(n)===0) return ['paid','Paid','good']; if(todayKey()>n.due) return ['overdue','Overdue','bad']; if(n.paid>0) return ['part','Part-paid','warn']; return ['due','Due','lem']; }
+function nRemind(n){ if(nBal(n)===0) return '—'; const t=new Date(n.due+'T12:00:00Z').getTime(); for(const d of [60,30,7]){ const k=ymd(t-d*DAY); if(k>=todayKey()) return shortDate(k+'T12:00:00Z')+' ('+d+' days before)'; } return todayKey()>n.due?'Overdue notice weekly':'Due this week'; }
+function noticePay(n, amt, via){
+  const k=Math.min(amt, nBal(n)), ref='RT-'+rid('',8).toUpperCase(); n.paid=(n.paid||0)+k; (n.pays||(n.pays=[])).unshift({ref, at:new Date().toISOString(), amt:k, via, fee:govFee(k)});
+  if(nBal(n)===0 && !n.cert) n.cert='CT-'+n.year+'-'+rid('',6).toUpperCase(); saveGov(); return {ref, amt:k};
+}
+function certHTML(n){ const a=gAsset(n.asset), l=gLine(n.line);
+  return `<div class="gcert"><div class="rowh"><div class="stack" style="gap:2px"><span class="eyebrow" style="margin:0">${esc(GOV.body?GOV.body.name:'')}</span><h3 style="font-size:22px;margin:0">${esc(l?l.name:'')} · ${n.year}</h3></div>${qrSVG('https://linili.io/check/'+n.cert,3)}</div>
+    <dl class="dl"><dt>Certificate</dt><dd class="mono">${esc(n.cert)}</dd><dt>Issued to</dt><dd>${esc(a?a.owner:'')}</dd><dt>For</dt><dd>${esc(a?a.name:'')} <span class="mono mini">${esc(n.asset)}</span></dd><dt>Valid</dt><dd>1 Jan to 31 Dec ${n.year}</dd><dt>Paid</dt><dd>${fmtN(n.amt)} under ${esc(l?l.law:'')}</dd></dl>
+    <p class="mini muted" style="margin:0">Scan the code, or enter the certificate number at linili.io/check, to confirm it is genuine.</p></div>`; }
+
+/* Sample data for parts 2: businesses, properties, notices for this year and next, and two payout programmes */
+function govSampleMore(){
+  const r=rng(hstr('rnlg-rates')), at=new Date().toISOString(), Y=+todayKey().slice(0,4);
+  if(!GOV.lines.some(l=>l.id==='gl_tenement')) GOV.lines.push({id:'gl_tenement', name:'Tenement rate', kind:'rate', amt:2500000, freq:'year', law:'Tenement Rates Law, section 4', penalty:'5% after the due date', payer:'Owners of residential and commercial property', live:true, at});
+  const BIZ=['Mama Cass Kitchen','Danladi Phone Accessories','Bose Fabrics','Obi Pharmacy','Etim Hair Studio','Riverside Bakery','Yusuf Grains','Alabi Printing','Okon Cold Room','Akpan Motor Parts','Eze Building Materials','Garba Electronics','Lawal Furniture','Ibe Tailoring','Salami Supermarket','Ude Laundry','Ade Pharmacy','Chukwu Hardware'];
+  const STREETS=['Palm Avenue','Market Road','Ferry Road','Church Street','Unity Close','Riverside Drive','Bank Road','School Lane'];
+  const OWN=['Adaeze Nwosu','Tunde Bakare','Chidi Okafor','Amaka Eze','Ifeoma Obi','Fatima Bello','Emeka Udeh','Ngozi Ibe','Olumide Ade','Zainab Musa','Hauwa Musa','Segun Alabi'];
+  const ph=()=>'080'+String(30000000+Math.floor(r()*69999999));
+  BIZ.forEach((b,i)=>GOV.assets.push({id:'BIZ-'+String(i+1).padStart(5,'0'), type:'business', name:b+', '+(1+Math.floor(r()*80))+' '+STREETS[i%8], owner:OWN[Math.floor(r()*OWN.length)], phone:ph(), ward:['Ward 1','Ward 2','Ward 3','Ferry Road ward'][i%4], lines:['gl_bpp'], at}));
+  for(let i=0;i<12;i++) GOV.assets.push({id:'PRP-'+String(i+1).padStart(5,'0'), type:'property', name:(2+Math.floor(r()*90))+' '+STREETS[(i+3)%8], owner:OWN[Math.floor(r()*OWN.length)], phone:ph(), ward:['Ward 1','Ward 2','Ward 3','Ferry Road ward'][i%4], lines:['gl_tenement'], at});
+  let seq=1;
+  for(const [yr,due,payP] of [[Y,Y+'-03-31',.82],[Y+1,(Y+1)+'-03-31',.18]]) for(const a of GOV.assets) for(const lid of a.lines){ const l=gLine(lid); if(!l) continue;
+    const n={id:'DN-'+yr+'-'+String(seq++).padStart(5,'0'), asset:a.id, line:lid, year:yr, amt:l.amt, due, paid:0, pays:[], cert:'', at:new Date(Date.now()-(yr===Y?300:6)*DAY).toISOString()};
+    GOV.notices.push(n); const roll=r();
+    if(roll<payP) noticePay(n, n.amt, r()<.6?'wallet':'card'); else if(roll<payP+.12) noticePay(n, Math.round(n.amt*(.25+r()*.4)/10000)*10000, 'pot'); }
+  GOV.notices.forEach(n=>n.pays.forEach(p=>{ p.at=new Date(new Date(n.at).getTime()+Math.floor(r()*(n.year===Y?250:5))*DAY).toISOString(); }));
+  const NM=['Bola Ige','Sadiq Umar','Chioma Nnadi','Peter Okoro','Ruth Bassey','Kabir Sani','Esther Udo','Yemi Shittu','Ngozi Agu','Musa Bala','Tayo Ola','Grace Ani'];
+  const pp=(nm,i,st,code)=>({id:rid('bn_',6), name:nm, phone:ph(), area:['Ward 1','Ward 2','Ward 3','Ferry Road ward'][i%4], check:'ok', status:st, ref:st==='paid'||st==='unclaimed'?'PO-'+rid('',8).toUpperCase():'', via:st==='paid'?'wallet':st==='unclaimed'?'cashout':'', code:code||'', at});
+  GOV.progs.push({id:rid('pg_',6), name:'Street mapping enumerators, December', kind:'field', amt:1500000, cond:false, condText:'', maker:'Revenue officer A. Bello', checker:'Treasurer F. Musa', status:'approved', approvedAt:new Date(Date.now()-3*DAY).toISOString(), at,
+    people:NM.map((n,i)=>pp(n,i,i%5===4?'unclaimed':'paid',i%5===4?String(100000+Math.floor(r()*899999)):''))});
+  GOV.progs.push({id:rid('pg_',6), name:'Market sanitation volunteers', kind:'stipend', amt:500000, cond:true, condText:'Saturday clean-up attendance confirmed by the market supervisor', maker:'Revenue officer A. Bello', checker:'', status:'draft', at,
+    people:NM.slice(0,8).map((n,i)=>pp(n,i,'ready'))});
+  saveGov();
+}
+{ const base=govSample; govSample=function(){ base(); govSampleMore(); }; }
+
+/* ---------- 4 · Rates and permits (#collect-rates) ---------- */
+let RTV = {f:'all', q:'', year:0};
+function cpRates(){
+  if(!feat('government')) return offPanel('Rates and permits');
+  if(!govReady()) return govSetupFirst('Rates and permits');
+  const Y=+todayKey().slice(0,4); if(!RTV.year) RTV.year=GOV.notices.some(n=>n.year===Y)?Y:Y+1;
+  const RL=rateLines(), N=GOV.notices.filter(n=>n.year===RTV.year), billed=N.reduce((a,n)=>a+n.amt,0), paid=N.reduce((a,n)=>a+(n.paid||0),0);
+  let rows=N; if(RTV.f!=='all') rows=rows.filter(n=>nState(n)[0]===RTV.f); const q=RTV.q.toLowerCase();
+  if(q) rows=rows.filter(n=>{ const a=gAsset(n.asset)||{}; return (n.id+' '+n.asset+' '+(a.owner||'')+' '+(a.name||'')).toLowerCase().includes(q); });
+  const years=[...new Set([Y, Y+1, ...GOV.notices.map(n=>n.year)])].sort();
+  const parts=GOV.body.parts!==false;
+  return `<div class="stack" style="gap:22px">
+    <div class="panel potintro" aria-label="How rates and permits work">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Register who should pay</b><span>Each business premises and property gets an ID linked to its owner. Linds street mapping fills the gaps.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Send the year’s notices</b><span>Demand notices arrive in the app, by SMS and on WhatsApp, with reminders 60, 30 and 7 days before they fall due.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Paid in pieces, renewed by itself</b><span>Payers save monthly in a Rates Pot or pay in parts. When the bill is cleared, the certificate is issued with a QR code.</span></div></div></div>
+    <div class="rowh"><div class="mtabs" role="group" aria-label="Year">${years.map(y=>`<button type="button" data-rty="${y}" aria-pressed="${RTV.year===y}">${y}</button>`).join('')}</div>
+      <label style="display:flex;gap:8px;align-items:center" class="mini"><button type="button" class="sw" role="switch" aria-checked="${parts}" id="rtParts" aria-label="Allow part-payments"></button>Allow part-payments</label></div>
+    <div class="kpis"><div class="kpi dark"><span>Collected · ${RTV.year}</span><b>${fmtN(paid)}</b><small>${billed?Math.round(paid/billed*100):0}% of ${fmtN(billed)} billed</small></div>
+      <div class="kpi"><span>Notices</span><b>${N.length}</b><small>${N.filter(n=>nState(n)[0]==='paid').length} cleared, certificates issued</small></div>
+      <div class="kpi"><span>Part-paid</span><b>${N.filter(n=>nState(n)[0]==='part').length}</b><small>Paying in instalments or a pot</small></div>
+      <div class="kpi"><span>Overdue</span><b>${N.filter(n=>nState(n)[0]==='overdue').length}</b><small>${fmtN(N.filter(n=>nState(n)[0]==='overdue').reduce((a,n)=>a+nBal(n),0))} outstanding</small></div></div>
+    <form class="panel" id="dnForm" novalidate><h3 style="font-size:22px">Issue demand notices</h3>
+      ${RL.length?`<p class="muted" style="margin:0">One notice for every registered business or property, for each rate or permit it is liable for: ${RL.map(l=>esc(l.name)+' ('+fmtN(l.amt)+' '+GFREQ[l.freq][0]+')').join(', ')}. Notices already issued for the year are skipped.</p>
+      <div class="fgrid"><label class="f" for="dn-y">Year<select id="dn-y">${[Y,Y+1].map(y=>`<option ${y===RTV.year?'selected':''}>${y}</option>`).join('')}</select></label><label class="f" for="dn-d">Due date<input id="dn-d" type="date" value="${RTV.year}-03-31"></label></div>
+      <button class="btn red" type="submit" style="align-self:flex-start" ${GOV.assets.length?'':'disabled'}>Issue notices to ${GOV.assets.length} payer${GOV.assets.length===1?'':'s'}</button>`
+      :'<p class="err" style="margin:0">Add your rates and permits as revenue lines under Government setup first.</p>'}</form>
+    <div class="panel stack" style="gap:12px"><div class="rowh"><h3 style="font-size:22px">Notices for ${RTV.year}</h3><span class="muted mini">${rows.length} shown</span></div>
+      <div class="fgrid"><label class="f" for="rt-f">Status<select id="rt-f">${[['all','All'],['due','Due'],['part','Part-paid'],['overdue','Overdue'],['paid','Paid']].map(x=>`<option value="${x[0]}" ${RTV.f===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><label class="f" for="rt-q">Search<input id="rt-q" placeholder="Notice, ID, owner or address" value="${esc(RTV.q)}"></label></div>
+      ${rows.length?`<div class="tw"><table><thead><tr><th>Notice</th><th>Payer</th><th>Charge</th><th class="r">Amount</th><th class="r">Paid</th><th>Status</th><th>Next reminder</th></tr></thead><tbody>${rows.slice(0,60).map(n=>{ const a=gAsset(n.asset)||{}, l=gLine(n.line)||{}, st=nState(n);
+        return `<tr><td class="mono"><b>${esc(n.id)}</b><span class="sub">Due ${shortDate(n.due+'T12:00:00Z')}</span></td><td>${esc(a.owner)}<span class="sub">${esc(a.name)} · <span class="mono">${esc(n.asset)}</span></span></td><td>${esc(l.name)}</td><td class="r">${fmtN(n.amt)}</td><td class="r">${fmtN(n.paid||0)}</td><td><span class="pill ${st[2]}">${st[1]}</span>${n.cert?`<span class="sub mono">${esc(n.cert)}</span>`:''}</td><td class="mini">${nRemind(n)}</td></tr>`; }).join('')}</tbody></table></div>${rows.length>60?'<p class="note">Showing the first 60. Search or filter to see the rest.</p>':''}`
+        :`<p class="muted" style="margin:0">${N.length?'No notices match.':'No notices issued for '+RTV.year+' yet.'}</p>`}</div>
+    <div class="panel stack" style="gap:12px"><div class="rowh"><h3 style="font-size:22px">Payer register</h3><span class="muted mini">${GOV.assets.filter(a=>a.type==='business').length} businesses · ${GOV.assets.filter(a=>a.type==='property').length} properties</span></div>
+      <form id="asForm" class="stack" style="gap:12px" novalidate>
+      <div class="fgrid"><label class="f" for="as-t">Register a<select id="as-t">${Object.keys(ASSETKIND).map(k=>`<option value="${k}">${ASSETKIND[k][0]}</option>`).join('')}</select></label><label class="f" for="as-n">Business name and address, or property address<input id="as-n" maxlength="90"></label><label class="f" for="as-w">Ward<input id="as-w" maxlength="30"></label></div>
+      <div class="fgrid"><label class="f" for="as-o">Owner<input id="as-o" maxlength="60"></label><label class="f" for="as-p">Owner’s phone<input id="as-p" inputmode="numeric" maxlength="11" placeholder="080..."></label></div>
+      <div class="stack" style="gap:6px"><b class="mini">Liable for</b><div class="ideas">${RL.map(l=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-asl="${l.id}" style="width:auto">${esc(l.name)}</label>`).join('')||'<span class="muted mini">No rates or permits set up yet.</span>'}</div></div>
+      <p class="err" id="asErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Register</button></form></div>
+  </div>`;
+}
+function cWireRates(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpRates(); cWireRates(); } }, g=id=>(($(id)||{}).value||'').trim();
+  m.querySelectorAll('[data-rty]').forEach(b=>b.onclick=()=>{ RTV.year=+b.dataset.rty; again(); });
+  const pt=$('rtParts'); if(pt) pt.onclick=()=>{ GOV.body.parts=GOV.body.parts===false; saveGov(); again(); toast(GOV.body.parts?'Payers can now pay notices in parts.':'Notices must now be paid in full.'); };
+  const f=$('rt-f'); if(f) f.onchange=()=>{ RTV.f=f.value; again(); };
+  const q=$('rt-q'); if(q) q.oninput=()=>{ RTV.q=q.value; refocus(again); };
+  const dn=$('dnForm'); if(dn) dn.onsubmit=e=>{ e.preventDefault(); const y=+g('dn-y'), due=g('dn-d'); if(!due) return toast('Choose a due date.');
+    let n=0, seq=GOV.notices.filter(x=>x.year===y).length+1;
+    for(const a of GOV.assets) for(const lid of a.lines){ const l=gLine(lid); if(!lineLive(l)||!(l.kind==='rate'||l.kind==='permit')) continue; if(GOV.notices.some(x=>x.year===y&&x.asset===a.id&&x.line===lid)) continue;
+      GOV.notices.push({id:'DN-'+y+'-'+String(seq++).padStart(5,'0'), asset:a.id, line:lid, year:y, amt:l.amt, due, paid:0, pays:[], cert:'', at:new Date().toISOString()}); n++; }
+    RTV.year=y; saveGov(); again(); toast(n?n+' notice'+(n>1?'s':'')+' issued for '+y+'. Payers get them in the app, by SMS and on WhatsApp.':'Every payer already has a notice for '+y+'.'); };
+  const af=$('asForm'); if(af) af.onsubmit=e=>{ e.preventDefault(); const er=$('asErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, lines=[...m.querySelectorAll('[data-asl]')].filter(x=>x.checked).map(x=>x.dataset.asl), t=g('as-t')||'business';
+    if(g('as-n').length<5) return bad('Enter the name and address, so the owner recognises it.'); if(g('as-o').length<3) return bad('Enter the owner’s name.'); if(!/^0\d{10}$/.test(g('as-p'))) return bad('Enter an 11-digit phone number starting with 0.'); if(!lines.length) return bad('Choose at least one rate or permit.');
+    const id=ASSETKIND[t][1]+'-'+String(GOV.assets.filter(a=>a.type===t).length+1).padStart(5,'0');
+    GOV.assets.push({id, type:t, name:g('as-n'), owner:g('as-o'), phone:g('as-p'), ward:g('as-w'), lines, at:new Date().toISOString()}); saveGov(); again(); toast('Registered '+id+'. Issue its notice above.'); };
+}
+
+/* ---------- 5 · Government payouts (#collect-payouts) ---------- */
+let POV = {open:''};
+const hasWallet = ph => (hstr(String(ph).replace(/\D/g,''))%10)<7 || String(ph).replace(/\D/g,'')===String(WALLET.id).replace(/\D/g,'');
+function progTotals(p){ const c=s=>p.people.filter(x=>x.status===s).length; return {paid:c('paid'), unclaimed:c('unclaimed'), waiting:c('waiting'), ready:c('ready'), dup:c('dup'), failed:c('failed'), out:(c('paid')+c('unclaimed'))*p.amt}; }
+function payPerson(p, x){
+  if(!hasWallet(x.phone)){ x.status='unclaimed'; x.via='cashout'; x.code=String(100000+Math.floor(Math.random()*899999)); }
+  else { x.status='paid'; x.via='wallet'; if(String(x.phone).replace(/\D/g,'')===String(WALLET.id).replace(/\D/g,'')){ walletMove(p.amt,'Government payout · '+p.name,'PO_IN'); saveWallet(); } }
+  x.ref='PO-'+rid('',8).toUpperCase(); x.at=new Date().toISOString();
+}
+function cpPayouts(){
+  if(!feat('government')) return offPanel('Government payouts');
+  if(!govReady()) return govSetupFirst('Government payouts');
+  const P=GOV.progs, all=P.flatMap(p=>p.people.filter(x=>x.status==='paid'||x.status==='unclaimed').map(x=>[p,x]));
+  const out=all.reduce((a,[p])=>a+p.amt,0), wal=all.filter(([,x])=>x.via==='wallet').length;
+  return `<div class="stack" style="gap:22px">
+    <div class="panel potintro" aria-label="How government payouts work">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Load who to pay</b><span>Add people one by one or upload a list. Linili flags duplicates and checks each person against their phone and BVN or NIN before money moves.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Two people approve</b><span>One officer prepares the batch and a second approves it. The money is drawn from the government account only at that moment.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Paid in seconds</b><span>Straight into each person’s Linili Wallet, or as a cash-out code they collect from a Linili agent if they have no smartphone.</span></div></div></div>
+    <div class="kpis"><div class="kpi dark"><span>Paid out</span><b>${fmtN(out)}</b><small>${all.length} payments across ${P.length} programme${P.length===1?'':'s'}</small></div>
+      <div class="kpi"><span>Into Linili Wallets</span><b>${wal}</b><small>Every one a Linili user</small></div>
+      <div class="kpi"><span>Cash-out codes not collected</span><b>${all.filter(([,x])=>x.status==='unclaimed').length}</b><small>Collect at any Linili agent</small></div>
+      <div class="kpi"><span>Linili fee</span><b>${fmtN(all.length*GOVFEE.payout)}</b><small>${fmtN(GOVFEE.payout)} a successful payout</small></div></div>
+    ${P.map(p=>progCard(p)).join('')}
+    <form class="panel" id="pgForm" novalidate><h3 style="font-size:22px">Start a payout programme</h3>
+      <div class="fgrid"><label class="f" for="pg-n">Programme name<input id="pg-n" maxlength="70" placeholder="e.g. Street mapping enumerators, January"></label><label class="f" for="pg-k">Kind<select id="pg-k">${PROGKIND.map(k=>`<option value="${k[0]}">${esc(k[1])}</option>`).join('')}</select></label></div>
+      <div class="fgrid"><label class="f" for="pg-a">Amount to each person (₦)<input id="pg-a" type="number" min="100" step="100"></label><label class="f" for="pg-m">Prepared by<input id="pg-m" maxlength="50" placeholder="Officer’s name"></label></div>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="pg-c" style="width:auto"><span>Pay each person only when a condition is confirmed</span></label>
+      <label class="f" for="pg-ct">Condition<input id="pg-ct" maxlength="90" placeholder="e.g. Enumeration task approved by the supervisor"></label>
+      <p class="err" id="pgErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Create programme</button></form>
+  </div>`;
+}
+function progCard(p){
+  const t=progTotals(p), open=POV.open===p.id||P_OPEN_DEFAULT(p), payable=p.people.filter(x=>x.status==='ready').length;
+  const pill={ready:['Ready','lem'],dup:['Duplicate, left out','bad'],waiting:['Waiting for condition','warn'],paid:['Paid to wallet','good'],unclaimed:['Cash-out code sent','warn'],failed:['Failed','bad']};
+  const areas=[...new Set(p.people.map(x=>x.area||'No area'))];
+  return `<article class="panel stack" style="gap:12px" data-pg="${p.id}"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:22px;margin:0">${esc(p.name)}</h3><span class="muted mini">${esc((PROGKIND.find(k=>k[0]===p.kind)||PROGKIND[0])[1])} · ${fmtN(p.amt)} each · prepared by ${esc(p.maker)}${p.checker?' · approved by '+esc(p.checker):''}</span></div><span class="pill ${p.status==='approved'?'good':'lem'}">${p.status==='approved'?'Approved':'Waiting for approval'}</span></div>
+    ${p.cond?`<p class="mini" style="margin:0"><b>Condition:</b> ${esc(p.condText||'Confirmed by the programme officer')}</p>`:''}
+    <div class="mini">${p.people.length} people · <b>${t.paid}</b> paid to wallets · <b>${t.unclaimed}</b> cash-out codes not collected · <b>${t.waiting}</b> waiting for condition · <b>${t.ready}</b> ready · <b>${t.dup}</b> duplicates left out · ${fmtN(t.out)} paid out</div>
+    <div class="cta"><button class="btn soft small" type="button" data-pgopen="${p.id}">${open?'Hide people':'Show people'}</button><button class="btn soft small" type="button" data-pgcsv="${p.id}">Download report</button></div>
+    ${open?`<div class="tw"><table><thead><tr><th>Person</th><th>Area</th><th>Check</th><th>Status</th><th></th></tr></thead><tbody>${p.people.map(x=>`<tr><td>${esc(x.name)}<span class="sub">${esc(x.phone)}</span></td><td>${esc(x.area||'')}</td><td>${x.check==='ok'?'<span class="pill good">Name matches</span>':'<span class="pill bad">Duplicate phone</span>'}</td><td><span class="pill ${pill[x.status][1]}">${pill[x.status][0]}</span>${x.ref?`<span class="sub mono">${esc(x.ref)}${x.code?' · code '+esc(x.code):''}</span>`:''}</td><td>${x.status==='waiting'?`<button class="btn red small" type="button" data-pgdone="${x.id}">Condition met, pay</button>`:x.status==='unclaimed'&&AIDS()?`<button class="btn soft small" type="button" data-pgclaim="${x.id}">Collected at agent (test)</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+      <div class="mini muted">By area: ${areas.map(a=>{ const ps=p.people.filter(x=>(x.area||'No area')===a); return esc(a)+' '+ps.filter(x=>x.status==='paid'||x.status==='unclaimed').length+' of '+ps.length+' paid'; }).join(' · ')}</div>`:''}
+    ${p.status!=='approved'?`<form class="stack" style="gap:10px" data-pgadd="${p.id}" novalidate><b class="mini">Add a person</b><div class="fgrid"><label class="f">Name<input name="n" maxlength="60"></label><label class="f">Phone<input name="p" inputmode="numeric" maxlength="11" placeholder="080..."></label><label class="f">Area<input name="a" maxlength="30"></label></div>
+        <div class="cta"><button class="btn soft small" type="submit">Add person</button><label class="btn soft small" style="cursor:pointer">Upload a list (CSV: name, phone, area)<input type="file" accept=".csv,text/csv,text/plain" data-pgfile="${p.id}" hidden></label>${AIDS()?`<button class="btn soft small" type="button" data-pgme="${p.id}">Add me (test)</button>`:''}</div></form>
+      <div class="panel" style="background:var(--sunk)"><b>Approve and pay</b><p class="mini" style="margin:4px 0 10px">${fmtN(payable*p.amt)} to ${payable} ${payable===1?'person':'people'}${p.cond?' (each is paid when their condition is confirmed)':''}, drawn from ${esc(GOV.body.acctName)} ${mask(GOV.body.acct)} at the moment each payment is made. Linili fee: ${fmtN(payable*GOVFEE.payout)}. Must be approved by someone other than ${esc(p.maker)}.</p>
+        <form class="cta" data-pgok="${p.id}" novalidate><label class="f" style="min-width:220px"><span class="sr">Approving officer</span><input name="c" maxlength="50" placeholder="Approving officer’s name"></label><button class="btn red small" type="submit" ${payable?'':'disabled'}>Approve and pay</button></form></div>`:''}
+  </article>`;
+}
+const P_OPEN_DEFAULT = p => POV.open==='' && p.status!=='approved' && GOV.progs.find(x=>x.status!=='approved')===p;
+function cWirePayouts(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpPayouts(); cWirePayouts(); } }, g=id=>(($(id)||{}).value||'').trim();
+  const pgOf=el=>GOV.progs.find(p=>p.id===el);
+  const addPerson=(p,name,phone,area)=>{ phone=String(phone||'').replace(/\D/g,''); if(phone.length===10) phone='0'+phone; if(name.length<2||!/^0\d{10}$/.test(phone)) return false;
+    const dup=p.people.some(x=>x.phone===phone); p.people.push({id:rid('bn_',6), name:name.slice(0,60), phone, area:(area||'').slice(0,30), check:dup?'dup':'ok', status:dup?'dup':'ready', at:new Date().toISOString()}); return true; };
+  const f=$('pgForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); const er=$('pgErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, a=nKobo(g('pg-a'));
+    if(g('pg-n').length<4) return bad('Name the programme.'); if(a<10000) return bad('Each payment should be at least ₦100.'); if(g('pg-m').length<3) return bad('Enter the name of the officer preparing it.');
+    const p={id:rid('pg_',6), name:g('pg-n'), kind:g('pg-k'), amt:a, cond:!!($('pg-c')||{}).checked, condText:g('pg-ct'), maker:g('pg-m'), checker:'', status:'draft', people:[], at:new Date().toISOString()};
+    GOV.progs.unshift(p); POV.open=p.id; saveGov(); again(); toast('Programme created. Add the people to pay.'); };
+  m.querySelectorAll('[data-pgopen]').forEach(b=>b.onclick=()=>{ const id=b.dataset.pgopen, p=pgOf(id); POV.open=(POV.open===id||(POV.open===''&&P_OPEN_DEFAULT(p)))?'-':id; again(); });
+  m.querySelectorAll('form[data-pgadd]').forEach(fm=>fm.onsubmit=e=>{ e.preventDefault(); const p=pgOf(fm.dataset.pgadd), v=k=>(fm.elements[k].value||'').trim(); if(!p) return;
+    if(!addPerson(p,v('n'),v('p'),v('a'))) return toast('Enter a name and an 11-digit phone number starting with 0.'); POV.open=p.id; saveGov(); again(); toast(p.people[p.people.length-1].check==='dup'?'That phone number is already on this list, so this entry is left out.':'Added. Name check passed.'); });
+  m.querySelectorAll('[data-pgfile]').forEach(inp=>inp.onchange=async()=>{ const p=pgOf(inp.dataset.pgfile), file=inp.files&&inp.files[0]; if(!p||!file) return; const txt=await file.text(); let ok=0, bad=0;
+    txt.split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''))).forEach((c,i)=>{ if(!c[0]||(i===0&&/name/i.test(c[0]))) return; addPerson(p,c[0],c[1],c[2])?ok++:bad++; });
+    POV.open=p.id; saveGov(); again(); toast(ok+' added'+(bad?', '+bad+' rows skipped (check names and phone numbers)':'')+'.'); });
+  m.querySelectorAll('[data-pgme]').forEach(b=>b.onclick=()=>{ const p=pgOf(b.dataset.pgme); if(!p) return; if(!addPerson(p,'You (this wallet)',WALLET.id,'Ward 1')) return toast('Your Linili ID is not a Nigerian phone number.'); POV.open=p.id; saveGov(); again(); toast('Added your wallet. Approve the batch to receive the payout.'); });
+  m.querySelectorAll('form[data-pgok]').forEach(fm=>fm.onsubmit=e=>{ e.preventDefault(); const p=pgOf(fm.dataset.pgok), c=(fm.elements.c.value||'').trim(); if(!p) return;
+    if(c.length<3) return toast('Enter the approving officer’s name.'); if(c.toLowerCase()===p.maker.toLowerCase()) return toast('The person who prepared the batch can’t approve it. A second officer must.');
+    let n=0; p.people.forEach(x=>{ if(x.status!=='ready') return; if(p.cond){ x.status='waiting'; } else { payPerson(p,x); n++; } });
+    p.status='approved'; p.checker=c; p.approvedAt=new Date().toISOString(); POV.open=p.id; saveGov(); again();
+    toast(p.cond?'Approved. Each person is paid the moment their condition is confirmed.':n+' payment'+(n===1?'':'s')+' made. Wallets are credited and cash-out codes sent by SMS.'); });
+  m.querySelectorAll('[data-pgdone]').forEach(b=>b.onclick=()=>{ for(const p of GOV.progs){ const x=p.people.find(z=>z.id===b.dataset.pgdone); if(x){ payPerson(p,x); POV.open=p.id; saveGov(); again(); toast(x.status==='paid'?'Paid '+fmtN(p.amt)+' to '+x.name+'’s Linili Wallet.':'Cash-out code sent to '+x.name+'.'); return; } } });
+  m.querySelectorAll('[data-pgclaim]').forEach(b=>b.onclick=()=>{ for(const p of GOV.progs){ const x=p.people.find(z=>z.id===b.dataset.pgclaim); if(x){ x.status='paid'; x.code=''; POV.open=p.id; saveGov(); again(); toast(x.name+' collected the cash at a Linili agent.'); return; } } });
+  m.querySelectorAll('[data-pgcsv]').forEach(b=>b.onclick=()=>{ const p=pgOf(b.dataset.pgcsv); if(!p) return; const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    dlFile('linili-payouts-'+p.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.csv','name,phone,area,check,status,amount_naira,reference,paid_to,paid_at\n'+p.people.map(x=>[x.name,x.phone,x.area,x.check,x.status,(p.amt/100).toFixed(2),x.ref||'',x.via==='wallet'?'Linili Wallet':x.via==='cashout'?'Cash-out code':'',x.at&&x.ref?x.at:''].map(q).join(',')).join('\n'),'text/csv'); });
+}
+
+/* ---------- Pay side: Rates and permits (#pay-rates) ---------- */
+function rtNorm(){ if(!Array.isArray(WALLET.assets)) WALLET.assets=[]; }
+const rtPot = w => w.pot ? WALLET.pots.find(p=>p.id===w.pot) : null;
+const rtOpen = a => GOV.notices.filter(n=>n.asset===a.id&&nBal(n)>0).sort((x,y)=>x.due.localeCompare(y.due));
+let RTQ='';
+function rtAutoRenew(){ rtNorm(); let n=0;
+  for(const w of WALLET.assets){ if(!w.auto) continue; const a=gAsset(w.id); if(!a) continue;
+    for(const no of rtOpen(a)){ const bal=nBal(no), pot=rtPot(w);
+      if(pot && pot.bal>=bal){ potOut(pot,bal,'Paid '+no.id+' from '+pot.name); const r=noticePay(no,bal,'pot'); walletMove(-bal,'Rates · '+no.id,r.ref,{pot:true}); n++; }
+      else if(WALLET.bal>=bal && !walletGuard(bal)){ const r=noticePay(no,bal,'auto'); walletMove(-bal,'Rates · '+no.id,r.ref); n++; } } }
+  if(n){ saveWallet(); toast('Auto-renewal paid '+n+' notice'+(n>1?'s':'')+'. Your certificate is ready.'); } }
+function ppRates(){
+  if(!feat('government')) return offPanel('Rates and permits');
+  rtNorm(); const L=WALLET.assets.map(w=>[w,gAsset(w.id)]).filter(x=>x[1]), parts=!GOV.body||GOV.body.parts!==false;
+  const hint=AIDS()&&GOV.assets.length?`<span class="mini muted">Test: try <button type="button" class="linkbtn mono" data-rttry="${esc(GOV.assets[0].id)}">${esc(GOV.assets[0].id)}</button> or <button type="button" class="linkbtn mono" data-rttry="${esc((GOV.assets.find(a=>a.type==='property')||GOV.assets[0]).id)}">${esc((GOV.assets.find(a=>a.type==='property')||GOV.assets[0]).id)}</button></span>`:'';
+  const owed=L.reduce((s,[,a])=>s+rtOpen(a).reduce((x,n)=>x+nBal(n),0),0);
+  return `<div class="stack" style="gap:24px">
+    ${L.length?`<div class="kpis"><div class="kpi dark"><span>Still to pay</span><b>${fmtN(owed)}</b><small>Across ${L.length} business${L.length>1?'es and properties':' or property'}</small></div>
+      <div class="kpi"><span>In your Rates Pots</span><b>${fmtN(L.reduce((s,[w])=>s+((rtPot(w)||{}).bal||0),0))}</b><small>Saving towards your bills</small></div>
+      <div class="kpi"><span>Wallet</span><b>${fmtBal(WALLET.bal)}</b><small>Bills are paid from here or a pot</small></div></div>`:''}
+    ${L.map(([w,a])=>{ const all=GOV.notices.filter(n=>n.asset===a.id).sort((x,y)=>y.year-x.year), open=rtOpen(a), bal=open.reduce((s,n)=>s+nBal(n),0), pot=rtPot(w);
+      const months=open.length?Math.max(1,Math.ceil((new Date(open[0].due+'T12:00:00Z')-Date.now())/(30*DAY))):1, monthly=Math.max(10000,Math.ceil(Math.max(0,bal-((pot||{}).bal||0))/months/10000)*10000);
+      return `<article class="panel stack" style="gap:12px" data-rta="${esc(a.id)}"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px;margin:0">${esc(a.name)}</h3><span class="muted mini">${esc(ASSETKIND[a.type][0])} · <span class="mono">${esc(a.id)}</span> · ${esc(a.owner)}</span></div><span class="pill ${bal?'warn':'good'}">${bal?fmtN(bal)+' to pay':'All paid'}</span></div>
+        ${all.length?`<div class="tw"><table><thead><tr><th>Notice</th><th>Charge</th><th class="r">Amount</th><th class="r">Paid</th><th>Status</th><th></th></tr></thead><tbody>${all.map(n=>{ const l=gLine(n.line)||{}, st=nState(n);
+          return `<tr><td class="mono">${esc(n.id)}<span class="sub">Due ${shortDate(n.due+'T12:00:00Z')}</span></td><td>${esc(l.name)} · ${n.year}${st[0]==='overdue'&&l.penalty?`<span class="sub">Late rule: ${esc(l.penalty)}</span>`:''}</td><td class="r">${fmtN(n.amt)}</td><td class="r">${fmtN(n.paid||0)}</td><td><span class="pill ${st[2]}">${st[1]}</span></td><td>${n.cert?`<button class="btn soft small" type="button" data-rtcert="${esc(n.id)}">Certificate</button>`:`<button class="btn red small" type="button" data-rtpay="${esc(n.id)}">Pay ${fmtN(nBal(n))}</button>`}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">No notices yet. The council sends them at the start of each year.</p>'}
+        ${open.length&&parts?`<form class="cta" data-rtpart="${esc(open[0].id)}" novalidate><label class="f" style="min-width:160px"><span class="sr">Amount</span><input name="a" type="number" min="100" step="100" placeholder="Amount (₦)"></label><button class="btn soft small" type="submit">Pay part of ${esc(open[0].id)}</button></form>`:''}
+        <div class="panel" style="background:var(--lemon-tint)"><div class="rowh"><b>Rates Pot</b>${pot?`<span class="mini">${fmtN(pot.bal)} saved${pot.goal?' of '+fmtN(pot.goal):''}</span>`:''}</div>
+          ${pot?`<p class="mini" style="margin:4px 0 10px">${pot.auto&&pot.auto.on?'Saving '+fmtN(pot.auto.amt)+' every month from your wallet. ':''}It sits with your other Linili Pots, and pays your notices when you choose, or by itself if auto-renewal is on.</p>
+            <div class="cta">${open.length&&pot.bal>0?`<button class="btn red small" type="button" data-rtpot="${esc(a.id)}">Pay ${fmtN(Math.min(pot.bal,bal))} from the pot</button>`:''}<a class="btn soft small" href="#pay-save">See it in Linili Pots</a></div>`
+          :`<p class="mini" style="margin:4px 0 10px">${bal?`Save <b>${fmtN(monthly)}</b> a month from your wallet and the ${fmtN(bal)} is ready by ${shortDate(open[0].due+'T12:00:00Z')}, with no big bill landing at once.`:'Start saving now for next year’s notice, a little each month.'}</p>
+            <button class="btn red small" type="button" data-rtnewpot="${esc(a.id)}" data-amt="${monthly}">Start a Rates Pot · ${fmtN(monthly)} a month</button>`}</div>
+        <div class="cta"><button class="btn soft small" type="button" data-rtauto="${esc(a.id)}">${w.auto?'Stop auto-renewal':'Renew automatically each year'}</button><button class="btn soft small" type="button" data-rtrm="${esc(a.id)}">Remove</button></div></article>`; }).join('')}
+    ${!L.length?`<div class="panel potempty">${circleArt(2)}<div class="stack" style="gap:6px"><h3>Your rates and permits, without the big bill</h3><p class="muted">Add your business or property and see every notice from the council. Pay in parts, save monthly in a Rates Pot, renew automatically each year, and keep your certificates on your phone.</p></div></div>`:''}
+    <form class="panel" id="rtForm" novalidate><h3 style="font-size:22px">Add a business or property</h3>
+      <div class="fgrid"><label class="f" for="rt-id">ID or notice number<input id="rt-id" maxlength="20" placeholder="On your demand notice, e.g. BIZ-00012" value="${esc(RTQ)}" style="text-transform:uppercase"></label></div>${hint}
+      <p class="err" id="rtErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Find it</button></form>
+    <p class="note">Rates and permits are paid straight to the council’s own account. Linili doesn’t keep them, and there is no Linili fee for payers. Your certificate is issued the moment a notice is fully paid.</p>
+  </div>`;
+}
+function wireRates(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=ppRates(); wireRates(); } else render(); };
+  const f=$('rtForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); rtNorm(); const v=(($('rt-id')||{}).value||'').trim().toUpperCase(), er=$('rtErr'), bad=t=>{ er.textContent=t; er.hidden=false; }; RTQ=v;
+    const n=gNotice(v), a=gAsset(v)||(n?gAsset(n.asset):null); if(!a) return bad('Nothing matches '+(v||'that')+'. Check the ID or notice number on your demand notice.');
+    if(WALLET.assets.some(w=>w.id===a.id)) return bad('That one is already on your list.');
+    WALLET.assets.push({id:a.id, auto:false, pot:'', at:new Date().toISOString()}); RTQ=''; saveWallet(); again(); toast('Added '+a.name+'.'); };
+  m.querySelectorAll('[data-rttry]').forEach(b=>b.onclick=()=>{ const i=$('rt-id'); if(i) i.value=b.dataset.rttry; });
+  const payN=(n,k)=>{ const gd=walletGuard(k); if(gd) return toast(gd); if(WALLET.bal<k) return toast('Top up your wallet first: you need '+fmtN(k)+'.'); const l=gLine(n.line)||{}, full=k>=nBal(n);
+    pinConfirm({title:(full?'Pay ':'Pay part of ')+n.id, rows:[['Charge',esc(l.name)+' · '+n.year],['Amount','<b>'+fmtN(k)+'</b>'],['Left after this',fmtN(nBal(n)-k)],['Paid to',esc(GOV.body?GOV.body.name:'the council')],['Backed by',esc(l.law||'')]], btn:'Pay '+fmtN(k), onOk:()=>{
+      const r=noticePay(n,k,'wallet'); walletMove(-r.amt,'Rates · '+n.id,r.ref); saveWallet(); again(); toast(nBal(n)?'Paid '+fmtN(r.amt)+'. '+fmtN(nBal(n))+' left on '+n.id+'.':'Paid in full. Your certificate '+n.cert+' is ready.'); }}); };
+  m.querySelectorAll('[data-rtpay]').forEach(b=>b.onclick=()=>{ const n=gNotice(b.dataset.rtpay); if(n) payN(n,nBal(n)); });
+  m.querySelectorAll('form[data-rtpart]').forEach(fm=>fm.onsubmit=e=>{ e.preventDefault(); const n=gNotice(fm.dataset.rtpart), k=nKobo(fm.elements.a.value); if(!n) return; if(k<10000) return toast('Pay at least ₦100.'); if(k>nBal(n)) return toast('That is more than the '+fmtN(nBal(n))+' left on this notice.'); payN(n,k); });
+  m.querySelectorAll('[data-rtcert]').forEach(b=>b.onclick=()=>{ const n=gNotice(b.dataset.rtcert); if(n) drawer(`<div class="rowh"><h2 style="font-size:24px">Certificate</h2><button class="btn soft small" type="button" data-close>Close</button></div>${certHTML(n)}`); });
+  m.querySelectorAll('[data-rtnewpot]').forEach(b=>b.onclick=()=>{ rtNorm(); const w=WALLET.assets.find(x=>x.id===b.dataset.rtnewpot), a=gAsset(b.dataset.rtnewpot); if(!w||!a) return; const amt=+b.dataset.amt, open=rtOpen(a), bal=open.reduce((s,n)=>s+nBal(n),0);
+    let name='Rates Pot · '+a.name.split(',')[0].slice(0,28), i=2; while(WALLET.pots.some(p=>p.name.toLowerCase()===name.toLowerCase())) name='Rates Pot · '+a.id+(i++>2?' '+i:'');
+    const p={id:rid('pot_',6), name, idea:'rates', goal:bal||amt*12, bal:0, at:new Date().toISOString(), color:POT_COLS[0], kind:'flex', target:open.length?new Date(open[0].due+'T12:00:00Z').toISOString():'', until:'', share:0, members:[], hist:[], auto:{on:true, amt, every:'monthly', next:new Date().toISOString()}};
+    WALLET.pots.push(p); w.pot=p.id; runAutoSave(); saveWallet(); again(); toast(name+' started. '+fmtN(amt)+' saves from your wallet each month.'); });
+  m.querySelectorAll('[data-rtpot]').forEach(b=>b.onclick=()=>{ const w=WALLET.assets.find(x=>x.id===b.dataset.rtpot), a=gAsset(b.dataset.rtpot), pot=w&&rtPot(w); if(!pot||!a) return; let left=pot.bal, paid=0, done=[];
+    for(const n of rtOpen(a)){ if(left<=0) break; const k=Math.min(left,nBal(n)); if(k<nBal(n)&&GOV.body&&GOV.body.parts===false) break; potOut(pot,k,'Paid '+n.id+' from '+pot.name); const r=noticePay(n,k,'pot'); walletMove(-k,'Rates · '+n.id,r.ref,{pot:true}); left-=k; paid+=k; if(!nBal(n)) done.push(n.cert); }
+    saveWallet(); again(); toast(paid?'Paid '+fmtN(paid)+' from your Rates Pot.'+(done.length?' Certificate '+done.join(', ')+' is ready.':''):'The council takes this notice in full only. Keep saving until the pot covers it.'); });
+  m.querySelectorAll('[data-rtauto]').forEach(b=>b.onclick=()=>{ const w=WALLET.assets.find(x=>x.id===b.dataset.rtauto); if(!w) return; w.auto=!w.auto; saveWallet(); if(w.auto) rtAutoRenew(); again(); if(!w.auto) toast('Auto-renewal is off. Linili will still remind you.'); else if(!document.getElementById('toast').textContent.startsWith('Auto-renewal paid')) toast('Auto-renewal is on. Each new notice is paid from your Rates Pot, or your wallet, as soon as it arrives.'); });
+  m.querySelectorAll('[data-rtrm]').forEach(b=>b.onclick=()=>{ WALLET.assets=WALLET.assets.filter(x=>x.id!==b.dataset.rtrm); saveWallet(); again(); toast('Removed from your list. Your Rates Pot stays in Linili Pots.'); });
+}
+
+/* ---------- Pass check: also notices, certificates and payer IDs ---------- */
+{ const base=mpCheck; mpCheck=function(){ const k=MPV.check.trim().toUpperCase(); if(!k||gStall(k)||GOV.pay.find(x=>x.ref===k)) return base();
+    const n=gNotice(k), a=n?null:gAsset(k); if(!n&&!a) return base();
+    const form=(()=>{ const keep=MPV.check; MPV.check=''; const f=base(); MPV.check=keep; return f.replace('value=""','value="'+esc(keep)+'"'); })();
+    if(n&&n.cert===k) return form+`<div class="panel" style="border-color:var(--good)"><div class="rowh"><h3 style="font-size:20px">Genuine certificate</h3><span class="pill good">Verified</span></div>${certHTML(n)}</div>`;
+    if(n){ const st=nState(n), as=gAsset(n.asset)||{}, l=gLine(n.line)||{}; return form+`<div class="panel"><div class="rowh"><h3 style="font-size:20px">Demand notice ${esc(n.id)}</h3><span class="pill ${st[2]}">${st[1]}</span></div><dl class="dl"><dt>Charge</dt><dd>${esc(l.name)} · ${n.year}</dd><dt>For</dt><dd>${esc(as.name)} · ${esc(as.owner)}</dd><dt>Amount</dt><dd>${fmtN(n.amt)}, ${fmtN(n.paid||0)} paid</dd><dt>Due</dt><dd>${shortDate(n.due+'T12:00:00Z')}</dd><dt>Backed by</dt><dd>${esc(l.law)}</dd></dl></div>`; }
+    const N=GOV.notices.filter(x=>x.asset===a.id).sort((x,y)=>y.year-x.year);
+    return form+`<div class="panel"><div class="rowh"><h3 style="font-size:20px">${esc(a.name)}</h3><span class="mono mini">${esc(a.id)}</span></div><p class="muted" style="margin:0 0 10px">${esc(ASSETKIND[a.type][0])} · ${esc(a.owner)}</p>
+      ${N.length?`<dl class="dl">${N.map(x=>{ const st=nState(x); return `<dt>${esc((gLine(x.line)||{}).name||'')} · ${x.year}</dt><dd><span class="pill ${st[2]}">${st[1]}</span>${x.cert?' <span class="mono mini">'+esc(x.cert)+'</span>':''}</dd>`; }).join('')}</dl>`:'<p class="muted">No notices yet.</p>'}</div>`; }; }
+
+/* ---------- Revenue dashboard: add rates, permits and payouts ---------- */
+{ const base=cpRevenue; cpRevenue=function(){ const h=base(); if(!feat('government')||!govReady()) return h; const Y=+todayKey().slice(0,4);
+    const byLine=rateLines().map(l=>{ const N=GOV.notices.filter(n=>n.line===l.id&&n.year===Y); return [l, N.length, N.reduce((a,n)=>a+n.amt,0), N.reduce((a,n)=>a+(n.paid||0),0), N.filter(n=>nState(n)[0]==='overdue').length]; }).filter(r=>r[1]);
+    const po=GOV.progs.flatMap(p=>p.people.filter(x=>x.status==='paid'||x.status==='unclaimed').map(x=>p.amt)), pend=GOV.progs.reduce((a,p)=>a+p.people.filter(x=>x.status==='waiting'||x.status==='ready').length,0);
+    const extra=`<div class="panel"><h3>Rates and permits · ${Y}</h3>${byLine.length?`<div class="tw"><table><thead><tr><th>Charge</th><th class="r">Notices</th><th class="r">Billed</th><th class="r">Collected</th><th>Rate</th><th class="r">Overdue</th></tr></thead><tbody>${byLine.map(([l,n,b,c,o])=>{ const p=b?Math.round(c/b*100):0; return `<tr><td>${esc(l.name)}</td><td class="r">${n}</td><td class="r">${fmtN(b)}</td><td class="r">${fmtN(c)}</td><td><div style="display:flex;gap:8px;align-items:center"><span class="gbar" style="min-width:90px"><i style="width:${p}%;${p<50?'background:var(--bad)':p<75?'background:var(--warn)':''}"></i></span><span class="mini">${p}%</span></div></td><td class="r">${o}</td></tr>`; }).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0">No notices issued for ${Y}. Issue them under Rates and permits.</p>`}</div>
+      <div class="panel"><h3>Payouts</h3><dl class="dl"><dt>Paid out</dt><dd><b>${fmtN(po.reduce((a,x)=>a+x,0))}</b> in ${po.length} payments across ${GOV.progs.length} programme${GOV.progs.length===1?'':'s'}</dd><dt>Waiting</dt><dd>${pend} people waiting for approval or a condition</dd><dt>Linili fee</dt><dd>${fmtN(po.length*GOVFEE.payout)}</dd></dl><a class="btn soft small" href="#collect-payouts">Open payouts</a></div>`;
+    const i=h.lastIndexOf('</div>'); return h.slice(0,i)+extra+h.slice(i); }; }
+
+document.head.insertAdjacentHTML('beforeend', `<style id="govcss2">.gcert{border:2px solid var(--good);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}.gcert .qr{width:96px;height:96px;flex:none}</style>`);
+
+/* ---------- Register the pages ---------- */
+{ const iM=CNAV.findIndex(n=>n[0]==='collect-market'); CNAV.splice(iM+1,0,['collect-rates','Rates and permits','building','government'],['collect-payouts','Government payouts','send','government']); }
+CHEAD['collect-rates']=['Rates and permits','The annual bill, <em>paid</em> in pieces.','Register every business and property, send the year’s demand notices, let payers clear them in parts or from a Rates Pot, and issue certificates with a QR code the moment a bill is paid.'];
+CHEAD['collect-payouts']=['Government payouts','Pay people in <em>seconds</em>.','Stipends, social transfers, field workers and citizen rewards. Two officers approve, duplicates are caught, and money goes straight into Linili Wallets, or as cash-out codes at Linili agents.'];
+CPAGES['collect-rates']=[cpRates,cWireRates]; CPAGES['collect-payouts']=[cpPayouts,cWirePayouts];
+for(const r of ['collect-rates','collect-payouts']) ROUTES[r]=[collectPage(r), collectWire(r)];
+{ const iL=PNAV.findIndex(n=>n[0]==='pay-levies'); PNAV.splice(iL+1,0,['pay-rates','Rates and permits','building','government']); }
+PHEAD['pay-rates']=['Rates and permits','No more <em>big</em> bill shock.','Your land use charge, tenement rate, business premises permit and other yearly bills in one place. Pay in parts, save monthly in a Rates Pot, renew automatically and keep your certificates on your phone.'];
+PPAGES['pay-rates']=ppRates; PROUTE.rates='pay-rates'; PTAB['pay-rates']='rates';
+ROUTES['pay-rates']=[()=>{ if(feat('government')) rtAutoRenew(); return payPage('pay-rates')(); }, ()=>{ payWire('pay-rates')(); wireRates(); }];
 
 /* =====================================================================
    Home page: show the new features
