@@ -6514,7 +6514,7 @@ ROUTES['pay-cover']=[payPage('pay-cover'), ()=>{ payWire('pay-cover')(); wireCov
 /* Placeholders for the pilot (open decisions): trader convenience fee (kobo), Linili fee to the government (%),
    the cap on that fee per payment (kobo), and the agent commission (%) agreed in each MoU. */
 const GOVFEE = {trader:0, pct:1, cap:200000, agentPct:2.5};
-const govBlank = () => ({body:null, lines:[], markets:[], stalls:[], agents:[], pay:[], remits:[], assets:[], notices:[], progs:[]});
+const govBlank = () => ({body:null, lines:[], markets:[], stalls:[], agents:[], pay:[], remits:[], assets:[], notices:[], progs:[], vehicles:[], zones:[], parks:[], gates:[], routes:[], tickets:[], tpay:[], agencies:[], accts:[], bpay:[]});
 let GOV = lsGet('lp-gov', null);
 if(!GOV || typeof GOV!=='object') GOV=govBlank();
 for(const k of ['lines','markets','stalls','agents','pay','remits']) if(!Array.isArray(GOV[k])) GOV[k]=[];
@@ -6665,7 +6665,7 @@ function cWireGov(){
     if(g('gv-an').length<3) return bad('Enter the account name as the bank shows it.');
     GOV.body={name:g('gv-n'), level:g('gv-l')||'lg', state:g('gv-s'), law:g('gv-law'), mou:g('gv-mou'), bank:g('gv-b'), acct:g('gv-a'), acctName:g('gv-an'), tsa:!!($('gv-tsa')||{}).checked, at:new Date().toISOString()};
     saveGov(); again(); toast('Registered. Now add the charges you collect.'); };
-  const sm=$('gvSample'); if(sm) sm.onclick=()=>{ govSample(); again(); toast('Sample council loaded: two markets, 72 stalls, three agents and two weeks of payments.'); };
+  const sm=$('gvSample'); if(sm) sm.onclick=()=>{ govSample(); again(); toast('Sample council loaded: markets and stalls, rates and permits, payouts, vehicles, bus routes and water, waste and health accounts, with two weeks of payments.'); };
   const rs=$('gvReset'); if(rs) rs.onclick=()=>{ if(!confirm('Clear the government collector, its markets, stalls, agents and payments from this device?')) return; GOV=govBlank(); saveGov(); again(); toast('Government data cleared from this device.'); };
   const mo=$('gvMou'); if(mo) mo.onclick=()=>{ const v=(prompt('MoU reference')||'').trim(); if(!v) return; GOV.body.mou=v.slice(0,40); saveGov(); again(); toast('MoU reference added. Payments are open.'); };
   m.querySelectorAll('[data-gline]').forEach(b=>b.onclick=()=>{ const l=gLine(b.dataset.gline); if(!l) return; l.live=!lineLive(l); saveGov(); again(); toast(l.live?l.name+' is live again.':l.name+' is paused. It is left out of every Market Pass until you switch it back on.'); });
@@ -6956,7 +6956,7 @@ const ASSETKIND = {business:['Business premises','BIZ'], property:['Property','P
 const PROGKIND = [['stipend','Stipend or allowance'],['transfer','Social transfer'],['field','Field workers and enumerators'],['reward','Citizen reward']];
 const gAsset = id => { const k=String(id||'').trim().toUpperCase(); return k ? GOV.assets.find(a=>a.id===k) : null; };
 const gNotice = id => { const k=String(id||'').trim().toUpperCase(); return k ? GOV.notices.find(n=>n.id===k||n.cert===k) : null; };
-const rateLines = () => GOV.lines.filter(l=>(l.kind==='rate'||l.kind==='permit')&&lineLive(l));
+let rateLines = () => GOV.lines.filter(l=>(l.kind==='rate'||l.kind==='permit')&&lineLive(l));
 const nBal = n => Math.max(0, n.amt-(n.paid||0));
 function nState(n){ if(nBal(n)===0) return ['paid','Paid','good']; if(todayKey()>n.due) return ['overdue','Overdue','bad']; if(n.paid>0) return ['part','Part-paid','warn']; return ['due','Due','lem']; }
 function nRemind(n){ if(nBal(n)===0) return '—'; const t=new Date(n.due+'T12:00:00Z').getTime(); for(const d of [60,30,7]){ const k=ymd(t-d*DAY); if(k>=todayKey()) return shortDate(k+'T12:00:00Z')+' ('+d+' days before)'; } return todayKey()>n.due?'Overdue notice weekly':'Due this week'; }
@@ -7029,7 +7029,7 @@ function cpRates(){
         :`<p class="muted" style="margin:0">${N.length?'No notices match.':'No notices issued for '+RTV.year+' yet.'}</p>`}</div>
     <div class="panel stack" style="gap:12px"><div class="rowh"><h3 style="font-size:22px">Payer register</h3><span class="muted mini">${GOV.assets.filter(a=>a.type==='business').length} businesses · ${GOV.assets.filter(a=>a.type==='property').length} properties</span></div>
       <form id="asForm" class="stack" style="gap:12px" novalidate>
-      <div class="fgrid"><label class="f" for="as-t">Register a<select id="as-t">${Object.keys(ASSETKIND).map(k=>`<option value="${k}">${ASSETKIND[k][0]}</option>`).join('')}</select></label><label class="f" for="as-n">Business name and address, or property address<input id="as-n" maxlength="90"></label><label class="f" for="as-w">Ward<input id="as-w" maxlength="30"></label></div>
+      <div class="fgrid"><label class="f" for="as-t">Register a<select id="as-t">${Object.keys(ASSETKIND).filter(k=>k!=='vehicle').map(k=>`<option value="${k}">${ASSETKIND[k][0]}</option>`).join('')}</select></label><label class="f" for="as-n">Business name and address, or property address<input id="as-n" maxlength="90"></label><label class="f" for="as-w">Ward<input id="as-w" maxlength="30"></label></div>
       <div class="fgrid"><label class="f" for="as-o">Owner<input id="as-o" maxlength="60"></label><label class="f" for="as-p">Owner’s phone<input id="as-p" inputmode="numeric" maxlength="11" placeholder="080..."></label></div>
       <div class="stack" style="gap:6px"><b class="mini">Liable for</b><div class="ideas">${RL.map(l=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-asl="${l.id}" style="width:auto">${esc(l.name)}</label>`).join('')||'<span class="muted mini">No rates or permits set up yet.</span>'}</div></div>
       <p class="err" id="asErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Register</button></form></div>
@@ -7043,7 +7043,7 @@ function cWireRates(){
   const q=$('rt-q'); if(q) q.oninput=()=>{ RTV.q=q.value; refocus(again); };
   const dn=$('dnForm'); if(dn) dn.onsubmit=e=>{ e.preventDefault(); const y=+g('dn-y'), due=g('dn-d'); if(!due) return toast('Choose a due date.');
     let n=0, seq=GOV.notices.filter(x=>x.year===y).length+1;
-    for(const a of GOV.assets) for(const lid of a.lines){ const l=gLine(lid); if(!lineLive(l)||!(l.kind==='rate'||l.kind==='permit')) continue; if(GOV.notices.some(x=>x.year===y&&x.asset===a.id&&x.line===lid)) continue;
+    for(const a of GOV.assets) for(const lid of a.lines){ const l=gLine(lid); if(!rateLines().includes(l)) continue; if(GOV.notices.some(x=>x.year===y&&x.asset===a.id&&x.line===lid)) continue;
       GOV.notices.push({id:'DN-'+y+'-'+String(seq++).padStart(5,'0'), asset:a.id, line:lid, year:y, amt:l.amt, due, paid:0, pays:[], cert:'', at:new Date().toISOString()}); n++; }
     RTV.year=y; saveGov(); again(); toast(n?n+' notice'+(n>1?'s':'')+' issued for '+y+'. Payers get them in the app, by SMS and on WhatsApp.':'Every payer already has a notice for '+y+'.'); };
   const af=$('asForm'); if(af) af.onsubmit=e=>{ e.preventDefault(); const er=$('asErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, lines=[...m.querySelectorAll('[data-asl]')].filter(x=>x.checked).map(x=>x.dataset.asl), t=g('as-t')||'business';
@@ -7221,6 +7221,327 @@ for(const r of ['collect-rates','collect-payouts']) ROUTES[r]=[collectPage(r), c
 PHEAD['pay-rates']=['Rates and permits','No more <em>big</em> bill shock.','Your land use charge, tenement rate, business premises permit and other yearly bills in one place. Pay in parts, save monthly in a Rates Pot, renew automatically and keep your certificates on your phone.'];
 PPAGES['pay-rates']=ppRates; PROUTE.rates='pay-rates'; PTAB['pay-rates']='rates';
 ROUTES['pay-rates']=[()=>{ if(feat('government')) rtAutoRenew(); return payPage('pay-rates')(); }, ()=>{ payWire('pay-rates')(); wireRates(); }];
+
+/* =====================================================================
+   GOVERNMENT COLLECTIONS, PART 3 (16 Dec 2026): transport fees, public service bills
+   Collect side: #collect-transport (vehicle register, commercial park levy, parking zones, toll gates,
+   bus routes, warden check), #collect-bills (water, waste and health insurance agencies, their accounts
+   and the monthly billing run).
+   Pay side: #pay-transport (my vehicles: parking, Park Pass, toll pass on the wallet, licence; bus and rail
+   tickets and passes), #pay-bills (water, waste and health accounts, auto-pay, pay for family, pay all).
+   Yearly vehicle licences run as demand notices, so they appear under Rates and permits too.
+   Toll passes charge the driver's own wallet at the gate, so no prepaid toll balance is ever held.
+   BACKEND: where a state already runs vehicle licensing or a utility billing system, Linili posts payments
+   into it by API (a payment channel) rather than replacing it.
+   ===================================================================== */
+for(const k of ['vehicles','zones','parks','gates','routes','tickets','tpay','agencies','accts','bpay']) if(!Array.isArray(GOV[k])) GOV[k]=[];
+IC.car = '<path d="M3 13l2-6h14l2 6v4H3z"/><path d="M6 17v2M18 17v2M3 13h18"/><circle cx="7.5" cy="15" r="1"/><circle cx="16.5" cy="15" r="1"/>';
+IC.drop = '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>';
+ASSETKIND.vehicle = ['Vehicle','VEH'];
+const VTYPES = ['Private car','Commercial bus','Taxi','Tricycle (keke)','Motorcycle (okada)','Truck'];
+const COMMERCIAL = VTYPES.slice(1), HEAVY = ['Commercial bus','Truck'];
+const AGKIND = {water:['Water','drop'], waste:['Waste collection','home'], health:['Health insurance','shield']};
+const TKIND = {park:'Park levy', parking:'Parking', toll:'Tolls', fare:'Bus and rail fares'};
+const normPlate = v => { const s=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''), m=s.match(/^([A-Z]{3})(\d{3}[A-Z]{2})$/); return m?m[1]+'-'+m[2]:''; };
+const gVeh = p => { const k=normPlate(p); return k ? GOV.vehicles.find(v=>v.plate===k) : null; };
+const isCom = v => COMMERCIAL.includes(v.type);
+const parkLine = () => GOV.lines.find(l=>l.kind==='transport'&&l.freq==='day'&&lineLive(l));
+const parkDay = () => dayRate(parkLine());
+const parkPaid = v => !!v.thru && v.thru>=todayKey();
+const parkingNow = v => GOV.parks.find(s=>s.plate===v.plate && new Date(s.to)>new Date());
+const myPhone = () => String(WALLET.id).replace(/\D/g,'');
+const tm = iso => new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function tRec(kind, plate, amt, via, note){ const p={ref:'TR-'+rid('',8).toUpperCase(), at:new Date().toISOString(), kind, plate:plate||'', amt, via, note:note||'', fee:govFee(amt)}; GOV.tpay.unshift(p); if(GOV.tpay.length>4000) GOV.tpay.length=4000; return p; }
+function licState(plate){ const N=GOV.notices.filter(n=>n.asset===plate).sort((a,b)=>b.year-a.year); if(!N.length) return null; const n=N.find(x=>nBal(x)>0)||N[0]; return [n, nState(n)]; }
+/* Yearly transport lines (vehicle licence) are notices like rates and permits */
+rateLines = () => GOV.lines.filter(l=>(l.kind==='rate'||l.kind==='permit'||(l.kind==='transport'&&l.freq==='year'))&&lineLive(l));
+
+/* ---------- Sample data for part 3 ---------- */
+function govSampleTransport(){
+  const r=rng(hstr('rnlg-transport')), now=Date.now(), at=new Date().toISOString(), Y=+todayKey().slice(0,4);
+  GOV.lines.push({id:'gl_park', name:'Commercial vehicle park levy', kind:'transport', amt:30000, freq:'day', law:'Motor Parks and Garages Bye-law 2023, section 6', penalty:'None for the pilot', payer:'Buses, taxis, tricycles and motorcycles that load passengers', live:true, at},
+    {id:'gl_vlic', name:'Vehicle licence renewal', kind:'transport', amt:850000, freq:'year', law:'Road Traffic Law, section 22', penalty:'Fine as the law sets it', payer:'Every vehicle owner', live:true, at});
+  GOV.zones=[{id:'PZ-A', name:'Zone A · Central Market', rate:20000, law:'On-street Parking Bye-law 2024, section 3', at},{id:'PZ-B', name:'Zone B · Ferry Road', rate:10000, law:'On-street Parking Bye-law 2024, section 3', at}];
+  GOV.gates=[{id:'TG-1', name:'Riverside Bridge toll', car:30000, heavy:50000, law:'Roads and Bridges Toll Law, section 9', at}];
+  GOV.routes=[{id:'RT-1', name:'Central Market to Ferry Road', operator:'Riverside Transit', fare:20000, week:120000, month:450000, law:'Public Transport Fares Order 2025', at},{id:'RT-2', name:'Riverside Terminal to Bridge Junction', operator:'Riverside Transit', fare:30000, week:180000, month:650000, law:'Public Transport Fares Order 2025', at}];
+  const L=['RVN','RVS','KJA','ABJ','EPE'], OWN=['Musa Danjuma','Peter Okon','Chika Eze','Femi Bello','Yusuf Aliyu','Ada Nwosu','Tope Ige','Halima Sani','Kunle Ade','Grace Udo'];
+  for(let i=0;i<24;i++){ const plate=L[i%5]+'-'+String(100+Math.floor(r()*899))+String.fromCharCode(65+Math.floor(r()*26))+String.fromCharCode(65+Math.floor(r()*26));
+    const type=i<6?'Private car':VTYPES[1+Math.floor(r()*5)];
+    GOV.vehicles.push({plate, type, owner:OWN[Math.floor(r()*OWN.length)], phone:'080'+String(30000000+Math.floor(r()*69999999)), fleet:i%7===3?'Riverside Transit':'', thru:'', tollOn:r()<.4, at});
+    GOV.assets.push({id:plate, type:'vehicle', name:type+' '+plate, owner:GOV.vehicles[i].owner, phone:GOV.vehicles[i].phone, ward:'', lines:['gl_vlic'], at}); }
+  let seq=GOV.notices.filter(n=>n.year===Y).length+1;
+  for(const v of GOV.vehicles){ const n={id:'DN-'+Y+'-'+String(seq++).padStart(5,'0'), asset:v.plate, line:'gl_vlic', year:Y, amt:850000, due:Y+'-12-31', paid:0, pays:[], cert:'', at:new Date(now-40*DAY).toISOString()}; GOV.notices.push(n); if(r()<.7) noticePay(n,n.amt,'wallet'); }
+  for(let d=13; d>=0; d--){ const key=ymd(now-d*DAY), t0=new Date(key+'T07:00:00Z').getTime(), when=()=>new Date(Math.min(now,t0+Math.floor(r()*10*3600000))).toISOString();
+    for(const v of GOV.vehicles){
+      if(isCom(v) && !(v.thru&&v.thru>=key) && r()<.7){ const days=r()<.15?7:1; v.thru=gAddDays(key,days-1); GOV.tpay.push({ref:'TR-'+rid('',8).toUpperCase(), at:when(), kind:'park', plate:v.plate, amt:30000*days, via:r()<.5?'agent':'wallet', note:days+' day'+(days>1?'s':''), fee:govFee(30000*days)}); }
+      if(r()<.25){ const z=GOV.zones[Math.floor(r()*2)], h=1+Math.floor(r()*3); GOV.tpay.push({ref:'TR-'+rid('',8).toUpperCase(), at:when(), kind:'parking', plate:v.plate, amt:z.rate*h, via:'wallet', note:z.name+' · '+h+' h', fee:govFee(z.rate*h)}); }
+      if(v.tollOn && r()<.5){ const g=GOV.gates[0], f=HEAVY.includes(v.type)?g.heavy:g.car; GOV.tpay.push({ref:'TR-'+rid('',8).toUpperCase(), at:when(), kind:'toll', plate:v.plate, amt:f, via:'wallet', note:g.name, fee:govFee(f)}); } }
+    for(let i=0;i<18+Math.floor(r()*14);i++){ const rt=GOV.routes[Math.floor(r()*2)], k=r()<.85?'single':r()<.7?'week':'month', amt=k==='single'?rt.fare:rt[k]; GOV.tpay.push({ref:'TK-'+rid('',8).toUpperCase(), at:when(), kind:'fare', plate:'', amt, via:r()<.6?'wallet':'card', note:rt.name+' · '+(k==='single'?'single ticket':k==='week'?'weekly pass':'monthly pass'), fee:govFee(amt)}); } }
+  GOV.tpay.sort((a,b)=>b.at.localeCompare(a.at));
+  /* Public service bills */
+  GOV.agencies=[{id:'AG-RWC', name:'Riverside State Water Corporation', kind:'water', label:'Water account number', monthly:450000, law:'Riverside State Water Corporation Law, section 30', at},
+    {id:'AG-WMA', name:'Riverside Waste Management Authority', kind:'waste', label:'Waste account number', monthly:200000, law:'Environmental Sanitation Law, section 14', at},
+    {id:'AG-HIA', name:'Riverside State Health Insurance Agency', kind:'health', label:'Enrolment number', monthly:100000, law:'State Health Insurance Law, section 18', at}];
+  const NM=['Adaeze Nwosu','Tunde Bakare','Chidi Okafor','Amaka Eze','Ifeoma Obi','Fatima Bello','Emeka Udeh','Ngozi Ibe','Olumide Ade','Zainab Musa','Bisi Coker','Uche Nnaji'], ST=['Palm Avenue','Market Road','Ferry Road','Church Street','Unity Close','Riverside Drive'];
+  const mo=todayKey().slice(0,7);
+  GOV.agencies.forEach((g,gi)=>{ for(let i=0;i<12;i++){ const months=r()<.6?1:r()<.7?2:3, paid=r()<.55;
+    const a={acct:g.id.slice(3)+'-'+String(104000+Math.floor(r()*8999)), agency:g.id, name:NM[(i+gi*3)%NM.length], addr:(1+Math.floor(r()*90))+' '+ST[i%6], monthly:g.kind==='health'?g.monthly*(1+Math.floor(r()*4)):g.monthly, owe:0, billed:mo, last:'', at};
+    a.owe=paid?0:a.monthly*months; if(paid){ a.last=new Date(now-Math.floor(r()*12)*DAY).toISOString(); GOV.bpay.push({ref:'BL-'+rid('',8).toUpperCase(), at:a.last, agency:g.id, acct:a.acct, amt:a.monthly, via:r()<.7?'wallet':'abroad', fee:govFee(a.monthly)}); }
+    GOV.accts.push(a); } });
+  GOV.bpay.sort((a,b)=>b.at.localeCompare(a.at)); saveGov();
+}
+{ const base=govSample; govSample=function(){ base(); govSampleTransport(); }; }
+
+/* ---------- 6 · Transport fees (#collect-transport) ---------- */
+let TPV = {tab:'vehicles', check:'', q:''};
+function tpToday(kind){ const T=todayKey(); return GOV.tpay.filter(p=>p.at.slice(0,10)===T&&(!kind||p.kind===kind)); }
+function cpTransport(){
+  if(!feat('government')) return offPanel('Transport fees');
+  if(!govReady()) return govSetupFirst('Transport fees');
+  const tabs=[['vehicles','Vehicles and park levy'],['parking','Parking and warden check'],['tolls','Tolls'],['buses','Buses and rail']], sum=k=>tpToday(k).reduce((a,p)=>a+p.amt,0);
+  const body=TPV.tab==='parking'?tpParking():TPV.tab==='tolls'?tpTolls():TPV.tab==='buses'?tpBuses():tpVehicles();
+  return `<div class="stack" style="gap:22px">
+    <div class="kpis"><div class="kpi dark"><span>Transport collected today</span><b>${fmtN(sum())}</b><small>${tpToday().length} payments</small></div>${Object.keys(TKIND).map(k=>`<div class="kpi"><span>${TKIND[k]}</span><b>${fmtN(sum(k))}</b><small>Today</small></div>`).join('')}</div>
+    <div class="mtabs" role="group" aria-label="Transport sections">${tabs.map(t=>`<button type="button" data-tpt="${t[0]}" aria-pressed="${TPV.tab===t[0]}">${t[1]}</button>`).join('')}</div>${body}</div>`;
+}
+function tpVehicles(){
+  const pl=parkLine(), q=TPV.q.toUpperCase(); let V=GOV.vehicles; if(q) V=V.filter(v=>(v.plate+' '+v.owner+' '+v.type+' '+v.fleet).toUpperCase().includes(q));
+  const com=GOV.vehicles.filter(isCom), paid=com.filter(parkPaid).length;
+  return `<div class="panel stack" style="gap:12px"><div class="rowh"><h3 style="font-size:22px">Vehicle register</h3><span class="muted mini">${GOV.vehicles.length} vehicles · ${com.length} commercial · ${paid} paid today’s park levy</span></div>
+      <p class="mini" style="margin:0">${pl?`Commercial vehicles pay the <b>${esc(pl.name)}</b>, ${fmtN(dayRate(pl))} a day, as a Park Pass by the day or week. Backed by ${esc(pl.law)}.`:'Add a daily “Transport fee” revenue line (for example a park levy) under Government setup to charge commercial vehicles a Park Pass.'}</p>
+      <label class="f" for="tv-q">Search<input id="tv-q" placeholder="Plate, owner, type or fleet" value="${esc(TPV.q)}"></label>
+      ${V.length?`<div class="tw"><table><thead><tr><th>Plate</th><th>Owner</th><th>Park Pass today</th><th>Toll pass</th><th>Licence</th></tr></thead><tbody>${V.slice(0,60).map(v=>{ const ls=licState(v.plate);
+        return `<tr><td class="mono"><b>${esc(v.plate)}</b><span class="sub">${esc(v.type)}${v.fleet?' · '+esc(v.fleet):''}</span></td><td>${esc(v.owner)}<span class="sub">${esc(v.phone)}</span></td><td>${isCom(v)?(parkPaid(v)?'<span class="pill good">Paid</span>':'<span class="pill bad">Not paid</span>'):'<span class="muted mini">Not due</span>'}</td><td>${v.tollOn?'<span class="pill good">On wallet</span>':'<span class="muted mini">Pays at the gate</span>'}</td><td>${ls?`<span class="pill ${ls[1][2]}">${ls[1][1]} ${ls[0].year}</span>`:'<span class="muted mini">No notice</span>'}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">No vehicles match.</p>'}</div>
+    <form class="panel" id="tvForm" novalidate><h3 style="font-size:22px">Register a vehicle</h3>
+      <div class="fgrid"><label class="f" for="tv-p">Plate number<input id="tv-p" maxlength="10" placeholder="e.g. RVN-214AB" style="text-transform:uppercase"></label><label class="f" for="tv-t">Type<select id="tv-t">${VTYPES.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label><label class="f" for="tv-f">Fleet (optional)<input id="tv-f" maxlength="40" placeholder="e.g. Riverside Transit"></label></div>
+      <div class="fgrid"><label class="f" for="tv-o">Owner<input id="tv-o" maxlength="60"></label><label class="f" for="tv-ph">Owner’s phone<input id="tv-ph" inputmode="numeric" maxlength="11" placeholder="080..."></label></div>
+      <p class="err" id="tvErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Register vehicle</button>
+      <p class="note" style="margin:0">Yearly charges such as the vehicle licence are sent as demand notices from Rates and permits, so owners can pay them in parts or from a pot.</p></form>`;
+}
+function tpParking(){
+  const now=new Date(), T=todayKey();
+  const k=normPlate(TPV.check), v=k?gVeh(k):null; let out='';
+  if(TPV.check&&!k) out=`<div class="panel" style="border-color:var(--bad)"><p style="margin:0">That isn’t a plate number. Plates look like <span class="mono">RVN-214AB</span>.</p></div>`;
+  else if(k&&!v) out=`<div class="panel" style="border-color:var(--bad)"><h3 style="font-size:20px">${esc(k)} is not registered</h3><p class="muted" style="margin:0">No parking, Park Pass or licence on Linili for this plate.</p></div>`;
+  else if(v){ const s=parkingNow(v), ls=licState(v.plate);
+    out=`<div class="panel stack" style="gap:10px"><div class="rowh"><h3 style="font-size:22px" class="mono">${esc(v.plate)}</h3><span class="muted mini">${esc(v.type)} · ${esc(v.owner)}</span></div>
+      <div class="gpstat" style="border-radius:12px;background:${s?'var(--good-tint)':'var(--bad-tint)'};color:${s?'var(--good)':'var(--bad)'}"><span class="gpbig">${ic(s?'check':'bell')}</span><div class="stack" style="gap:2px"><b style="font-size:20px">${s?'Parking paid':'No parking paid now'}</b><span>${s?esc((GOV.zones.find(z=>z.id===s.zone)||{}).name||'')+' until '+tm(s.to):'Ask the driver to pay by phone, or issue a notice.'}</span></div></div>
+      <dl class="dl">${isCom(v)?`<dt>Park Pass</dt><dd>${parkPaid(v)?'<span class="pill good">Paid today</span>':'<span class="pill bad">Not paid today</span>'}</dd>`:''}<dt>Licence</dt><dd>${ls?`<span class="pill ${ls[1][2]}">${ls[1][1]} ${ls[0].year}</span>`:'No notice on Linili'}</dd><dt>Toll pass</dt><dd>${v.tollOn?'Charges the owner’s wallet at the gate':'Pays at the gate'}</dd></dl></div>`; }
+  return `<form class="panel" id="wcForm" novalidate><h3 style="font-size:22px">Warden check</h3><div class="fgrid"><label class="f" for="wc-p">Plate number<input id="wc-p" maxlength="10" placeholder="e.g. RVN-214AB" value="${esc(TPV.check)}" style="text-transform:uppercase"></label></div><button class="btn red" type="submit" style="align-self:flex-start">Check vehicle</button></form>${out}
+    <div class="panel"><h3>Parking zones</h3>${GOV.zones.length?`<div class="tw"><table><thead><tr><th>Zone</th><th class="r">Rate</th><th class="r">Parked now</th><th class="r">Collected today</th><th>Backed by</th></tr></thead><tbody>${GOV.zones.map(z=>`<tr><td><b>${esc(z.name)}</b><span class="sub mono">${esc(z.id)}</span></td><td class="r">${fmtN(z.rate)} an hour</td><td class="r">${GOV.parks.filter(s=>s.zone===z.id&&new Date(s.to)>now).length}</td><td class="r">${fmtN(tpToday('parking').filter(p=>p.note.startsWith(z.name)).reduce((a,p)=>a+p.amt,0))}</td><td class="mini">${esc(z.law)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No zones yet.</p>'}</div>
+    <form class="panel" id="pzForm" novalidate><h3 style="font-size:22px">Add a parking zone</h3><div class="fgrid"><label class="f" for="pz-n">Zone name<input id="pz-n" maxlength="50" placeholder="e.g. Zone C · Hospital Road"></label><label class="f" for="pz-r">Rate an hour (₦)<input id="pz-r" type="number" min="10" step="10"></label></div>
+      <label class="f" for="pz-l">Law or bye-law, with section<input id="pz-l" maxlength="120"></label><p class="err" id="pzErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add zone</button></form>`;
+}
+function tpTolls(){
+  const T=tpToday('toll');
+  return `<div class="panel"><h3>Toll gates</h3><p class="muted" style="margin:0 0 10px">Drivers who switch on a toll pass are charged from their own Linili Wallet as they pass, with a receipt on the phone. Linili never holds a prepaid toll balance. ${GOV.vehicles.filter(v=>v.tollOn).length} registered vehicles have a toll pass on.</p>
+      ${GOV.gates.length?`<div class="tw"><table><thead><tr><th>Gate</th><th class="r">Car</th><th class="r">Bus or truck</th><th class="r">Passes today</th><th class="r">Collected today</th><th>Backed by</th></tr></thead><tbody>${GOV.gates.map(g=>{ const t=T.filter(p=>p.note===g.name); return `<tr><td><b>${esc(g.name)}</b><span class="sub mono">${esc(g.id)}</span></td><td class="r">${fmtN(g.car)}</td><td class="r">${fmtN(g.heavy)}</td><td class="r">${t.length}</td><td class="r">${fmtN(t.reduce((a,p)=>a+p.amt,0))}</td><td class="mini">${esc(g.law)}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted">No toll gates yet.</p>'}</div>
+    <form class="panel" id="tgForm" novalidate><h3 style="font-size:22px">Add a toll gate</h3><div class="fgrid"><label class="f" for="tg-n">Gate name<input id="tg-n" maxlength="50"></label><label class="f" for="tg-c">Car (₦)<input id="tg-c" type="number" min="10" step="10"></label><label class="f" for="tg-h">Bus or truck (₦)<input id="tg-h" type="number" min="10" step="10"></label></div>
+      <label class="f" for="tg-l">Law or bye-law, with section<input id="tg-l" maxlength="120"></label><p class="err" id="tgErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add gate</button></form>`;
+}
+function tpBuses(){
+  const T=tpToday('fare');
+  return `<div class="panel"><h3>Routes and fares</h3><p class="muted" style="margin:0 0 10px">Riders pay with their Linili Wallet or Linili Card, and get a QR ticket or pass that the conductor scans. Weekly and monthly passes cover unlimited rides on the route.</p>
+      ${GOV.routes.length?`<div class="tw"><table><thead><tr><th>Route</th><th class="r">Single</th><th class="r">Weekly</th><th class="r">Monthly</th><th class="r">Sold today</th><th class="r">Collected today</th></tr></thead><tbody>${GOV.routes.map(r=>{ const t=T.filter(p=>p.note.startsWith(r.name)); return `<tr><td><b>${esc(r.name)}</b><span class="sub">${esc(r.operator)} · ${esc(r.law)}</span></td><td class="r">${fmtN(r.fare)}</td><td class="r">${fmtN(r.week)}</td><td class="r">${fmtN(r.month)}</td><td class="r">${t.length}</td><td class="r">${fmtN(t.reduce((a,p)=>a+p.amt,0))}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted">No routes yet.</p>'}</div>
+    <form class="panel" id="brForm" novalidate><h3 style="font-size:22px">Add a route</h3><div class="fgrid"><label class="f" for="br-n">Route<input id="br-n" maxlength="60" placeholder="e.g. Terminal to General Hospital"></label><label class="f" for="br-o">Operator<input id="br-o" maxlength="40"></label></div>
+      <div class="fgrid"><label class="f" for="br-f">Single fare (₦)<input id="br-f" type="number" min="10" step="10"></label><label class="f" for="br-w">Weekly pass (₦)<input id="br-w" type="number" min="10" step="10"></label><label class="f" for="br-m">Monthly pass (₦)<input id="br-m" type="number" min="10" step="10"></label></div>
+      <label class="f" for="br-l">Fares order or law<input id="br-l" maxlength="120"></label><p class="err" id="brErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add route</button></form>`;
+}
+function cWireTransport(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpTransport(); cWireTransport(); } }, g=id=>(($(id)||{}).value||'').trim(), at=()=>new Date().toISOString();
+  const form=(id,fn)=>{ const f=$(id); if(f) f.onsubmit=e=>{ e.preventDefault(); const er=f.querySelector('.err'), bad=t=>{ er.textContent=t; er.hidden=false; }; fn(bad); }; };
+  m.querySelectorAll('[data-tpt]').forEach(b=>b.onclick=()=>{ TPV.tab=b.dataset.tpt; again(); });
+  const q=$('tv-q'); if(q) q.oninput=()=>{ TPV.q=q.value; refocus(again); };
+  form('tvForm', bad=>{ const p=normPlate(g('tv-p')); if(!p) return bad('Enter a plate number like RVN-214AB.'); if(gVeh(p)) return bad(p+' is already registered.'); if(g('tv-o').length<3) return bad('Enter the owner’s name.'); if(!/^0\d{10}$/.test(g('tv-ph'))) return bad('Enter an 11-digit phone number starting with 0.');
+    GOV.vehicles.unshift({plate:p, type:g('tv-t'), owner:g('tv-o'), phone:g('tv-ph'), fleet:g('tv-f'), thru:'', tollOn:false, at:at()});
+    const yl=GOV.lines.filter(l=>l.kind==='transport'&&l.freq==='year'&&lineLive(l)).map(l=>l.id); GOV.assets.push({id:p, type:'vehicle', name:g('tv-t')+' '+p, owner:g('tv-o'), phone:g('tv-ph'), ward:'', lines:yl, at:at()});
+    saveGov(); again(); toast(p+' registered.'+(yl.length?' Its licence notice goes out with the next notices from Rates and permits.':'')); });
+  form('wcForm', ()=>{ TPV.check=g('wc-p').toUpperCase(); again(); });
+  form('pzForm', bad=>{ const r=nKobo(g('pz-r')); if(g('pz-n').length<3) return bad('Name the zone.'); if(r<1000) return bad('The rate should be at least ₦10 an hour.'); if(g('pz-l').length<6) return bad('Add the law or bye-law that backs parking charges here.');
+    GOV.zones.push({id:'PZ-'+String.fromCharCode(65+GOV.zones.length), name:g('pz-n'), rate:r, law:g('pz-l'), at:at()}); saveGov(); again(); toast('Zone added. Drivers can pay for it by phone now.'); });
+  form('tgForm', bad=>{ const c=nKobo(g('tg-c')), h=nKobo(g('tg-h')); if(g('tg-n').length<3) return bad('Name the gate.'); if(c<1000||h<1000) return bad('Set both charges, at least ₦10.'); if(g('tg-l').length<6) return bad('Add the law that backs the toll.');
+    GOV.gates.push({id:'TG-'+(GOV.gates.length+1), name:g('tg-n'), car:c, heavy:h, law:g('tg-l'), at:at()}); saveGov(); again(); toast('Toll gate added.'); });
+  form('brForm', bad=>{ const f=nKobo(g('br-f')), w=nKobo(g('br-w')), mo=nKobo(g('br-m')); if(g('br-n').length<4) return bad('Name the route.'); if(f<1000||w<1000||mo<1000) return bad('Set the single fare and both passes, at least ₦10 each.'); if(g('br-l').length<4) return bad('Add the fares order or law.');
+    GOV.routes.push({id:'RT-'+(GOV.routes.length+1), name:g('br-n'), operator:g('br-o')||GOV.body.name, fare:f, week:w, month:mo, law:g('br-l'), at:at()}); saveGov(); again(); toast('Route added. Riders can buy tickets now.'); });
+}
+
+/* ---------- 7 · Public service bills (#collect-bills) ---------- */
+let BLV = {ag:'', q:''};
+const gAgency = id => GOV.agencies.find(a=>a.id===id);
+const gAcct = (ag,acct) => GOV.accts.find(a=>a.agency===ag && a.acct===String(acct||'').trim().toUpperCase());
+function bRec(a, amt, via){ const k=Math.min(amt,a.owe), p={ref:'BL-'+rid('',8).toUpperCase(), at:new Date().toISOString(), agency:a.agency, acct:a.acct, amt:k, via, fee:govFee(k)}; a.owe-=k; a.last=p.at; GOV.bpay.unshift(p); saveGov(); return p; }
+function cpBills(){
+  if(!feat('government')) return offPanel('Public service bills');
+  if(!govReady()) return govSetupFirst('Public service bills');
+  if(!BLV.ag||!gAgency(BLV.ag)) BLV.ag=(GOV.agencies[0]||{}).id||'';
+  const mo=todayKey().slice(0,7), inMo=p=>p.at.slice(0,7)===mo;
+  const cards=GOV.agencies.map(g=>{ const A=GOV.accts.filter(a=>a.agency===g.id), col=GOV.bpay.filter(p=>p.agency===g.id&&inMo(p)).reduce((s,p)=>s+p.amt,0), owe=A.reduce((s,a)=>s+a.owe,0);
+    return `<button type="button" class="panel gmkt" data-bag="${g.id}" aria-pressed="${BLV.ag===g.id}"><div class="rowh"><b style="font-size:17px">${esc(g.name)}</b>${ic(AGKIND[g.kind][1])}</div><span class="muted mini">${esc(AGKIND[g.kind][0])} · ${A.length} accounts</span><span>Collected this month <b>${fmtN(col)}</b></span><span class="mini">${fmtN(owe)} owing · ${A.filter(a=>a.owe>0).length} accounts in arrears</span></button>`; }).join('');
+  const g=gAgency(BLV.ag); let reg='';
+  if(g){ const q=BLV.q.toLowerCase(); let A=GOV.accts.filter(a=>a.agency===g.id); if(q) A=A.filter(a=>(a.acct+' '+a.name+' '+a.addr).toLowerCase().includes(q));
+    const billed=GOV.accts.filter(a=>a.agency===g.id&&a.billed!==mo).length;
+    reg=`<div class="panel stack" style="gap:12px"><div class="rowh"><h3 style="font-size:22px">${esc(g.name)}: accounts</h3><button class="btn red small" type="button" id="blRun" ${billed?'':'disabled'}>${billed?'Send this month’s bills to '+billed+' account'+(billed>1?'s':''):'This month is billed'}</button></div>
+      <p class="mini" style="margin:0">${esc(g.label)} · ${fmtN(g.monthly)} a month by default · backed by ${esc(g.law)}. Bills go out in the app, by SMS and on WhatsApp, and payers can switch on monthly auto-pay.</p>
+      <label class="f" for="bl-q">Search<input id="bl-q" placeholder="Account, name or address" value="${esc(BLV.q)}"></label>
+      ${A.length?`<div class="tw"><table><thead><tr><th>Account</th><th>Name</th><th class="r">Monthly</th><th class="r">Owing</th><th>Last paid</th></tr></thead><tbody>${A.slice(0,60).map(a=>`<tr><td class="mono"><b>${esc(a.acct)}</b></td><td>${esc(a.name)}<span class="sub">${esc(a.addr)}</span></td><td class="r">${fmtN(a.monthly)}</td><td class="r">${a.owe?`<span class="pill ${a.owe>a.monthly?'bad':'warn'}">${fmtN(a.owe)}</span>`:'<span class="pill good">Paid up</span>'}</td><td>${a.last?shortDate(a.last):'Never'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">No accounts match.</p>'}
+      <form id="baForm" class="stack" style="gap:10px" novalidate><b class="mini">Add an account</b><div class="fgrid"><label class="f" for="ba-n">Name<input id="ba-n" maxlength="60"></label><label class="f" for="ba-a">Address<input id="ba-a" maxlength="80"></label><label class="f" for="ba-m">Monthly (₦)<input id="ba-m" type="number" min="10" step="10" value="${g.monthly/100}"></label></div>
+        <p class="err" id="baErr" hidden></p><button class="btn soft small" type="submit" style="align-self:flex-start">Add account</button></form></div>`; }
+  return `<div class="stack" style="gap:22px">
+    <div class="panel potintro" aria-label="How public service bills work">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Each agency collects through you</b><span>Water, waste collection and state health insurance each keep their own accounts, and settle to their own government accounts.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Monthly bills, paid by themselves</b><span>One run sends the month’s bills. Payers look up their account number, pay, and can switch on auto-pay from the wallet.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Family and landlords pay too</b><span>Relatives at home or abroad can pay someone’s bill by account number, and landlords can pay for every unit at once.</span></div></div></div>
+    <div class="rowh"><h2 style="font-size:26px">Agencies</h2></div>
+    ${GOV.agencies.length?`<div class="gmgrid">${cards}</div>`:`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No agencies yet</h3><p class="muted">Add the water corporation, waste authority or health insurance agency that collects through Linili.</p></div></div>`}
+    ${reg}
+    <form class="panel" id="agyForm" novalidate><h3 style="font-size:22px">Add an agency</h3><div class="fgrid"><label class="f" for="ay-n">Agency name<input id="ay-n" maxlength="70"></label><label class="f" for="ay-k">Kind<select id="ay-k">${Object.keys(AGKIND).map(k=>`<option value="${k}">${AGKIND[k][0]}</option>`).join('')}</select></label></div>
+      <div class="fgrid"><label class="f" for="ay-l">What payers call their number<input id="ay-l" maxlength="40" placeholder="e.g. Water account number"></label><label class="f" for="ay-m">Default monthly charge (₦)<input id="ay-m" type="number" min="10" step="10"></label></div>
+      <label class="f" for="ay-law">Law that backs the charge<input id="ay-law" maxlength="120"></label><p class="err" id="ayErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add agency</button></form>
+  </div>`;
+}
+function cWireBills(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpBills(); cWireBills(); } }, g=id=>(($(id)||{}).value||'').trim();
+  m.querySelectorAll('[data-bag]').forEach(b=>b.onclick=()=>{ BLV.ag=b.dataset.bag; BLV.q=''; again(); });
+  const q=$('bl-q'); if(q) q.oninput=()=>{ BLV.q=q.value; refocus(again); };
+  const run=$('blRun'); if(run) run.onclick=()=>{ const mo=todayKey().slice(0,7); let n=0; GOV.accts.filter(a=>a.agency===BLV.ag&&a.billed!==mo).forEach(a=>{ a.owe+=a.monthly; a.billed=mo; n++; }); saveGov(); again(); toast(n+' bills sent in the app, by SMS and on WhatsApp.'); };
+  const ba=$('baForm'); if(ba) ba.onsubmit=e=>{ e.preventDefault(); const er=$('baErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, ag=gAgency(BLV.ag), mk=nKobo(g('ba-m')); if(!ag) return;
+    if(g('ba-n').length<3) return bad('Enter the account holder’s name.'); if(g('ba-a').length<4) return bad('Enter the address.'); if(mk<1000) return bad('The monthly charge should be at least ₦10.');
+    const acct=ag.id.slice(3)+'-'+String(104000+GOV.accts.filter(a=>a.agency===ag.id).length+9000); GOV.accts.push({acct, agency:ag.id, name:g('ba-n'), addr:g('ba-a'), monthly:mk, owe:0, billed:'', last:'', at:new Date().toISOString()}); saveGov(); again(); toast('Account '+acct+' added. It is billed in the next run.'); };
+  const ay=$('agyForm'); if(ay) ay.onsubmit=e=>{ e.preventDefault(); const er=$('ayErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, mk=nKobo(g('ay-m'));
+    if(g('ay-n').length<4) return bad('Enter the agency’s name.'); if(g('ay-l').length<3) return bad('Say what payers call their account number.'); if(mk<1000) return bad('Set the default monthly charge.'); if(g('ay-law').length<6) return bad('Add the law that backs the charge.');
+    const id='AG-'+g('ay-n').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').toUpperCase().slice(0,4); if(gAgency(id)) return bad('An agency with the code '+id+' already exists.');
+    GOV.agencies.push({id, name:g('ay-n'), kind:g('ay-k'), label:g('ay-l'), monthly:mk, law:g('ay-law'), at:new Date().toISOString()}); BLV.ag=id; saveGov(); again(); toast('Agency added. Add its accounts next.'); };
+}
+
+/* ---------- Pay side: Transport (#pay-transport) ---------- */
+function tvNorm(){ if(!Array.isArray(WALLET.vehicles)) WALLET.vehicles=[]; if(!Array.isArray(WALLET.tickets)) WALLET.tickets=[]; }
+const ticketValid = t => t.thru>=todayKey() && !(t.kind==='single'&&t.used);
+function ppTransport(){
+  if(!feat('government')) return offPanel('Transport');
+  tvNorm(); const V=WALLET.vehicles.map(p=>gVeh(p)).filter(Boolean), pl=parkLine(), low=WALLET.bal<50000;
+  const tix=WALLET.tickets.filter(ticketValid);
+  return `<div class="stack" style="gap:24px">
+    <div class="rowh"><h2 style="font-size:26px">Your vehicles</h2></div>
+    ${V.map(v=>{ const s=parkingNow(v), ls=licState(v.plate);
+      return `<article class="panel stack" style="gap:12px" data-tveh="${esc(v.plate)}"><div class="rowh"><div class="stack" style="gap:2px"><h3 class="mono" style="font-size:22px;margin:0">${esc(v.plate)}</h3><span class="muted mini">${esc(v.type)}${v.fleet?' · '+esc(v.fleet):''}</span></div>${ls?`<span class="pill ${ls[1][2]}">Licence ${ls[0].year}: ${ls[1][1]}</span>`:''}</div>
+        <div class="gtgrid">
+          <div class="gtile"><b>${ic('car')} Parking</b>${s?`<span class="pill good">Paid until ${tm(s.to)}</span><span class="mini muted">${esc((GOV.zones.find(z=>z.id===s.zone)||{}).name||'')}</span>`:GOV.zones.length?`<form class="stack" style="gap:8px" data-tpark="${esc(v.plate)}"><select name="z" aria-label="Zone">${GOV.zones.map(z=>`<option value="${z.id}">${esc(z.name)} · ${fmtN(z.rate)}/h</option>`).join('')}</select><select name="h" aria-label="Hours">${[1,2,3,4,8].map(h=>`<option value="${h}">${h} hour${h>1?'s':''}</option>`).join('')}</select><button class="btn red small" type="submit">Pay for parking</button></form>`:'<span class="mini muted">No parking zones yet.</span>'}</div>
+          ${isCom(v)&&pl?`<div class="gtile"><b>${ic('ticket')} Park Pass</b>${parkPaid(v)?`<span class="pill good">Paid through ${shortDate(v.thru+'T12:00:00Z')}</span>`:'<span class="pill bad">Not paid today</span>'}<div class="cta">${[[1,'1 day'],[7,'1 week']].map(d=>`<button class="btn ${d[0]===1?'red':'soft'} small" type="button" data-tpp="${esc(v.plate)}" data-days="${d[0]}">${d[1]} · ${fmtN(dayRate(pl)*d[0])}</button>`).join('')}</div></div>`:''}
+          <div class="gtile"><b>${ic('bolt')} Toll pass</b><span class="mini muted">${v.tollOn?'Gates charge your wallet as you pass, with a receipt each time.':'Switch on to drive through without stopping to pay.'}</span>${v.tollOn&&low?'<span class="pill warn">Wallet under ₦500. Top up before your next toll.</span>':''}
+            <div class="cta"><button class="btn soft small" type="button" data-ttog="${esc(v.plate)}">${v.tollOn?'Switch off':'Switch on'}</button>${v.tollOn&&AIDS()&&GOV.gates.length?`<button class="btn soft small" type="button" data-tgo="${esc(v.plate)}">Drive through ${esc(GOV.gates[0].name)} (test)</button>`:''}</div></div>
+          <div class="gtile"><b>${ic('invoice')} Licence</b>${ls?`<span class="mini">${esc((gLine(ls[0].line)||{}).name||'')} ${ls[0].year}: ${nBal(ls[0])?fmtN(nBal(ls[0]))+' to pay':'paid'}</span>`:'<span class="mini muted">No notice yet.</span>'}<a class="btn soft small" href="#pay-rates" data-tlic="${esc(v.plate)}" style="align-self:flex-start">${ls&&nBal(ls[0])?'Pay or save for it':'See notices'}</a></div>
+        </div><button class="btn soft small" type="button" data-trm="${esc(v.plate)}" style="align-self:flex-start">Remove</button></article>`; }).join('')}
+    ${!V.length?`<div class="panel potempty">${circleArt(0)}<div class="stack" style="gap:6px"><h3>Pay for the road from your phone</h3><p class="muted">Add your vehicle to pay for parking by the hour, buy your Park Pass if you carry passengers, drive through toll gates without stopping, and keep your licence up to date.</p></div></div>`:''}
+    <form class="panel" id="tvAdd" novalidate><h3 style="font-size:22px">Add a vehicle</h3><div class="fgrid"><label class="f" for="ta-p">Plate number<input id="ta-p" maxlength="10" placeholder="e.g. RVN-214AB" style="text-transform:uppercase"></label><label class="f" for="ta-t">Type<select id="ta-t">${VTYPES.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label></div>
+      ${AIDS()&&GOV.vehicles.length?`<span class="mini muted">Test: try <button type="button" class="linkbtn mono" data-tatry="${esc((GOV.vehicles.find(isCom)||GOV.vehicles[0]).plate)}">${esc((GOV.vehicles.find(isCom)||GOV.vehicles[0]).plate)}</button></span>`:''}
+      <p class="err" id="taErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add vehicle</button></form>
+    <div class="rowh"><h2 style="font-size:26px">Bus and rail</h2></div>
+    ${tix.length?`<div class="gtgrid">${tix.map(t=>{ const r=GOV.routes.find(x=>x.id===t.route)||{}; return `<button type="button" class="gtile gtix" data-tshow="${esc(t.ref)}"><b>${esc(r.name||'')}</b><span class="mini">${t.kind==='single'?'Single ticket · today':t.kind==='week'?'Weekly pass':'Monthly pass'} · until ${shortDate(t.thru+'T12:00:00Z')}</span><span class="mono mini">${esc(t.ref)}</span><span class="mini" style="font-weight:700">Show ticket</span></button>`; }).join('')}</div>`:''}
+    ${GOV.routes.length?`<div class="tw"><table><thead><tr><th>Route</th><th>Buy</th></tr></thead><tbody>${GOV.routes.map(r=>`<tr><td><b>${esc(r.name)}</b><span class="sub">${esc(r.operator)}</span></td><td><div class="cta">${[['single','Single',r.fare],['week','Week',r.week],['month','Month',r.month]].map(k=>`<button class="btn ${k[0]==='single'?'red':'soft'} small" type="button" data-tbuy="${r.id}" data-kind="${k[0]}">${k[1]} · ${fmtN(k[2])}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No public bus or rail routes on Linili yet.</p>'}
+    <p class="note">Transport fees are paid straight to the government’s own account under the law on your receipt. Linili doesn’t keep them, and there is no Linili fee for drivers or riders.</p>
+  </div>`;
+}
+function wireTransport(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=ppTransport(); wireTransport(); } else render(); };
+  const payW=(title,rows,amt,btn,done)=>{ const gd=walletGuard(amt); if(gd) return toast(gd); if(WALLET.bal<amt) return toast('Top up your wallet first: you need '+fmtN(amt)+'.'); pinConfirm({title, rows, btn, onOk:done}); };
+  const f=$('tvAdd'); if(f) f.onsubmit=e=>{ e.preventDefault(); tvNorm(); const er=$('taErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, p=normPlate(($('ta-p')||{}).value);
+    if(!p) return bad('Enter a plate number like RVN-214AB.'); if(WALLET.vehicles.includes(p)) return bad('That vehicle is already on your list.');
+    let v=gVeh(p); if(!v){ v={plate:p, type:($('ta-t')||{}).value||'Private car', owner:'You', phone:myPhone(), fleet:'', thru:'', tollOn:false, at:new Date().toISOString()}; GOV.vehicles.unshift(v);
+      const yl=GOV.lines.filter(l=>l.kind==='transport'&&l.freq==='year'&&lineLive(l)).map(l=>l.id); GOV.assets.push({id:p, type:'vehicle', name:v.type+' '+p, owner:'You', phone:myPhone(), ward:'', lines:yl, at:v.at}); saveGov(); }
+    WALLET.vehicles.push(p); if(!(WALLET.assets||[]).some(a=>a.id===p)){ rtNorm(); WALLET.assets.push({id:p, auto:false, pot:'', at:new Date().toISOString()}); } saveWallet(); again(); toast(p+' added. Its licence notices also show under Rates and permits.'); };
+  m.querySelectorAll('[data-tatry]').forEach(b=>b.onclick=()=>{ const i=$('ta-p'); if(i) i.value=b.dataset.tatry; });
+  m.querySelectorAll('form[data-tpark]').forEach(fm=>fm.onsubmit=e=>{ e.preventDefault(); const v=gVeh(fm.dataset.tpark), z=GOV.zones.find(x=>x.id===fm.elements.z.value), h=+fm.elements.h.value; if(!v||!z) return; const amt=z.rate*h, to=new Date(Date.now()+h*3600000).toISOString();
+    payW('Parking · '+v.plate,[['Zone',esc(z.name)],['Until',tm(to)],['Amount','<b>'+fmtN(amt)+'</b>'],['Backed by',esc(z.law)]],amt,'Pay '+fmtN(amt),()=>{ const p=tRec('parking',v.plate,amt,'wallet',z.name+' · '+h+' h'); GOV.parks.unshift({ref:p.ref, plate:v.plate, zone:z.id, from:p.at, to, amt}); saveGov(); walletMove(-amt,'Parking · '+v.plate,p.ref); saveWallet(); again(); toast('Parking paid until '+tm(to)+'. Wardens see it on your plate.'); }); });
+  m.querySelectorAll('[data-tpp]').forEach(b=>b.onclick=()=>{ const v=gVeh(b.dataset.tpp), d=+b.dataset.days, pl=parkLine(); if(!v||!pl) return; const amt=dayRate(pl)*d, from=parkPaid(v)?gAddDays(v.thru,1):todayKey(), thru=gAddDays(from,d-1);
+    payW('Park Pass · '+v.plate,[['Covers',shortDate(from+'T12:00:00Z')+(d>1?' to '+shortDate(thru+'T12:00:00Z'):'')],['Amount','<b>'+fmtN(amt)+'</b>'],['Backed by',esc(pl.law)]],amt,'Pay '+fmtN(amt),()=>{ const p=tRec('park',v.plate,amt,'wallet',d+' day'+(d>1?'s':'')); v.thru=thru; saveGov(); walletMove(-amt,'Park Pass · '+v.plate,p.ref); saveWallet(); again(); toast('Park Pass paid through '+shortDate(thru+'T12:00:00Z')+'.'); }); });
+  m.querySelectorAll('[data-ttog]').forEach(b=>b.onclick=()=>{ const v=gVeh(b.dataset.ttog); if(!v) return; v.tollOn=!v.tollOn; saveGov(); again(); toast(v.tollOn?'Toll pass on. Gates charge your wallet as you pass.':'Toll pass off. Pay at the gate.'); });
+  m.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>{ const v=gVeh(b.dataset.tgo), g=GOV.gates[0]; if(!v||!g) return; const fee=HEAVY.includes(v.type)?g.heavy:g.car;
+    if(WALLET.bal<fee||walletGuard(fee)) return toast('Not enough in your wallet, so the gate asks you to pay in person. Top up to keep your toll pass working.');
+    const p=tRec('toll',v.plate,fee,'wallet',g.name); saveGov(); walletMove(-fee,'Toll · '+g.name,p.ref); saveWallet(); again(); toast(fmtN(fee)+' charged at '+g.name+'. Receipt '+p.ref+'.'); });
+  m.querySelectorAll('[data-trm]').forEach(b=>b.onclick=()=>{ WALLET.vehicles=WALLET.vehicles.filter(x=>x!==b.dataset.trm); saveWallet(); again(); toast('Removed from your list.'); });
+  m.querySelectorAll('[data-tbuy]').forEach(b=>b.onclick=()=>{ tvNorm(); const r=GOV.routes.find(x=>x.id===b.dataset.tbuy), k=b.dataset.kind; if(!r) return; const amt=k==='single'?r.fare:r[k], thru=k==='single'?todayKey():gAddDays(todayKey(),k==='week'?6:29);
+    payW((k==='single'?'Ticket · ':k==='week'?'Weekly pass · ':'Monthly pass · ')+r.name,[['Operator',esc(r.operator)],['Valid',k==='single'?'One ride today':'Unlimited rides until '+shortDate(thru+'T12:00:00Z')],['Amount','<b>'+fmtN(amt)+'</b>']],amt,'Pay '+fmtN(amt),()=>{
+      const p=tRec('fare','',amt,'wallet',r.name+' · '+(k==='single'?'single ticket':k==='week'?'weekly pass':'monthly pass')); p.ref='TK-'+p.ref.slice(3); const t={ref:p.ref, route:r.id, kind:k, from:todayKey(), thru, at:p.at, used:false};
+      GOV.tickets.unshift(t); saveGov(); WALLET.tickets.unshift(t); walletMove(-amt,'Fare · '+r.name,p.ref); saveWallet(); again(); toast('Ticket ready. Show the QR to the conductor.'); }); });
+  m.querySelectorAll('[data-tshow]').forEach(b=>b.onclick=()=>{ const t=WALLET.tickets.find(x=>x.ref===b.dataset.tshow); if(!t) return; const r=GOV.routes.find(x=>x.id===t.route)||{};
+    drawer(`<div class="rowh"><h2 style="font-size:24px">${t.kind==='single'?'Ticket':'Pass'}</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+      <div class="gshow" style="background:var(--good)"><b>VALID</b><span>${esc(r.name||'')}</span></div><div style="display:flex;justify-content:center;padding:10px">${qrSVG('https://linili.io/check/'+t.ref,6)}</div>
+      <p class="muted" style="text-align:center;margin:0">${t.kind==='single'?'One ride today':'Unlimited rides until the end of '+shortDate(t.thru+'T12:00:00Z')}<br><span class="mono">${esc(t.ref)}</span></p>`); });
+}
+
+/* ---------- Pay side: Water, waste and health (#pay-bills) ---------- */
+function blNorm(){ if(!Array.isArray(WALLET.bills)) WALLET.bills=[]; }
+function blAutoPay(){ blNorm(); let n=0; for(const w of WALLET.bills){ const a=gAcct(w.agency,w.acct); if(!w.auto||!a||!a.owe||WALLET.bal<a.owe||walletGuard(a.owe)) continue; const k=a.owe, p=bRec(a,k,'auto'); walletMove(-k,'Bill · '+a.acct,p.ref); n++; }
+  if(n){ saveWallet(); toast('Auto-pay paid '+n+' bill'+(n>1?'s':'')+' from your wallet.'); } }
+function ppBills(){
+  if(!feat('government')) return offPanel('Water, waste and health');
+  blNorm(); const L=WALLET.bills.map(w=>[w,gAcct(w.agency,w.acct)]).filter(x=>x[1]), owing=L.filter(x=>x[1].owe>0), tot=owing.reduce((s,x)=>s+x[1].owe,0);
+  return `<div class="stack" style="gap:24px">
+    ${L.length?`<div class="kpis"><div class="kpi dark"><span>To pay now</span><b>${fmtN(tot)}</b><small>${owing.length} of ${L.length} accounts</small></div><div class="kpi"><span>On auto-pay</span><b>${L.filter(x=>x[0].auto).length}</b><small>Paid from your wallet when billed</small></div><div class="kpi"><span>Wallet</span><b>${fmtBal(WALLET.bal)}</b><small>Bills are paid from here</small></div></div>`:''}
+    ${owing.length>1?`<div class="panel rowh" style="background:var(--lemon-tint)"><span><b>Pay all ${owing.length} bills at once</b><br><span class="mini">For a landlord, an estate or a family paying several accounts.</span></span><button class="btn red" type="button" id="blAll">Pay ${fmtN(tot)}</button></div>`:''}
+    ${L.map(([w,a])=>{ const g=gAgency(a.agency)||{kind:'water',name:''}; return `<article class="panel stack" style="gap:10px"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:20px;margin:0">${ic(AGKIND[g.kind][1])} ${esc(g.name)}</h3><span class="muted mini">${esc(a.name)} · ${esc(a.addr)} · <span class="mono">${esc(a.acct)}</span>${w.mine===false?' · paying for family':''}</span></div><span class="pill ${a.owe?'warn':'good'}">${a.owe?fmtN(a.owe)+' to pay':'Paid up'}</span></div>
+      <dl class="dl"><dt>Monthly</dt><dd>${fmtN(a.monthly)}</dd><dt>Last paid</dt><dd>${a.last?shortDate(a.last):'Not yet through Linili'}</dd></dl>
+      <div class="cta">${a.owe?`<button class="btn red small" type="button" data-blpay="${esc(a.agency)}|${esc(a.acct)}">Pay ${fmtN(a.owe)}</button>`:''}<button class="btn soft small" type="button" data-blauto="${esc(a.agency)}|${esc(a.acct)}">${w.auto?'Stop auto-pay':'Pay automatically each month'}</button><button class="btn soft small" type="button" data-blrm="${esc(a.agency)}|${esc(a.acct)}">Remove</button></div></article>`; }).join('')}
+    ${!L.length?`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>Water, waste and health, paid on time</h3><p class="muted">Add your water, waste collection or state health insurance account. See what you owe, pay in a minute, or let Linili pay it from your wallet each month. You can add a parent’s or tenant’s account too.</p></div></div>`:''}
+    <form class="panel" id="blForm" novalidate><h3 style="font-size:22px">Add an account</h3>
+      ${GOV.agencies.length?`<div class="fgrid"><label class="f" for="bf-g">Who bills you<select id="bf-g">${GOV.agencies.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></label><label class="f" for="bf-a">Account number<input id="bf-a" maxlength="20" placeholder="On your bill" style="text-transform:uppercase"></label></div>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="bf-f" style="width:auto"><span>This is a family member’s or tenant’s account</span></label>
+      ${AIDS()&&GOV.accts.length?`<span class="mini muted">Test: try <button type="button" class="linkbtn mono" data-bftry="${esc(GOV.accts[0].agency)}|${esc(GOV.accts[0].acct)}">${esc(GOV.accts[0].acct)}</button></span>`:''}
+      <p class="err" id="bfErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Find account</button>`:'<p class="muted" style="margin:0">No water, waste or health agencies collect through Linili yet.</p>'}</form>
+    <p class="note">Bills are paid straight to the agency’s own government account. Linili doesn’t keep them, and there is no Linili fee. Paying from the UK, US or elsewhere? Use <a href="#pay-abroad">Pay from abroad</a> with the same account number.</p>
+  </div>`;
+}
+function wireBills(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=ppBills(); wireBills(); } else render(); };
+  const key=s=>s.split('|'), find=s=>{ const [g,a]=key(s); return [WALLET.bills.find(w=>w.agency===g&&w.acct===a), gAcct(g,a)]; };
+  const f=$('blForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); blNorm(); const er=$('bfErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, g=($('bf-g')||{}).value, n=(($('bf-a')||{}).value||'').trim().toUpperCase(), a=gAcct(g,n);
+    if(!a) return bad('No account '+(n||'')+' with '+((gAgency(g)||{}).name||'that agency')+'. Check the number on your bill.');
+    if(WALLET.bills.some(w=>w.agency===g&&w.acct===a.acct)) return bad('That account is already on your list.');
+    WALLET.bills.push({agency:g, acct:a.acct, auto:false, mine:!($('bf-f')||{}).checked, at:new Date().toISOString()}); saveWallet(); again(); toast('Found: '+a.name+', '+a.addr+'.'); };
+  m.querySelectorAll('[data-bftry]').forEach(b=>b.onclick=()=>{ const [g,a]=key(b.dataset.bftry), s=$('bf-g'), i=$('bf-a'); if(s) s.value=g; if(i) i.value=a; });
+  m.querySelectorAll('[data-blpay]').forEach(b=>b.onclick=()=>{ const [,a]=find(b.dataset.blpay); if(!a||!a.owe) return; const k=a.owe, gd=walletGuard(k); if(gd) return toast(gd); if(WALLET.bal<k) return toast('Top up your wallet first: you need '+fmtN(k)+'.'); const g=gAgency(a.agency)||{};
+    pinConfirm({title:'Pay '+(g.name||'bill'), rows:[['Account','<span class="mono">'+esc(a.acct)+'</span> · '+esc(a.name)],['Amount','<b>'+fmtN(k)+'</b>'],['Backed by',esc(g.law||'')]], btn:'Pay '+fmtN(k), onOk:()=>{ const p=bRec(a,k,'wallet'); walletMove(-k,'Bill · '+a.acct,p.ref); saveWallet(); again(); toast('Paid. Receipt '+p.ref+' sent to '+(g.name||'the agency')+' at once.'); }}); });
+  const all=$('blAll'); if(all) all.onclick=()=>{ const L=WALLET.bills.map(w=>gAcct(w.agency,w.acct)).filter(a=>a&&a.owe>0), k=L.reduce((s,a)=>s+a.owe,0), gd=walletGuard(k); if(gd) return toast(gd); if(WALLET.bal<k) return toast('Top up your wallet first: you need '+fmtN(k)+'.');
+    pinConfirm({title:'Pay '+L.length+' bills', rows:L.map(a=>[a.acct,fmtN(a.owe)]).concat([['Total','<b>'+fmtN(k)+'</b>']]), btn:'Pay '+fmtN(k), onOk:()=>{ L.forEach(a=>{ const amt=a.owe, p=bRec(a,amt,'wallet'); walletMove(-amt,'Bill · '+a.acct,p.ref); }); saveWallet(); again(); toast(L.length+' bills paid. Each agency has its receipt.'); }}); };
+  m.querySelectorAll('[data-blauto]').forEach(b=>b.onclick=()=>{ const [w]=find(b.dataset.blauto); if(!w) return; w.auto=!w.auto; saveWallet(); if(w.auto) blAutoPay(); again(); if(!w.auto) toast('Auto-pay is off.'); else if(!$('toast').textContent.startsWith('Auto-pay paid')) toast('Auto-pay is on. Each new bill is paid from your wallet when it arrives.'); });
+  m.querySelectorAll('[data-blrm]').forEach(b=>b.onclick=()=>{ const [g,a]=key(b.dataset.blrm); WALLET.bills=WALLET.bills.filter(w=>!(w.agency===g&&w.acct===a)); saveWallet(); again(); toast('Removed from your list.'); });
+}
+
+/* ---------- Check: tickets and transport receipts ---------- */
+{ const base=mpCheck; mpCheck=function(){ const k=MPV.check.trim().toUpperCase(); const t=k&&GOV.tickets.find(x=>x.ref===k), p=k&&!t?GOV.tpay.find(x=>x.ref===k)||GOV.bpay.find(x=>x.ref===k):null; if(!t&&!p) return base();
+    const form=(()=>{ const keep=MPV.check; MPV.check=''; const f=base(); MPV.check=keep; return f.replace('value=""','value="'+esc(keep)+'"'); })();
+    if(t){ const r=GOV.routes.find(x=>x.id===t.route)||{}, ok=ticketValid(t); return form+`<div class="panel" style="border-color:${ok?'var(--good)':'var(--bad)'}"><div class="rowh"><h3 style="font-size:20px">${t.kind==='single'?'Ticket':'Pass'} ${esc(t.ref)}</h3><span class="pill ${ok?'good':'bad'}">${ok?'Valid':'Expired'}</span></div><dl class="dl"><dt>Route</dt><dd>${esc(r.name||'')}</dd><dt>Valid</dt><dd>${shortDate(t.from+'T12:00:00Z')} to ${shortDate(t.thru+'T12:00:00Z')}</dd></dl></div>`; }
+    const ag=p.agency?gAgency(p.agency):null; return form+`<div class="panel" style="border-color:var(--good)"><div class="rowh"><h3 style="font-size:20px">Genuine receipt</h3><span class="pill good">Verified</span></div><dl class="dl"><dt>Receipt</dt><dd class="mono">${esc(p.ref)}</dd><dt>For</dt><dd>${ag?esc(ag.name)+' · account '+esc(p.acct):esc(TKIND[p.kind]||'')+(p.plate?' · '+esc(p.plate):'')+(p.note?' · '+esc(p.note):'')}</dd><dt>Amount</dt><dd>${fmtN(p.amt)}</dd><dt>Paid</dt><dd>${dt(p.at)}</dd></dl></div>`; }; }
+
+/* ---------- Revenue dashboard: transport and bills ---------- */
+{ const base=cpRevenue; cpRevenue=function(){ const h=base(); if(!feat('government')||!govReady()) return h; const P=govPeriod(), inP=p=>p.at.slice(0,10)>=P.from;
+    const tp=GOV.tpay.filter(inP), bp=GOV.bpay.filter(inP), tsum=tp.reduce((a,p)=>a+p.amt,0), bsum=bp.reduce((a,p)=>a+p.amt,0);
+    const extra=`<div class="two"><div class="panel"><h3>Transport · ${P.label}</h3><dl class="dl">${Object.keys(TKIND).map(k=>{ const s=tp.filter(p=>p.kind===k).reduce((a,p)=>a+p.amt,0); return `<dt>${TKIND[k]}</dt><dd>${fmtN(s)}${tsum?' · '+Math.round(s/tsum*100)+'%':''}</dd>`; }).join('')}<dt><b>Total</b></dt><dd><b>${fmtN(tsum)}</b></dd></dl><a class="btn soft small" href="#collect-transport">Open transport</a></div>
+      <div class="panel"><h3>Public service bills · ${P.label}</h3><dl class="dl">${GOV.agencies.map(g=>`<dt>${esc(g.name)}</dt><dd>${fmtN(bp.filter(p=>p.agency===g.id).reduce((a,p)=>a+p.amt,0))} collected · ${fmtN(GOV.accts.filter(a=>a.agency===g.id).reduce((a,x)=>a+x.owe,0))} owing</dd>`).join('')||'<dt>Agencies</dt><dd>None yet</dd>'}<dt><b>Total</b></dt><dd><b>${fmtN(bsum)}</b></dd></dl><a class="btn soft small" href="#collect-bills">Open bills</a></div></div>`;
+    const i=h.lastIndexOf('</div>'); return h.slice(0,i)+extra+h.slice(i); }; }
+
+document.head.insertAdjacentHTML('beforeend', `<style id="govcss3">
+.gtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gtile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface);text-align:left;font:inherit;color:inherit}
+.gtile>b{display:flex;gap:8px;align-items:center}.gtile>b svg{width:18px;height:18px}
+.gtile select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--surface);color:inherit;font:inherit;font-size:14px}
+.gtile .cta{flex-wrap:wrap}.gtile .btn{white-space:normal;text-align:left;max-width:100%}
+.gtix{cursor:pointer;border-color:var(--good);background:var(--good-tint)}
+</style>`);
+
+/* ---------- Register the pages ---------- */
+{ const iP=CNAV.findIndex(n=>n[0]==='collect-payouts'); CNAV.splice(iP,0,['collect-transport','Transport fees','car','government'],['collect-bills','Public service bills','drop','government']); }
+CHEAD['collect-transport']=['Transport fees','Every road charge, <em>on the phone</em>.','Commercial park levy, parking by the hour, toll gates and bus fares, paid from wallets and checked by plate number or QR. Yearly vehicle licences go out as demand notices.'];
+CHEAD['collect-bills']=['Public service bills','Water, waste and health, <em>paid monthly</em>.','Water corporations, waste authorities and state health insurance agencies bill their accounts each month. Payers pay by account number, switch on auto-pay, or pay for family and tenants.'];
+CPAGES['collect-transport']=[cpTransport,cWireTransport]; CPAGES['collect-bills']=[cpBills,cWireBills];
+for(const r of ['collect-transport','collect-bills']) ROUTES[r]=[collectPage(r), collectWire(r)];
+{ const iR=PNAV.findIndex(n=>n[0]==='pay-rates'); PNAV.splice(iR+1,0,['pay-transport','Transport','car','government'],['pay-bills','Water, waste and health','drop','government']); }
+PHEAD['pay-transport']=['Transport','Pay for the road from your <em>phone</em>.','Parking by the hour, your Park Pass if you carry passengers, toll gates without stopping, your vehicle licence, and bus and rail tickets with a QR code.'];
+PHEAD['pay-bills']=['Water, waste and health','Your monthly bills, <em>sorted</em>.','Water, waste collection and state health insurance in one place. Pay by account number, switch on auto-pay, or pay for a parent or tenant, at home or from abroad.'];
+PPAGES['pay-transport']=ppTransport; PROUTE.transport='pay-transport'; PTAB['pay-transport']='transport';
+PPAGES['pay-bills']=ppBills; PROUTE.bills='pay-bills'; PTAB['pay-bills']='bills';
+ROUTES['pay-transport']=[()=>payPage('pay-transport')(), ()=>{ payWire('pay-transport')(); wireTransport(); }];
+ROUTES['pay-bills']=[()=>{ if(feat('government')) blAutoPay(); return payPage('pay-bills')(); }, ()=>{ payWire('pay-bills')(); wireBills(); }];
 
 /* =====================================================================
    Home page: show the new features

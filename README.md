@@ -96,6 +96,24 @@ Linili as a government's collection rail for small, frequent payments: market le
 - The sample council now includes 30 businesses and properties, notices for this year and next, and two payout programmes.
 - **Backend:** payouts are drawn from the government account only at approval. Each beneficiary is checked against BVN or NIN at the partner bank. Cash-out codes are redeemed at agents and the redemption is recorded. Certificates need a real `/check/<id>` route.
 
+### Part 3: transport fees and public service bills (block marked "GOVERNMENT COLLECTIONS, PART 3")
+- **Transport fees (`#collect-transport`).** It has four tabs.
+  - **Vehicles and park levy:** a vehicle register by plate (`RVN-214AB`). Commercial vehicles pay a daily Park Pass, priced from the daily "Transport fee" revenue line.
+  - **Parking and warden check:** parking zones with an hourly rate and legal reference. A warden enters a plate to see parking, Park Pass, licence and toll status.
+  - **Tolls:** toll gates with car and bus or truck charges.
+  - **Buses and rail:** routes with single fares and weekly and monthly passes.
+  - Yearly vehicle licences are a yearly "Transport fee" line sent as demand notices, so they appear under Rates and permits and can be paid in parts or from a pot.
+- **Public service bills (`#collect-bills`).** Agencies (water corporation, waste authority, state health insurance), each with its own accounts, a monthly billing run, and owing and last-paid figures for each account.
+- **Transport for drivers and riders (`#pay-transport`).** A driver adds their plate and can:
+  - Pay for parking by zone and hours.
+  - Buy a Park Pass for a commercial vehicle.
+  - Switch on a toll pass, which charges the driver's own wallet at the gate. There is no prepaid toll balance, so Linili holds nothing. A low-balance warning shows when the wallet is under ₦500.
+  - See their licence.
+  - Buy bus and rail tickets and passes, shown as a QR code.
+- **Water, waste and health (`#pay-bills`).** Add an account by agency and number, for yourself or a family member or tenant. Pay one bill or all of them with one PIN, and switch on monthly auto-pay. Payers abroad use Pay from abroad with the same account number.
+- **`#check`** now also verifies bus tickets and passes and transport and bill receipts. **Revenue dashboard** adds transport by type and bills by agency.
+- **Backend:** where a state already runs vehicle licensing or utility billing, Linili posts payments into that system by API instead of replacing it. Toll passes charge the driver's wallet as they pass, so no toll float is held.
+
 ### Placeholders to settle (in `GOVFEE`)
 - The trader convenience fee is ₦0.
 - Linili's fee to the government is 1% per payment, capped at ₦2,000.
