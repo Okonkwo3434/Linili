@@ -59,6 +59,37 @@ Built so that no one person can take a circle's money, whether organiser, member
 - **Premium collectors:** activate a premium collector only after checking its NAICOM licence. Settle premiums to the insurer immediately, tagged with the policy number.
 - **Circle Cover:** premiums go to the partner insurer under a group policy for the circle. Claims are paid by the insurer into the circle account.
 
+## Added 16 December 2026: Government collections
+
+Linili as a government's collection rail for small, frequent payments: market levies first, with rates, permits, transport, utility bills and payouts to follow. It all sits in the block marked **"GOVERNMENT COLLECTIONS"** in `index.html`, and can be switched on or off in **Admin portal → Features → Government collections**.
+
+### Collect side (new "Government" group in the Collect menu)
+- **Government setup (`#collect-gov`).** Registers a council, state revenue service, agency or market authority, with the law it collects under, its MoU reference and the government (TSA-linked) account every payment settles into. Then it sets up **revenue lines**. A line can't be added without the law or bye-law and section that backs it, and any line can be paused. With Testing aids on, **Load a sample council (test)** fills in Riverside North Local Government with two markets, 72 stalls, three agents and two weeks of payments.
+- **Market Pass (`#collect-market`).** It has three sections.
+  - **Markets and stalls:** markets with their lines and the charges their Market Pass bundles into one daily price, plus a stall register with Stall IDs like `RCM-A-014`, search, and paid or not paid today.
+  - **Levy agents:** agents approved by Linili and by the government, each agent's collection round of unpaid stalls, cash recorded with a receipt, and same-day remittance.
+  - **Check a pass:** look up a Stall ID or receipt number.
+- **Revenue dashboard (`#collect-revenue`).** Covers today, 7 days or 30 days. It shows billed against collected by market and line, collections per day, the Linili fee split off and the amount settled to the government, collections by channel, agent performance and cash not yet remitted, and the stalls that have stopped paying. It can be downloaded as CSV or printed.
+
+### Pay side
+- **Market Pass (`#pay-levies`).** A trader adds their Stall ID, pays for 1 day, 1 week or 1 month from the wallet with their PIN, can switch on daily auto-pay, and shows a full-screen pass with a QR code.
+
+### Public
+- **`#check`.** Anyone can check a Stall ID or receipt number. Stall QR codes point to `linili.io/check/<Stall ID>`.
+
+### Placeholders to settle (in `GOVFEE`)
+- The trader convenience fee is ₦0.
+- Linili's fee to the government is 1% per payment, capped at ₦2,000.
+- Agent commission is 2.5%. It is set in each MoU.
+
+### Notes for the backend
+- Every payment settles immediately to the government's account through the licence partner, and Linili's fee is split off at the same moment. Linili never holds government money.
+- A revenue line goes live only with its legal reference stored. A government collector takes payments only after its MoU is signed.
+- Agents need vetting (BVN or NIN and a guarantor), daily cash limits and same-day remittance. Remittances are matched against receipts.
+- Stall QR codes need a real `/check/<id>` route on linili.io.
+- The government owns its payer register. It is processed under a data-processing agreement in line with the Nigeria Data Protection Act.
+- Data is kept in the browser (`lp-gov`) until the backend exists.
+
 ## Decisions still to make before launch
 
 - **SafePay fee.** It's set as a placeholder: 1% paid by the buyer, at least ₦100 and at most ₦2,000. You change it in `SAFE_FEE` in `index.html`. The auto-release period (3 days) is set there too.

@@ -2810,7 +2810,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
+  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -3701,7 +3701,7 @@ function collectShell(r, inner){
     <a class="mini" href="#collect" style="font-weight:700">${STDONE?'See what you published':'Continue designing'}</a></div>`;
   return `<section class="band phead"><div class="wrap"><div class="eyebrow">${h[0]}</div><h1>${h[1]}</h1><p>${h[2]}</p></div></section>
   <section class="s cpage"><div class="wrap cgrid">
-    <nav class="cside" aria-label="Collect">${CNAV.filter(n=>n[0]==='g'||feat('storefront')||n[0]!=='collect-find').map(n=>n[0]==='g'?`<span class="grp">${n[1]}</span>`:`<a href="#${n[0]}" ${n[0]===r?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}
+    <nav class="cside" aria-label="Collect">${CNAV.filter(n=>(n[0]==='g'||feat('storefront')||n[0]!=='collect-find')&&(!n[3]||feat(n[3]))).map(n=>n[0]==='g'?`<span class="grp">${n[1]}</span>`:`<a href="#${n[0]}" ${n[0]===r?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}
       ${sum}<a class="cdash" href="#dash">${ic('list')}Collector dashboard</a></nav>
     <div class="cmain">${inner}</div>
   </div></section>`;
@@ -6500,12 +6500,455 @@ PPAGES['pay-cover']=ppCover; PROUTE.cover='pay-cover'; PTAB['pay-cover']='cover'
 ROUTES['pay-cover']=[payPage('pay-cover'), ()=>{ payWire('pay-cover')(); wireCover(); }];
 
 /* =====================================================================
+   GOVERNMENT COLLECTIONS (16 Dec 2026)
+   Linili as a government's collection rail for small, frequent payments: levies, rates and fees.
+   Collect side: #collect-gov (government collector setup and revenue lines), #collect-market (Market Pass:
+   markets, stall register, levy agents, pass check), #collect-revenue (billed against collected).
+   Pay side: #pay-levies (a trader's stalls, the Market Pass ticket, QR pass and auto-pay).
+   Public: #check (anyone checks a stall pass or a receipt).
+   Linili never holds government money. Every payment settles at once to the government's own account
+   and Linili's fee is split off at the same moment.
+   BACKEND: a revenue line goes live only with the law or bye-law that backs it; a government collector
+   goes live only after its MoU is signed; levy agents are vetted, carry a Linili ID and remit cash daily.
+   ===================================================================== */
+/* Placeholders for the pilot (open decisions): trader convenience fee (kobo), Linili fee to the government (%),
+   the cap on that fee per payment (kobo), and the agent commission (%) agreed in each MoU. */
+const GOVFEE = {trader:0, pct:1, cap:200000, agentPct:2.5};
+const govBlank = () => ({body:null, lines:[], markets:[], stalls:[], agents:[], pay:[], remits:[]});
+let GOV = lsGet('lp-gov', null);
+if(!GOV || typeof GOV!=='object') GOV=govBlank();
+for(const k of ['lines','markets','stalls','agents','pay','remits']) if(!Array.isArray(GOV[k])) GOV[k]=[];
+const saveGov = () => lsSet('lp-gov', GOV);
+const GLEVEL = [['lg','Local government or area council'],['state','State government or revenue service'],['agency','Government agency'],['market','Market authority']];
+const GKIND = [['market','Market and trader levy'],['rate','Rate'],['permit','Permit or licence'],['transport','Transport fee'],['bill','Public service bill'],['other','Other fee']];
+const GFREQ = {day:['a day','Daily',1], week:['a week','Weekly',7], month:['a month','Monthly',30], year:['a year','Yearly',365], once:['once','One-off',0]};
+const STALLKIND = ['Lock-up shop','Open stall','Kiosk','Table space','Warehouse'];
+const PASSPER = [['day','1 day',1],['week','1 week',7],['month','1 month',30]];
+const GVIA = {wallet:'Linili Wallet', agent:'Levy agent, cash', ussd:'USSD', auto:'Wallet auto-pay'};
+const todayKey = () => ymd(Date.now());
+const gAddDays = (key,n) => ymd(new Date(key+'T12:00:00Z').getTime()+n*DAY);
+const gLine = id => GOV.lines.find(l=>l.id===id);
+const gMarket = id => GOV.markets.find(m=>m.id===id);
+const gAgent = id => GOV.agents.find(a=>a.id===id);
+const gStall = id => { const k=String(id||'').trim().toUpperCase(); return k ? GOV.stalls.find(s=>s.id===k) : null; };
+const gKind = k => (GKIND.find(x=>x[0]===k)||GKIND[5])[1];
+const lineLive = l => l && l.live!==false;
+const dayRate = l => (!l || l.freq==='once') ? 0 : Math.round(l.amt/GFREQ[l.freq][2]);
+const passDay = m => (m&&m.bundle||[]).map(gLine).filter(lineLive).reduce((a,l)=>a+dayRate(l),0);
+const paidToday = s => !!s.thru && s.thru>=todayKey();
+const govFee = k => Math.min(GOVFEE.cap, Math.round(k*GOVFEE.pct/100));
+const mask = a => '••••'+String(a||'').slice(-4);
+const govReady = () => !!GOV.body;
+const govSetupFirst = what => `<div class="panel potempty">${circleArt(0)}<div class="stack" style="gap:6px"><h3>Set up your government collector first</h3><p class="muted">${esc(what)} runs on the revenue lines and settlement account you set up for your council, state or agency.</p><a class="btn red small" href="#collect-gov" style="align-self:flex-start">Set up now</a></div></div>`;
+
+/* Record a Market Pass payment and move the stall's paid-through date on */
+function passPay(s, days, via, agentId){
+  const m=gMarket(s.market), amt=passDay(m)*days, from=paidToday(s)?gAddDays(s.thru,1):todayKey(), thru=gAddDays(from,days-1);
+  const p={ref:'MP-'+rid('',8).toUpperCase(), at:new Date().toISOString(), stall:s.id, market:s.market, line:s.line, name:s.trader, amt, days, from, thru, via, fee:govFee(amt)};
+  if(agentId){ const a=gAgent(agentId); if(a){ p.agent=a.id; a.cash=(a.cash||0)+amt; } }
+  s.thru=thru; GOV.pay.unshift(p); if(GOV.pay.length>4000) GOV.pay.length=4000; saveGov(); return p;
+}
+
+/* A stall's pass: what an officer, an agent or the trader sees */
+function passCard(s, o){
+  o=o||{}; const m=gMarket(s.market), closed=s.status==='closed', ok=paidToday(s);
+  const st=closed?['Closed','The council has marked this stall closed. No ticket is due.','var(--sunk)','var(--muted)']:ok?['Paid today','Market Pass is valid until the end of '+shortDate(s.thru+'T12:00:00Z')+'.','var(--good-tint)','var(--good)']:['Not paid today','No ticket has been paid for today. Pay from the Linili Wallet or a Linili levy agent.','var(--bad-tint)','var(--bad)'];
+  const last=GOV.pay.filter(p=>p.stall===s.id).slice(0,3);
+  return `<article class="panel gpass" data-stall="${esc(s.id)}">
+    <div class="gpstat" style="background:${st[2]};color:${st[3]}"><span class="gpbig">${ic(ok&&!closed?'check':closed?'lock':'bell')}</span><div class="stack" style="gap:2px"><b style="font-size:22px">${st[0]}</b><span>${st[1]}</span></div></div>
+    <div class="gpbody"><div class="stack" style="gap:8px;min-width:0">
+      <div class="stack" style="gap:2px"><span class="mono" style="font-size:20px;font-weight:700">${esc(s.id)}</span><span class="muted">${esc(m?m.name:'')} · ${esc(s.line)} · ${esc(s.kind)}</span></div>
+      <dl class="dl"><dt>Trader</dt><dd>${esc(s.trader)}</dd><dt>Market Pass</dt><dd>${fmtN(passDay(m))} a day</dd>${s.thru?`<dt>Paid through</dt><dd>${shortDate(s.thru+'T12:00:00Z')}</dd>`:''}
+        ${last.length?`<dt>Last receipts</dt><dd>${last.map(p=>`<span class="mono">${esc(p.ref)}</span> · ${fmtN(p.amt)} · ${esc(GVIA[p.via]||p.via)}`).join('<br>')}</dd>`:''}</dl></div>
+      ${o.qr===false?'':`<div class="gpqr">${qrSVG('https://linili.io/check/'+s.id,3)}<span class="mini muted">Scan to check</span></div>`}</div>
+    ${o.actions||''}</article>`;
+}
+
+/* Sample council for demonstrations: a local government, two markets, three agents and two weeks of payments */
+function govSample(){
+  const r=rng(hstr('rnlg')), now=Date.now(), T=todayKey(), at=new Date().toISOString();
+  const G=govBlank();
+  G.body={name:'Riverside North Local Government', level:'lg', state:'Riverside State', law:'Riverside North Markets and Trading Bye-law 2024', mou:'MOU/RNLG/2026/01', bank:'Zenith Bank', acct:'1012345678', acctName:'RNLG Revenue Collection Account', tsa:true, at, sample:true};
+  G.lines=[
+    {id:'gl_ticket', name:'Daily market ticket', kind:'market', amt:20000, freq:'day', law:'Markets and Trading Bye-law 2024, section 12', penalty:'None for the pilot', payer:'Every trader with a stall', live:true, at},
+    {id:'gl_sanit', name:'Sanitation levy', kind:'market', amt:10000, freq:'day', law:'Environmental Sanitation Bye-law 2023, section 8', penalty:'None for the pilot', payer:'Every trader with a stall', live:true, at},
+    {id:'gl_sign', name:'Shop signage fee', kind:'market', amt:75000, freq:'month', law:'Signage and Advertisement Bye-law 2022, section 5', penalty:'None for the pilot', payer:'Lock-up shops with a sign', live:true, at},
+    {id:'gl_bpp', name:'Business premises permit', kind:'permit', amt:3500000, freq:'year', law:'Business Premises Registration Law, section 3', penalty:'10% after 90 days', payer:'Businesses outside the markets', live:true, at}];
+  G.markets=[
+    {id:'RCM', name:'Riverside Central Market', area:'Riverside North', lines:['Line A','Line B','Line C','Line D'], bundle:['gl_ticket','gl_sanit','gl_sign'], at},
+    {id:'FRM', name:'Ferry Road Market', area:'Ferry Road ward', lines:['Fish line','Provisions','Tomato shed'], bundle:['gl_ticket','gl_sanit'], at}];
+  const NAMES=['Mama Ngozi Okafor','Alhaji Sani Bello','Iya Bose Adeyemi','Chinedu Obi','Hauwa Musa','Kemi Ajayi','Emeka Nnaji','Funmi Bakare','Ibrahim Danladi','Grace Etim','Uche Ibe','Aisha Yusuf','Tolu Ogunleye','Blessing Akpan','Nkechi Eze','Yakubu Adamu','Folake Ade','Ikenna Ude','Halima Garba','Joy Okon','Segun Alabi','Amina Lawal','Obinna Chukwu','Rukayat Salami'];
+  const mk=(mid,line,n,code)=>{ const id=`${mid}-${code}-${String(n).padStart(3,'0')}`; return {id, market:mid, line, no:n, trader:NAMES[Math.floor(r()*NAMES.length)], phone:'080'+String(30000000+Math.floor(r()*69999999)), kind:STALLKIND[r()<.5?0:r()<.7?1:2], status:r()<.05?'closed':'open', thru:'', diligence:.45+r()*.5, at}; };
+  G.markets[0].lines.forEach((ln,i)=>{ for(let n=1;n<=12;n++) G.stalls.push(mk('RCM',ln,n,'ABCD'[i])); });
+  [['Fish line','F'],['Provisions','P'],['Tomato shed','T']].forEach(([ln,c])=>{ for(let n=1;n<=8;n++) G.stalls.push(mk('FRM',ln,n,c)); });
+  G.agents=[
+    {id:'ag_bisi', name:'Bisi Adeyemi', phone:'08031112233', market:'RCM', lines:['Line A','Line B'], linili:true, gov:true, cash:0, remitted:0, at},
+    {id:'ag_musa', name:'Musa Ibrahim', phone:'08035556677', market:'RCM', lines:['Line C','Line D'], linili:true, gov:true, cash:0, remitted:0, at},
+    {id:'ag_grace', name:'Grace Okon', phone:'08039990011', market:'FRM', lines:['Fish line','Provisions','Tomato shed'], linili:true, gov:false, cash:0, remitted:0, at}];
+  const old=GOV; GOV=G;
+  for(let d=13; d>=0; d--){ const key=ymd(now-d*DAY);
+    for(const s of G.stalls){ if(s.status==='closed') continue; if(s.thru && s.thru>=key) continue; if(r()>s.diligence) continue;
+      const days=r()<.12?7:1, roll=r(), ag=G.agents.find(a=>a.market===s.market&&a.lines.includes(s.line));
+      const via=roll<.55&&ag?'agent':roll<.9?'wallet':'ussd', amt=passDay(gMarket(s.market))*days;
+      const t=new Date(key+'T07:00:00Z').getTime()+Math.floor(r()*9*3600000);
+      const p={ref:'MP-'+rid('',8).toUpperCase(), at:new Date(Math.min(t,now)).toISOString(), stall:s.id, market:s.market, line:s.line, name:s.trader, amt, days, from:key, thru:gAddDays(key,days-1), via, fee:govFee(amt)};
+      if(via==='agent'){ p.agent=ag.id; ag.cash+=amt; }
+      s.thru=p.thru; G.pay.unshift(p); }
+    if(d>0) for(const a of G.agents){ if(a.cash>0){ G.remits.unshift({ref:'RM-'+rid('',8).toUpperCase(), at:new Date(ymd(now-d*DAY)+'T17:30:00Z').toISOString(), agent:a.id, amt:a.cash}); a.remitted+=a.cash; a.cash=0; } } }
+  G.pay.sort((a,b)=>b.at.localeCompare(a.at)); G.stalls.forEach(s=>delete s.diligence);
+  void old; saveGov();
+}
+
+/* ---------- 1 · Government setup and revenue lines (#collect-gov) ---------- */
+let GLB = null;
+const glbBlank = () => ({name:'', kind:'market', amt:'', freq:'day', law:'', penalty:'', payer:''});
+function cpGov(){
+  if(!feat('government')) return offPanel('Government collections');
+  const B=GOV.body;
+  if(!B) return `<div class="stack" style="gap:24px">
+    <div class="panel potintro" aria-label="How government collection works">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>Register your council or agency</b><span>Name the body, the law that lets it collect, and the government account every payment settles into.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Set up each charge</b><span>Market tickets, sanitation, signage, rates and permits. Each one carries the law or bye-law that backs it.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Collect and see it live</b><span>From wallets, levy agents and USSD. Every naira is traced to a stall or property, and you see billed against collected in real time.</span></div></div></div>
+    <form class="panel" id="gvForm" novalidate><h3 style="font-size:22px">Register a government collector</h3>
+      <div class="fgrid"><label class="f" for="gv-n">Name of the body<input id="gv-n" maxlength="80" placeholder="e.g. Riverside North Local Government"></label>
+        <label class="f" for="gv-l">Type<select id="gv-l">${GLEVEL.map(x=>`<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select></label>
+        <label class="f" for="gv-s">State<input id="gv-s" maxlength="40" placeholder="e.g. Riverside State"></label></div>
+      <div class="fgrid"><label class="f" for="gv-law">Law that lets it collect<input id="gv-law" maxlength="120" placeholder="e.g. Markets and Trading Bye-law 2024"></label>
+        <label class="f" for="gv-mou">MoU with Linili (reference)<input id="gv-mou" maxlength="40" placeholder="Fill in once signed"></label></div>
+      <div class="fgrid"><label class="f" for="gv-b">Settlement bank<select id="gv-b">${BANKS.map(b=>`<option>${esc(b)}</option>`).join('')}</select></label>
+        <label class="f" for="gv-a">Account number<input id="gv-a" inputmode="numeric" maxlength="10" placeholder="10 digits"></label>
+        <label class="f" for="gv-an">Account name<input id="gv-an" maxlength="80" placeholder="As the bank shows it"></label></div>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="gv-tsa" checked style="width:auto"><span>This is a designated or Treasury Single Account (TSA) linked account</span></label>
+      <p class="err" id="gvErr" hidden></p>
+      <div class="cta"><button class="btn red" type="submit">Register collector</button>${AIDS()?'<button class="btn soft" type="button" id="gvSample">Load a sample council (test)</button>':''}</div></form>
+    ${govRulesPanel()}</div>`;
+  const s=GLB||glbBlank();
+  return `<div class="stack" style="gap:24px">
+    <div class="panel"><div class="rowh"><div class="stack" style="gap:2px"><h3 style="font-size:22px">${esc(B.name)}</h3><span class="muted mini">${esc((GLEVEL.find(x=>x[0]===B.level)||GLEVEL[0])[1])} · ${esc(B.state)}</span></div><span class="pill ${B.mou?'good':'warn'}">${B.mou?'MoU signed':'Waiting for MoU'}</span></div>
+      <dl class="dl"><dt>Collects under</dt><dd>${esc(B.law)}</dd><dt>Settles to</dt><dd>${esc(B.acctName)} · ${esc(B.bank)} ${mask(B.acct)}${B.tsa?' · <span class="pill good">TSA linked</span>':''}</dd><dt>MoU</dt><dd>${B.mou?`<span class="mono">${esc(B.mou)}</span>`:'Payments open once the MoU is signed and its reference added here.'}</dd></dl>
+      <div class="cta"><a class="btn soft small" href="#collect-market">Market Pass</a><a class="btn soft small" href="#collect-revenue">Revenue dashboard</a>${B.mou?'':'<button class="btn soft small" type="button" id="gvMou">Add MoU reference</button>'}${AIDS()?'<button class="btn soft small" type="button" id="gvReset">Clear all government data (test)</button>':''}</div></div>
+    <div class="rowh"><h2 style="font-size:26px">Revenue lines</h2><span class="muted">${GOV.lines.filter(lineLive).length} live</span></div>
+    ${GOV.lines.length?`<div class="tw"><table><thead><tr><th>Charge</th><th>Amount</th><th>Backed by</th><th>Late payment</th><th>Status</th></tr></thead><tbody>${GOV.lines.map(l=>`<tr><td><b>${esc(l.name)}</b><span class="sub">${esc(gKind(l.kind))}${l.payer?' · '+esc(l.payer):''}</span></td><td>${fmtN(l.amt)} ${GFREQ[l.freq][0]}</td><td class="mini">${esc(l.law)}</td><td class="mini">${esc(l.penalty||'None')}</td><td><button type="button" class="sw" role="switch" aria-checked="${lineLive(l)}" data-gline="${l.id}" aria-label="Collect ${esc(l.name)}"></button></td></tr>`).join('')}</tbody></table></div>`
+      :`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No revenue lines yet</h3><p class="muted">Add each charge your council collects. Market charges can then be bundled into one Market Pass.</p></div></div>`}
+    <form class="panel" id="glForm" novalidate><h3 style="font-size:22px">Add a revenue line</h3>
+      <div class="fgrid"><label class="f" for="gl-n">Name of the charge<input id="gl-n" maxlength="60" placeholder="e.g. Sanitation levy" value="${esc(s.name)}"></label>
+        <label class="f" for="gl-k">Kind<select id="gl-k">${GKIND.map(k=>`<option value="${k[0]}" ${s.kind===k[0]?'selected':''}>${esc(k[1])}</option>`).join('')}</select></label></div>
+      <div class="fgrid"><label class="f" for="gl-a">Amount (₦)<input id="gl-a" type="number" min="10" step="10" value="${esc(s.amt)}"></label>
+        <label class="f" for="gl-f">How often<select id="gl-f">${Object.keys(GFREQ).map(k=>`<option value="${k}" ${s.freq===k?'selected':''}>${GFREQ[k][1]}</option>`).join('')}</select></label>
+        <label class="f" for="gl-p">Who pays<input id="gl-p" maxlength="60" placeholder="e.g. Every trader with a stall" value="${esc(s.payer)}"></label></div>
+      <div class="fgrid"><label class="f" for="gl-law">Law or bye-law, with section<input id="gl-law" maxlength="120" placeholder="e.g. Environmental Sanitation Bye-law 2023, section 8" value="${esc(s.law)}"></label>
+        <label class="f" for="gl-pen">Late payment rule<input id="gl-pen" maxlength="60" placeholder="As the law sets it, or leave blank" value="${esc(s.penalty)}"></label></div>
+      <p class="note" style="margin:0">Linili only collects a charge that a law or bye-law backs. A line without its legal reference can't go live.</p>
+      <p class="err" id="glErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Add revenue line</button></form>
+    ${govRulesPanel()}</div>`;
+}
+function govRulesPanel(){
+  return `<div class="panel"><h3>How Linili handles government money</h3><div class="prgrid">
+    ${[['Settles at once, to you','Every payment goes straight into the government account above the moment it is paid. Linili never holds it, and its fee is split off at the same moment.'],
+      ['Legal backing for every charge','Each revenue line carries the law or bye-law that backs it, and payers can see it on their receipt. Disputed or unbacked charges are never collected.'],
+      ['Approved agents only','Levy agents are vetted by Linili and approved by you, carry a Linili ID with QR, have daily cash limits and remit cash the same day.'],
+      ['Receipts anyone can check','Every receipt and stall pass carries a QR code. Officers, traders and auditors can check it is genuine in seconds.'],
+      ['A full audit trail','Every charge, payment, remittance and change is logged and can be downloaded for the state auditor.'],
+      ['Your data stays yours','Your payer register belongs to the government. Linili processes it under a data-processing agreement in line with the Nigeria Data Protection Act.']]
+      .map(x=>`<div><h4 style="margin:0 0 4px">${x[0]}</h4><p class="muted" style="margin:0">${x[1]}</p></div>`).join('')}</div></div>`;
+}
+function cWireGov(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpGov(); cWireGov(); } };
+  const g=id=>(($(id)||{}).value||'').trim();
+  const f=$('gvForm');
+  if(f) f.onsubmit=e=>{ e.preventDefault(); const er=$('gvErr'), bad=t=>{ er.textContent=t; er.hidden=false; };
+    if(g('gv-n').length<4) return bad('Enter the full name of the council, state body or agency.');
+    if(!g('gv-s')) return bad('Enter the state.');
+    if(g('gv-law').length<6) return bad('Name the law or bye-law that lets this body collect. Linili only collects charges with legal backing.');
+    if(!/^\d{10}$/.test(g('gv-a'))) return bad('The account number has 10 digits.');
+    if(g('gv-an').length<3) return bad('Enter the account name as the bank shows it.');
+    GOV.body={name:g('gv-n'), level:g('gv-l')||'lg', state:g('gv-s'), law:g('gv-law'), mou:g('gv-mou'), bank:g('gv-b'), acct:g('gv-a'), acctName:g('gv-an'), tsa:!!($('gv-tsa')||{}).checked, at:new Date().toISOString()};
+    saveGov(); again(); toast('Registered. Now add the charges you collect.'); };
+  const sm=$('gvSample'); if(sm) sm.onclick=()=>{ govSample(); again(); toast('Sample council loaded: two markets, 72 stalls, three agents and two weeks of payments.'); };
+  const rs=$('gvReset'); if(rs) rs.onclick=()=>{ if(!confirm('Clear the government collector, its markets, stalls, agents and payments from this device?')) return; GOV=govBlank(); saveGov(); again(); toast('Government data cleared from this device.'); };
+  const mo=$('gvMou'); if(mo) mo.onclick=()=>{ const v=(prompt('MoU reference')||'').trim(); if(!v) return; GOV.body.mou=v.slice(0,40); saveGov(); again(); toast('MoU reference added. Payments are open.'); };
+  m.querySelectorAll('[data-gline]').forEach(b=>b.onclick=()=>{ const l=gLine(b.dataset.gline); if(!l) return; l.live=!lineLive(l); saveGov(); again(); toast(l.live?l.name+' is live again.':l.name+' is paused. It is left out of every Market Pass until you switch it back on.'); });
+  const gf=$('glForm');
+  if(gf){ const keep=()=>{ GLB={name:g('gl-n'), kind:g('gl-k'), amt:g('gl-a'), freq:g('gl-f'), law:g('gl-law'), penalty:g('gl-pen'), payer:g('gl-p')}; }; gf.oninput=keep; gf.onchange=keep;
+    gf.onsubmit=e=>{ e.preventDefault(); keep(); const s=GLB, er=$('glErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, a=nKobo(s.amt);
+      if(s.name.length<3) return bad('Name the charge the way payers know it.');
+      if(a<1000) return bad('The amount should be at least ₦10.');
+      if(s.law.length<6) return bad('Add the law or bye-law and section that backs this charge. Without it the line can’t go live.');
+      GOV.lines.push({id:rid('gl_',6), name:s.name.slice(0,60), kind:s.kind, amt:a, freq:s.freq, law:s.law.slice(0,120), penalty:s.penalty.slice(0,60), payer:s.payer.slice(0,60), live:true, at:new Date().toISOString()});
+      GLB=null; saveGov(); again(); toast(s.kind==='market'?'Added. Bundle it into a Market Pass under Market Pass.':'Revenue line added.'); }; }
+}
+
+/* ---------- 2 · Market Pass (#collect-market) ---------- */
+let MPV = {tab:'stalls', market:'', line:'', q:'', agent:'', check:'', last:null};
+function cpMarket(){
+  if(!feat('government')) return offPanel('Market Pass');
+  if(!govReady()) return govSetupFirst('Market Pass');
+  if(!MPV.market || !gMarket(MPV.market)) MPV.market=(GOV.markets[0]||{}).id||'';
+  const tabs=[['stalls','Markets and stalls'],['agents','Levy agents'],['check','Check a pass']];
+  const body=MPV.tab==='agents'?mpAgents():MPV.tab==='check'?mpCheck():mpStalls();
+  return `<div class="stack" style="gap:22px">
+    <div class="panel potintro" aria-label="How Market Pass works">
+      <div>${circleArt(0)}<div><b><span class="num">1</span>One ticket, not many</b><span>The ticket, sanitation and signage charges become one Market Pass for each stall, paid by the day, week or month.</span></div></div>
+      <div>${circleArt(1)}<div><b><span class="num">2</span>Paid their way</b><span>From the trader’s Linili Wallet, by USSD, or in cash to an approved Linili levy agent, with a receipt on the phone.</span></div></div>
+      <div>${circleArt(2)}<div><b><span class="num">3</span>Checked in seconds</b><span>Officers scan the stall’s QR to see paid or not paid, so no trader is asked twice and no naira goes missing.</span></div></div></div>
+    <div class="mtabs" role="group" aria-label="Market Pass sections">${tabs.map(t=>`<button type="button" data-mpt="${t[0]}" aria-pressed="${MPV.tab===t[0]}">${t[1]}</button>`).join('')}</div>
+    ${body}</div>`;
+}
+function mpStalls(){
+  const mlines=GOV.lines.filter(l=>l.kind==='market');
+  const cards=GOV.markets.map(m=>{ const S=GOV.stalls.filter(s=>s.market===m.id&&s.status!=='closed'), paid=S.filter(paidToday).length, pct=S.length?Math.round(paid/S.length*100):0;
+    return `<button type="button" class="panel gmkt" data-mkt="${m.id}" aria-pressed="${MPV.market===m.id}"><div class="rowh"><b style="font-size:18px">${esc(m.name)}</b><span class="mono mini">${esc(m.id)}</span></div>
+      <span class="muted mini">${esc(m.area)} · ${m.lines.length} lines · ${S.length} open stalls</span>
+      <span><b>${fmtN(passDay(m))}</b> a day · ${fmtN(passDay(m)*7)} a week · ${fmtN(passDay(m)*30)} a month</span>
+      <span class="gbar" aria-label="${paid} of ${S.length} stalls paid today"><i style="width:${pct}%"></i></span><span class="mini muted">${paid} of ${S.length} paid today (${pct}%)</span></button>`; }).join('');
+  const m=gMarket(MPV.market);
+  let reg='';
+  if(m){ let S=GOV.stalls.filter(s=>s.market===m.id&&(!MPV.line||s.line===MPV.line)); const q=MPV.q.toLowerCase(); if(q) S=S.filter(s=>(s.id+' '+s.trader+' '+s.phone).toLowerCase().includes(q));
+    const shown=S.slice(0,80);
+    reg=`<div class="panel stack" style="gap:14px"><div class="rowh"><h3 style="font-size:22px">${esc(m.name)}: stall register</h3><span class="muted mini">${S.length} stall${S.length===1?'':'s'}</span></div>
+      <div class="mini">Market Pass here bundles: ${(m.bundle||[]).map(gLine).filter(Boolean).map(l=>`${esc(l.name)} (${fmtN(dayRate(l))} a day${lineLive(l)?'':', paused'})`).join(' + ')||'nothing yet'}. <b>${fmtN(passDay(m))} a day in all.</b></div>
+      <div class="fgrid"><label class="f" for="mp-line">Line<select id="mp-line"><option value="">All lines</option>${m.lines.map(l=>`<option ${MPV.line===l?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="f" for="mp-q">Search<input id="mp-q" placeholder="Stall ID, trader or phone" value="${esc(MPV.q)}"></label></div>
+      ${shown.length?`<div class="tw"><table><thead><tr><th>Stall</th><th>Trader</th><th>Line</th><th>Today</th><th>Paid through</th><th></th></tr></thead><tbody>${shown.map(s=>`<tr><td><span class="mono"><b>${esc(s.id)}</b></span><span class="sub">${esc(s.kind)}</span></td><td>${esc(s.trader)}<span class="sub">${esc(s.phone)}</span></td><td>${esc(s.line)}</td><td>${s.status==='closed'?'<span class="pill">Closed</span>':paidToday(s)?'<span class="pill good">Paid</span>':'<span class="pill bad">Not paid</span>'}</td><td>${s.thru?shortDate(s.thru+'T12:00:00Z'):'Never'}</td><td><button class="btn soft small" type="button" data-sclose="${esc(s.id)}">${s.status==='closed'?'Reopen':'Mark closed'}</button></td></tr>`).join('')}</tbody></table></div>${S.length>shown.length?`<p class="note">Showing the first ${shown.length}. Search or pick a line to see the rest.</p>`:''}`
+        :`<p class="muted">No stalls match. Register them below.</p>`}
+      </div>
+    <form class="panel" id="stForm2" novalidate><h3 style="font-size:22px">Register a stall</h3>
+      <div class="fgrid"><label class="f" for="sr-l">Line<select id="sr-l">${m.lines.map(l=>`<option>${esc(l)}</option>`).join('')}</select></label>
+        <label class="f" for="sr-no">Stall number<input id="sr-no" type="number" min="1" max="9999"></label>
+        <label class="f" for="sr-k">Type<select id="sr-k">${STALLKIND.map(k=>`<option>${esc(k)}</option>`).join('')}</select></label></div>
+      <div class="fgrid"><label class="f" for="sr-t">Trader’s name<input id="sr-t" maxlength="60"></label><label class="f" for="sr-p">Trader’s phone<input id="sr-p" inputmode="numeric" maxlength="11" placeholder="080..."></label></div>
+      <p class="err" id="srErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Register stall</button>
+      <p class="note" style="margin:0">Each stall gets a Stall ID like <span class="mono">${esc(m.id)}-A-014</span>. Paint it on the stall, and the trader uses it to pay and to show their pass. Linds street mapping can enumerate whole markets at once.</p></form>`; }
+  return `<div class="rowh"><h2 style="font-size:26px">Markets</h2></div>
+    ${GOV.markets.length?`<div class="gmgrid">${cards}</div>`:`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No markets yet</h3><p class="muted">Add your first market below, with its lines and the charges its Market Pass bundles.</p></div></div>`}
+    ${reg}
+    <form class="panel" id="mkForm" novalidate><h3 style="font-size:22px">Add a market</h3>
+      ${mlines.length?'':'<p class="err" style="margin:0">First add your market charges (ticket, sanitation, signage) as revenue lines of the kind “Market and trader levy” under Government setup.</p>'}
+      <div class="fgrid"><label class="f" for="mk-n">Market name<input id="mk-n" maxlength="60" placeholder="e.g. Riverside Central Market"></label>
+        <label class="f" for="mk-c">Short code<input id="mk-c" maxlength="4" placeholder="e.g. RCM" style="text-transform:uppercase"></label>
+        <label class="f" for="mk-a">Area or ward<input id="mk-a" maxlength="40"></label></div>
+      <label class="f" for="mk-l">Lines or sections, separated by commas<input id="mk-l" maxlength="200" placeholder="e.g. Line A, Line B, Fish line, Tomato shed"></label>
+      <div class="stack" style="gap:6px"><b class="mini">Market Pass bundles these charges</b><div class="ideas">${mlines.map(l=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-mkb="${l.id}" checked style="width:auto">${esc(l.name)} · ${fmtN(dayRate(l))} a day</label>`).join('')}</div></div>
+      <p class="err" id="mkErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start" ${mlines.length?'':'disabled'}>Add market</button></form>`;
+}
+function mpAgents(){
+  const A=GOV.agents, T=todayKey(), m=gMarket(MPV.market)||GOV.markets[0];
+  if(!MPV.agent || !gAgent(MPV.agent)) MPV.agent=(A[0]||{}).id||'';
+  const ag=gAgent(MPV.agent);
+  const todayBy=id=>GOV.pay.filter(p=>p.agent===id&&p.at.slice(0,10)===T).reduce((a,p)=>a+p.amt,0);
+  const table=A.length?`<div class="tw"><table><thead><tr><th>Agent</th><th>Covers</th><th>Approved by</th><th class="r">Collected today</th><th class="r">Cash to remit</th><th class="r">Commission (all time)</th></tr></thead><tbody>${A.map(a=>{ const mk=gMarket(a.market), all=GOV.pay.filter(p=>p.agent===a.id).reduce((x,p)=>x+p.amt,0);
+    return `<tr><td><b>${esc(a.name)}</b><span class="sub">${esc(a.phone)}</span></td><td>${esc(mk?mk.name:'')}<span class="sub">${a.lines.map(esc).join(', ')}</span></td><td>${a.linili?'<span class="pill good">Linili</span> ':''}${a.gov?'<span class="pill good">Government</span>':'<span class="pill warn">Government: waiting</span>'}</td><td class="r">${fmtN(todayBy(a.id))}</td><td class="r">${a.cash?`<b>${fmtN(a.cash)}</b>`:'₦0.00'}</td><td class="r">${fmtN(Math.round(all*GOVFEE.agentPct/100))}</td></tr>`; }).join('')}</tbody></table></div>`
+    :`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>No levy agents yet</h3><p class="muted">Approve agents below. Each one covers lines in one market and collects with receipts on the trader’s phone.</p></div></div>`;
+  let round='';
+  if(ag){ const mk=gMarket(ag.market), S=GOV.stalls.filter(s=>s.market===ag.market&&ag.lines.includes(s.line)&&s.status!=='closed'), due=S.filter(s=>!paidToday(s)), price=passDay(mk), ok=ag.linili&&ag.gov;
+    round=`<div class="panel stack" style="gap:14px"><div class="rowh"><h3 style="font-size:22px">Collection round</h3>
+        <label class="f" for="ag-pick" style="min-width:220px"><span class="sr">Agent</span><select id="ag-pick">${A.map(a=>`<option value="${a.id}" ${a.id===ag.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label></div>
+      <p class="muted" style="margin:0">${esc(ag.name)} covers ${ag.lines.map(esc).join(', ')} in ${esc(mk?mk.name:'')}. <b>${S.length-due.length} of ${S.length}</b> stalls have paid today. Cash in hand: <b>${fmtN(ag.cash||0)}</b>.</p>
+      ${ok?'':'<p class="err" style="margin:0">This agent can’t collect until both Linili and the government have approved them.</p>'}
+      ${due.length?`<div class="tw"><table><thead><tr><th>Stall</th><th>Trader</th><th>Record cash</th></tr></thead><tbody>${due.slice(0,40).map(s=>`<tr><td class="mono"><b>${esc(s.id)}</b></td><td>${esc(s.trader)}<span class="sub">${esc(s.line)}</span></td><td><div class="cta">${PASSPER.map(p=>`<button class="btn ${p[0]==='day'?'red':'soft'} small" type="button" data-agpay="${esc(s.id)}" data-days="${p[2]}" ${ok?'':'disabled'}>${p[1]} · ${fmtN(price*p[2])}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`
+        :'<p class="muted" style="margin:0">Every stall on this round has paid today.</p>'}
+      ${MPV.last?`<div class="panel" style="background:var(--good-tint)"><b>Receipt ${esc(MPV.last.ref)}</b><span class="mini">${fmtN(MPV.last.amt)} for ${esc(MPV.last.stall)} · ${MPV.last.days} day${MPV.last.days>1?'s':''}, through ${shortDate(MPV.last.thru+'T12:00:00Z')}. Sent to the trader by SMS.</span></div>`:''}
+      <div class="cta"><button class="btn red small" type="button" id="agRemit" ${ag.cash?'':'disabled'}>Remit ${fmtN(ag.cash||0)} to the bank</button><span class="mini muted">Agents pay in the day’s cash at the partner bank or an agent point. The government sees it land against each receipt.</span></div></div>`; }
+  return `<div class="rowh"><h2 style="font-size:26px">Levy agents</h2><span class="muted mini">Commission ${GOVFEE.agentPct}% of what each agent collects (placeholder, set in the MoU)</span></div>
+    ${table}${round}
+    <form class="panel" id="agForm" novalidate><h3 style="font-size:22px">Approve a levy agent</h3>
+      <div class="fgrid"><label class="f" for="ag-n">Full name<input id="ag-n" maxlength="60"></label><label class="f" for="ag-p">Phone<input id="ag-p" inputmode="numeric" maxlength="11" placeholder="080..."></label>
+        <label class="f" for="ag-m">Market<select id="ag-m">${GOV.markets.map(x=>`<option value="${x.id}" ${m&&m.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+      <div class="stack" style="gap:6px"><b class="mini">Lines this agent covers</b><div class="ideas" id="agLines">${(m?m.lines:[]).map(l=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-agl="${esc(l)}" style="width:auto">${esc(l)}</label>`).join('')}</div></div>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="ag-li" checked style="width:auto"><span>Vetted by Linili (identity, BVN or NIN, guarantor)</span></label>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="ag-gv" style="width:auto"><span>Approved by the government</span></label>
+      <p class="err" id="agErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start" ${GOV.markets.length?'':'disabled'}>Approve agent</button></form>`;
+}
+function mpCheck(){
+  const k=MPV.check.trim().toUpperCase(), s=gStall(k), p=!s&&k?GOV.pay.find(x=>x.ref===k):null;
+  let out='';
+  if(k&&s) out=passCard(s);
+  else if(p){ const st=gStall(p.stall); out=`<div class="panel" style="border-color:var(--good)"><div class="rowh"><h3 style="font-size:20px">Genuine receipt</h3><span class="pill good">Verified</span></div>
+    <dl class="dl"><dt>Receipt</dt><dd class="mono">${esc(p.ref)}</dd><dt>Stall</dt><dd class="mono">${esc(p.stall)}</dd><dt>Trader</dt><dd>${esc(p.name)}</dd><dt>Amount</dt><dd>${fmtN(p.amt)} for ${p.days} day${p.days>1?'s':''}</dd><dt>Covers</dt><dd>${shortDate(p.from+'T12:00:00Z')} to ${shortDate(p.thru+'T12:00:00Z')}</dd><dt>Paid</dt><dd>${dt(p.at)} · ${esc(GVIA[p.via]||p.via)}</dd></dl>${st?'<a class="btn soft small" href="#check" data-gocheck="'+esc(st.id)+'">See the stall’s pass today</a>':''}</div>`; }
+  else if(k) out=`<div class="panel" style="border-color:var(--bad)"><h3 style="font-size:20px">Not found</h3><p class="muted" style="margin:0">No stall or receipt matches <span class="mono">${esc(k)}</span>. Check the number, or report the receipt if it was given as proof of payment.</p></div>`;
+  return `<form class="panel" id="ckForm" novalidate><h3 style="font-size:22px">Check a pass or receipt</h3>
+      <div class="fgrid"><label class="f" for="ck-in">Stall ID or receipt number<input id="ck-in" maxlength="20" placeholder="e.g. RCM-A-014 or MP-7KD2Q9XA" value="${esc(MPV.check)}" style="text-transform:uppercase"></label></div>
+      <button class="btn red" type="submit" style="align-self:flex-start">Check</button><p class="note" style="margin:0">Officers can also scan the QR on a stall or a trader’s phone. It opens the same check at linili.io/check.</p></form>${out}`;
+}
+function cWireMarket(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpMarket(); cWireMarket(); } };
+  const g=id=>(($(id)||{}).value||'').trim();
+  m.querySelectorAll('[data-mpt]').forEach(b=>b.onclick=()=>{ MPV.tab=b.dataset.mpt; MPV.last=null; again(); });
+  m.querySelectorAll('[data-mkt]').forEach(b=>b.onclick=()=>{ MPV.market=b.dataset.mkt; MPV.line=''; MPV.q=''; again(); });
+  const ln=$('mp-line'); if(ln) ln.onchange=()=>{ MPV.line=ln.value; again(); };
+  const q=$('mp-q'); if(q) q.oninput=()=>{ MPV.q=q.value; refocus(again); };
+  m.querySelectorAll('[data-sclose]').forEach(b=>b.onclick=()=>{ const s=gStall(b.dataset.sclose); if(!s) return; s.status=s.status==='closed'?'open':'closed'; saveGov(); again(); toast(s.status==='closed'?s.id+' is marked closed. No ticket is due while it is closed.':s.id+' is open again.'); });
+  const mk=$('mkForm');
+  if(mk) mk.onsubmit=e=>{ e.preventDefault(); const er=$('mkErr'), bad=t=>{ er.textContent=t; er.hidden=false; };
+    const code=g('mk-c').toUpperCase().replace(/[^A-Z]/g,''), lines=[...new Set(g('mk-l').split(',').map(x=>x.trim()).filter(Boolean))].slice(0,20), bundle=[...m.querySelectorAll('[data-mkb]')].filter(x=>x.checked).map(x=>x.dataset.mkb);
+    if(g('mk-n').length<3) return bad('Enter the market’s name.');
+    if(code.length<2) return bad('Give the market a short code of 2 to 4 letters. It starts every Stall ID.');
+    if(gMarket(code)) return bad('Another market already uses '+code+'.');
+    if(!lines.length) return bad('Enter at least one line or section.');
+    if(!bundle.length) return bad('Choose at least one charge for the Market Pass.');
+    GOV.markets.push({id:code, name:g('mk-n').slice(0,60), area:g('mk-a').slice(0,40), lines, bundle, at:new Date().toISOString()}); MPV.market=code; saveGov(); again(); toast('Market added. Register its stalls next.'); };
+  const sf=$('stForm2');
+  if(sf) sf.onsubmit=e=>{ e.preventDefault(); const er=$('srErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, mm=gMarket(MPV.market), line=g('sr-l'), no=Math.round(+g('sr-no')||0);
+    if(!mm) return; if(no<1) return bad('Enter the stall number.'); if(g('sr-t').length<2) return bad('Enter the trader’s name.'); if(!/^0\d{10}$/.test(g('sr-p'))) return bad('Enter an 11-digit phone number starting with 0.');
+    const li=mm.lines.indexOf(line), letter=/^line [a-z]$/i.test(line)?line.slice(-1).toUpperCase():line.replace(/[^A-Za-z]/g,'').slice(0,1).toUpperCase()||String.fromCharCode(65+li);
+    const id=`${mm.id}-${letter}-${String(no).padStart(3,'0')}`; if(gStall(id)) return bad(id+' is already registered.');
+    GOV.stalls.push({id, market:mm.id, line, no, trader:g('sr-t').slice(0,60), phone:g('sr-p'), kind:g('sr-k'), status:'open', thru:'', at:new Date().toISOString()}); MPV.line=line; MPV.q=''; saveGov(); again(); toast('Registered '+id+'. The trader can pay with this Stall ID now.'); };
+  const am=$('ag-m'); if(am) am.onchange=()=>{ const mm=gMarket(am.value), box=$('agLines'); if(mm&&box) box.innerHTML=mm.lines.map(l=>`<label style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px"><input type="checkbox" data-agl="${esc(l)}" style="width:auto">${esc(l)}</label>`).join(''); };
+  const af=$('agForm');
+  if(af) af.onsubmit=e=>{ e.preventDefault(); const er=$('agErr'), bad=t=>{ er.textContent=t; er.hidden=false; }, lines=[...m.querySelectorAll('[data-agl]')].filter(x=>x.checked).map(x=>x.dataset.agl);
+    if(g('ag-n').length<4) return bad('Enter the agent’s full name.'); if(!/^0\d{10}$/.test(g('ag-p'))) return bad('Enter an 11-digit phone number starting with 0.');
+    if(!lines.length) return bad('Choose the lines this agent covers.'); if(!($('ag-li')||{}).checked) return bad('Linili must vet every agent before they can collect.');
+    const a={id:rid('ag_',6), name:g('ag-n').slice(0,60), phone:g('ag-p'), market:g('ag-m'), lines, linili:true, gov:!!($('ag-gv')||{}).checked, cash:0, remitted:0, at:new Date().toISOString()};
+    GOV.agents.push(a); MPV.agent=a.id; saveGov(); again(); toast(a.gov?'Agent approved. They can start collecting.':'Agent added. They can collect once the government approves them.'); };
+  const ap=$('ag-pick'); if(ap) ap.onchange=()=>{ MPV.agent=ap.value; MPV.last=null; again(); };
+  m.querySelectorAll('[data-agpay]').forEach(b=>b.onclick=()=>{ const s=gStall(b.dataset.agpay), a=gAgent(MPV.agent); if(!s||!a) return; const p=passPay(s, +b.dataset.days, 'agent', a.id); MPV.last=p; again(); toast('Cash recorded. Receipt '+p.ref+' sent to '+s.trader+'.'); });
+  const rm=$('agRemit'); if(rm) rm.onclick=()=>{ const a=gAgent(MPV.agent); if(!a||!a.cash) return; const amt=a.cash; GOV.remits.unshift({ref:'RM-'+rid('',8).toUpperCase(), at:new Date().toISOString(), agent:a.id, amt}); a.remitted=(a.remitted||0)+amt; a.cash=0; saveGov(); again(); toast(fmtN(amt)+' remitted. It settles to '+GOV.body.acctName+'.'); };
+  const cf=$('ckForm'); if(cf) cf.onsubmit=e=>{ e.preventDefault(); MPV.check=g('ck-in').toUpperCase(); again(); };
+  m.querySelectorAll('[data-gocheck]').forEach(a=>a.onclick=e=>{ e.preventDefault(); MPV.check=a.dataset.gocheck; again(); });
+}
+
+/* ---------- 3 · Revenue dashboard (#collect-revenue) ---------- */
+let RVP = 'today';
+function govPeriod(){ const n={today:1, week:7, month:30}[RVP]||1; return {n, from:ymd(Date.now()-(n-1)*DAY), label:{today:'Today', week:'Last 7 days', month:'Last 30 days'}[RVP]}; }
+function cpRevenue(){
+  if(!feat('government')) return offPanel('Revenue dashboard');
+  if(!govReady()) return govSetupFirst('The revenue dashboard');
+  const P=govPeriod(), T=todayKey(), inP=p=>p.at.slice(0,10)>=P.from, pays=GOV.pay.filter(inP);
+  const open=GOV.stalls.filter(s=>s.status!=='closed');
+  const billOf=ss=>ss.reduce((a,s)=>a+passDay(gMarket(s.market))*P.n,0), colOf=ps=>ps.reduce((a,p)=>a+p.amt,0);
+  const billed=billOf(open), collected=colOf(pays), rate=billed?Math.round(collected/billed*100):0, fee=pays.reduce((a,p)=>a+p.fee,0);
+  const cashOut=GOV.agents.reduce((a,x)=>a+(x.cash||0),0), paidNow=open.filter(paidToday).length;
+  const rows=[]; for(const m of GOV.markets){ const ms=open.filter(s=>s.market===m.id), mp=pays.filter(p=>p.market===m.id);
+    rows.push({h:true, name:m.name, n:ms.length, b:billOf(ms), c:colOf(mp)});
+    for(const l of m.lines){ const ls=ms.filter(s=>s.line===l); if(!ls.length) continue; rows.push({name:l, n:ls.length, b:billOf(ls), c:colOf(mp.filter(p=>p.line===l))}); } }
+  const bar=(c,b)=>{ const p=b?Math.min(100,Math.round(c/b*100)):0; return `<span class="gbar" style="min-width:90px"><i style="width:${p}%;${p<50?'background:var(--bad)':p<75?'background:var(--warn)':''}"></i></span><span class="mini">${p}%</span>`; };
+  const days=Array.from({length:14},(_,i)=>{ const d=new Date(Date.now()-(13-i)*DAY), k=ymd(d.getTime()); return {d, v:GOV.pay.filter(p=>p.at.slice(0,10)===k).reduce((a,p)=>a+p.amt,0)}; });
+  const ch=Object.keys(GVIA).map(k=>[GVIA[k], pays.filter(p=>p.via===k).reduce((a,p)=>a+p.amt,0)]).filter(x=>x[1]);
+  const late=open.filter(s=>!s.thru||s.thru<ymd(Date.now()-7*DAY)).slice(0,15);
+  return `<div class="stack" style="gap:22px">
+    <div class="rowh"><div class="mtabs" role="group" aria-label="Period">${[['today','Today'],['week','7 days'],['month','30 days']].map(x=>`<button type="button" data-rvp="${x[0]}" aria-pressed="${RVP===x[0]}">${x[1]}</button>`).join('')}</div>
+      <div class="cta"><button class="btn soft small" type="button" id="rvCsv">Download CSV</button><button class="btn soft small" type="button" id="rvPrint">Print</button></div></div>
+    <div class="kpis"><div class="kpi dark"><span>Collected · ${P.label}</span><b>${fmtN(collected)}</b><small>${pays.length} payments</small></div>
+      <div class="kpi"><span>Billed · ${P.label}</span><b>${fmtN(billed)}</b><small>${open.length} open stalls at today’s Market Pass</small></div>
+      <div class="kpi"><span>Collection rate</span><b>${rate}%</b><small>Collected against billed</small></div>
+      <div class="kpi"><span>Paid today</span><b>${paidNow} of ${open.length}</b><small>${fmtN(cashOut)} cash with agents, not yet remitted</small></div></div>
+    <div class="panel"><h3>Billed against collected</h3>${rows.length?`<div class="tw"><table><thead><tr><th>Market and line</th><th class="r">Open stalls</th><th class="r">Billed</th><th class="r">Collected</th><th>Rate</th></tr></thead><tbody>${rows.map(r=>`<tr${r.h?' style="font-weight:700;background:var(--sunk)"':''}><td>${r.h?'':'<span style="padding-left:14px"></span>'}${esc(r.name)}</td><td class="r">${r.n}</td><td class="r">${fmtN(r.b)}</td><td class="r">${fmtN(r.c)}</td><td><div style="display:flex;gap:8px;align-items:center">${bar(r.c,r.b)}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Add a market under Market Pass to see it here.</p>'}
+      <p class="note">Billed is each open stall’s Market Pass for every day in the period. Collected counts payments made in the period, including days paid ahead.</p></div>
+    <div class="two"><div class="panel"><h3>Collected each day, last 14 days</h3><div class="chart">${barChart(days)}</div></div>
+      <div class="panel"><h3>Where the money settled</h3><dl class="dl"><dt>Collected</dt><dd><b>${fmtN(collected)}</b></dd><dt>Linili fee, split off</dt><dd>${fmtN(fee)} (${GOVFEE.pct}%, at most ${fmtN(GOVFEE.cap)} a payment)</dd><dt>Settled to government</dt><dd><b>${fmtN(collected-fee)}</b> into ${esc(GOV.body.acctName)} ${mask(GOV.body.acct)}</dd></dl>
+        ${ch.length?`<h4 style="margin:12px 0 6px">By channel</h4><dl class="dl">${ch.map(c=>`<dt>${esc(c[0])}</dt><dd>${fmtN(c[1])} · ${collected?Math.round(c[1]/collected*100):0}%</dd>`).join('')}</dl>`:''}</div></div>
+    <div class="panel"><h3>Levy agents</h3>${GOV.agents.length?`<div class="tw"><table><thead><tr><th>Agent</th><th class="r">Receipts</th><th class="r">Collected · ${P.label}</th><th class="r">Remitted (all time)</th><th class="r">Cash not remitted</th></tr></thead><tbody>${GOV.agents.map(a=>{ const ap=pays.filter(p=>p.agent===a.id); return `<tr><td><b>${esc(a.name)}</b><span class="sub">${esc((gMarket(a.market)||{}).name||'')}</span></td><td class="r">${ap.length}</td><td class="r">${fmtN(colOf(ap))}</td><td class="r">${fmtN(a.remitted||0)}</td><td class="r">${a.cash?`<span class="pill warn">${fmtN(a.cash)}</span>`:'₦0.00'}</td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted">No agents yet.</p>'}</div>
+    <div class="panel"><h3>Stalls that have stopped paying</h3><p class="muted" style="margin:0 0 10px">Open stalls with no Market Pass in the last 7 days. Send an agent or a reminder before raising a penalty.</p>
+      ${late.length?`<div class="tw"><table><thead><tr><th>Stall</th><th>Trader</th><th>Last paid through</th></tr></thead><tbody>${late.map(s=>`<tr><td class="mono"><b>${esc(s.id)}</b></td><td>${esc(s.trader)}<span class="sub">${esc(s.phone)}</span></td><td>${s.thru?shortDate(s.thru+'T12:00:00Z'):'Never paid'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="margin:0">None. Every open stall has paid in the last week.</p>'}</div>
+  </div>`;
+}
+function cWireRevenue(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=cpRevenue(); cWireRevenue(); } };
+  m.querySelectorAll('[data-rvp]').forEach(b=>b.onclick=()=>{ RVP=b.dataset.rvp; again(); });
+  const c=$('rvCsv'); if(c) c.onclick=()=>{ const P=govPeriod(), q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+    const rows=GOV.pay.filter(p=>p.at.slice(0,10)>=P.from).map(p=>[p.ref,p.at,p.stall,(gMarket(p.market)||{}).name||p.market,p.line,p.name,(p.amt/100).toFixed(2),p.days,p.from,p.thru,GVIA[p.via]||p.via,(gAgent(p.agent)||{}).name||'',(p.fee/100).toFixed(2),((p.amt-p.fee)/100).toFixed(2)].map(q).join(','));
+    dlFile('linili-market-pass-'+todayKey()+'.csv', 'receipt,paid_at,stall,market,line,trader,amount_naira,days,covers_from,covers_to,channel,agent,linili_fee_naira,settled_naira\n'+rows.join('\n'), 'text/csv'); };
+  const p=$('rvPrint'); if(p) p.onclick=printNow;
+}
+
+/* ---------- Pay side: Market Pass and levies (#pay-levies) ---------- */
+function levNorm(){ if(!Array.isArray(WALLET.stalls)) WALLET.stalls=[]; }
+let LVQ = '';
+function govAutoPay(){ levNorm(); let n=0;
+  for(const w of WALLET.stalls){ const s=gStall(w.id); if(!w.auto||!s||s.status==='closed'||paidToday(s)) continue; const amt=passDay(gMarket(s.market));
+    if(!amt||WALLET.bal<amt||walletGuard(amt)) continue; const p=passPay(s,1,'auto'); walletMove(-amt,'Market Pass · '+s.id,p.ref); n++; }
+  if(n){ saveWallet(); toast('Auto-pay paid today’s Market Pass for '+n+' stall'+(n>1?'s':'')+'.'); } }
+function ppLevies(){
+  if(!feat('government')) return offPanel('Market Pass');
+  levNorm(); const L=WALLET.stalls.map(w=>[w,gStall(w.id)]).filter(x=>x[1]);
+  const hint=AIDS()&&GOV.stalls.length?`<span class="mini muted">Test: try <button type="button" class="linkbtn mono" data-lvtry="${esc(GOV.stalls[0].id)}">${esc(GOV.stalls[0].id)}</button></span>`:'';
+  return `<div class="stack" style="gap:24px">
+    ${L.length?`<div class="kpis"><div class="kpi dark"><span>Your stalls</span><b>${L.length}</b><small>${L.filter(x=>!paidToday(x[1])&&x[1].status!=='closed').length} not paid today</small></div>
+      <div class="kpi"><span>Market Pass a day</span><b>${fmtN(L.reduce((a,x)=>a+passDay(gMarket(x[1].market)),0))}</b><small>Across your stalls</small></div>
+      <div class="kpi"><span>Wallet</span><b>${fmtBal(WALLET.bal)}</b><small>Passes are paid from here</small></div></div>`:''}
+    ${L.map(([w,s])=>{ const price=passDay(gMarket(s.market));
+      return passCard(s,{actions:`<div class="cta" style="padding:0 18px 18px">${s.status==='closed'?'':PASSPER.map(p=>`<button class="btn ${p[0]==='day'?'red':'soft'} small" type="button" data-lvpay="${esc(s.id)}" data-days="${p[2]}">Pay ${p[1]} · ${fmtN(price*p[2])}</button>`).join('')}
+        <button class="btn soft small" type="button" data-lvauto="${esc(s.id)}">${w.auto?'Stop daily auto-pay':'Pay every day automatically'}</button><button class="btn soft small" type="button" data-lvshow="${esc(s.id)}">Show my pass</button><button class="btn soft small" type="button" data-lvrm="${esc(s.id)}">Remove</button></div>`}); }).join('')}
+    ${!L.length?`<div class="panel potempty">${circleArt(1)}<div class="stack" style="gap:6px"><h3>One ticket for your stall</h3><p class="muted">Market Pass puts your market ticket, sanitation and signage charges into one payment. Pay from your wallet by the day, week or month, and show your pass on your phone, so no one asks you twice.</p></div></div>`:''}
+    <form class="panel" id="lvForm" novalidate><h3 style="font-size:22px">Add your stall</h3>
+      <div class="fgrid"><label class="f" for="lv-id">Stall ID<input id="lv-id" maxlength="16" placeholder="Written on your stall or ticket" value="${esc(LVQ)}" style="text-transform:uppercase"></label></div>${hint}
+      <p class="err" id="lvErr" hidden></p><button class="btn red" type="submit" style="align-self:flex-start">Find my stall</button></form>
+    <p class="note">Your Market Pass is paid straight to the council’s own account, under the bye-law printed on your receipt. Linili doesn’t keep it. ${GOVFEE.trader?'Linili charges '+fmtN(GOVFEE.trader)+' a payment.':'There is no Linili fee for traders.'} Can’t use the app? Pay a Linili levy agent in cash and get the same receipt by SMS.</p>
+  </div>`;
+}
+function wireLevies(){
+  const m=$('main'), again=()=>{ const x=m.querySelector('.cmain'); if(x){ x.innerHTML=ppLevies(); wireLevies(); } else render(); };
+  const f=$('lvForm');
+  if(f) f.onsubmit=e=>{ e.preventDefault(); levNorm(); const v=(($('lv-id')||{}).value||'').trim().toUpperCase(), er=$('lvErr'), bad=t=>{ er.textContent=t; er.hidden=false; }; LVQ=v;
+    const s=gStall(v); if(!s) return bad('No stall has the ID '+(v||'you entered')+'. Check it against your stall or last ticket, or ask a Linili levy agent.');
+    if(WALLET.stalls.some(w=>w.id===s.id)) return bad('That stall is already on your list.');
+    WALLET.stalls.push({id:s.id, auto:false, at:new Date().toISOString()}); LVQ=''; saveWallet(); again(); toast(s.id+' added: '+(gMarket(s.market)||{}).name+', registered to '+s.trader+'.'); };
+  m.querySelectorAll('[data-lvtry]').forEach(b=>b.onclick=()=>{ const i=$('lv-id'); if(i) i.value=b.dataset.lvtry; });
+  m.querySelectorAll('[data-lvpay]').forEach(b=>b.onclick=()=>{ const s=gStall(b.dataset.lvpay); if(!s) return; const days=+b.dataset.days, amt=passDay(gMarket(s.market))*days, fee=GOVFEE.trader, tot=amt+fee;
+    const gd=walletGuard(tot); if(gd) return toast(gd); if(WALLET.bal<tot) return toast('Top up your wallet first: you need '+fmtN(tot)+'.');
+    const from=paidToday(s)?gAddDays(s.thru,1):todayKey(), thru=gAddDays(from,days-1), mk=gMarket(s.market);
+    pinConfirm({title:'Market Pass · '+s.id, rows:[['Market',esc(mk.name)+' · '+esc(s.line)],['Covers',shortDate(from+'T12:00:00Z')+(days>1?' to '+shortDate(thru+'T12:00:00Z'):'')],['Market Pass','<b>'+fmtN(amt)+'</b>'],['Linili fee',fee?fmtN(fee):'No fee'],['Paid to',esc(GOV.body?GOV.body.name:'the council')]], btn:'Pay '+fmtN(tot), onOk:()=>{
+      const p=passPay(s,days,'wallet'); walletMove(-tot,'Market Pass · '+s.id,p.ref); saveWallet(); again(); toast('Paid. Receipt '+p.ref+'. Your pass is good until the end of '+shortDate(p.thru+'T12:00:00Z')+'.'); }}); });
+  m.querySelectorAll('[data-lvauto]').forEach(b=>b.onclick=()=>{ const w=WALLET.stalls.find(x=>x.id===b.dataset.lvauto); if(!w) return; w.auto=!w.auto; saveWallet(); if(w.auto) govAutoPay(); again(); toast(w.auto?'Auto-pay is on. Linili pays the Market Pass from your wallet each morning.':'Auto-pay is off.'); });
+  m.querySelectorAll('[data-lvrm]').forEach(b=>b.onclick=()=>{ WALLET.stalls=WALLET.stalls.filter(x=>x.id!==b.dataset.lvrm); saveWallet(); again(); toast('Removed from your list. The stall stays registered with the council.'); });
+  m.querySelectorAll('[data-lvshow]').forEach(b=>b.onclick=()=>{ const s=gStall(b.dataset.lvshow); if(!s) return; const ok=paidToday(s);
+    drawer(`<div class="rowh"><h2 style="font-size:24px">Market Pass</h2><button class="btn soft small" type="button" data-close>Close</button></div>
+      <div class="gshow" style="background:${ok?'var(--good)':'var(--bad)'}"><b>${ok?'PAID TODAY':'NOT PAID TODAY'}</b><span class="mono">${esc(s.id)}</span></div>
+      <div style="display:flex;justify-content:center;padding:10px">${qrSVG('https://linili.io/check/'+s.id,6)}</div>
+      <p class="muted" style="text-align:center;margin:0">${esc((gMarket(s.market)||{}).name||'')} · ${esc(s.line)}<br>${esc(s.trader)}${ok?'<br>Valid until the end of '+shortDate(s.thru+'T12:00:00Z'):''}</p>`); });
+}
+
+/* ---------- Public: check a pass (#check) ---------- */
+function pageCheck(){
+  if(!feat('government')) return `<section class="s"><div class="wrap">${offPanel('Pass check')}</div></section>`;
+  return `<section class="band phead"><div class="wrap"><div class="eyebrow">Market Pass</div><h1>Check a <em>pass</em>.</h1><p>Enter a Stall ID or a receipt number to see whether the stall has paid today, and whether a receipt is genuine.</p></div></section>
+    <section class="s"><div class="wrap stack" style="gap:20px;max-width:760px">${mpCheck()}</div></section>`;
+}
+function wireCheck(){ const m=$('main'), again=()=>{ render(); };
+  const cf=$('ckForm'); if(cf) cf.onsubmit=e=>{ e.preventDefault(); MPV.check=(($('ck-in')||{}).value||'').trim().toUpperCase(); again(); };
+  m.querySelectorAll('[data-gocheck]').forEach(a=>a.onclick=e=>{ e.preventDefault(); MPV.check=a.dataset.gocheck; again(); }); }
+
+/* ---------- Styles for this block ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style id="govcss">
+.gpass{padding:0;overflow:hidden;display:flex;flex-direction:column;gap:0}
+.gpstat{display:flex;gap:14px;align-items:center;padding:16px 18px}
+.gpbig{display:inline-flex;width:44px;height:44px;border-radius:50%;background:currentColor;align-items:center;justify-content:center;flex:none}
+.gpbig svg{width:24px;height:24px;stroke:var(--surface);color:var(--surface)}
+.gpbody{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;padding:16px 18px;flex-wrap:wrap}
+.gpqr{display:flex;flex-direction:column;align-items:center;gap:4px}.gpqr .qr{width:112px;height:112px;border-radius:8px}
+.gmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gmkt{display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.gmkt[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 2px var(--red-tint)}
+.gbar{display:inline-block;height:8px;border-radius:99px;background:var(--sunk);overflow:hidden;width:100%;flex:1}
+.gbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+.gshow{color:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px}.gshow b{font-size:26px;letter-spacing:.04em}
+.linkbtn{background:none;border:0;padding:0;color:var(--red-ink);text-decoration:underline;cursor:pointer;font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>`);
+
+/* ---------- Register the pages ---------- */
+{ const iC=CNAV.findIndex(n=>n[0]==='g'&&n[1]==='Connect your shop');
+  CNAV.splice(iC,0,['g','Government',null,'government'],['collect-gov','Government setup','gov','government'],['collect-market','Market Pass','ticket','government'],['collect-revenue','Revenue dashboard','list','government']); }
+CHEAD['collect-gov']=['Government collections','Every levy, <em>traced</em> to the naira.','For councils, state revenue services and agencies. Collect levies, rates and fees from wallets, approved agents and USSD, with every payment settled straight into the government’s own account.'];
+CHEAD['collect-market']=['Market Pass','One ticket. <em>No</em> touts.','The ticket, sanitation and signage charges become one daily, weekly or monthly pass for each stall, paid from the wallet or to an approved Linili agent, and checked by QR in seconds.'];
+CHEAD['collect-revenue']=['Revenue dashboard','Billed against <em>collected</em>, live.','See what each market and line should pay, what it has paid, which agents hold cash, and which stalls have stopped paying.'];
+CPAGES['collect-gov']=[cpGov,cWireGov]; CPAGES['collect-market']=[cpMarket,cWireMarket]; CPAGES['collect-revenue']=[cpRevenue,cWireRevenue];
+for(const r of ['collect-gov','collect-market','collect-revenue']) ROUTES[r]=[collectPage(r), collectWire(r)];
+{ const iP=PNAV.findIndex(n=>n[0]==='pay-collector'); PNAV.splice(iP+1,0,['pay-levies','Market Pass','ticket','government']); }
+PHEAD['pay-levies']=['Market Pass','One ticket for your <em>stall</em>.','Your market ticket, sanitation and signage charges in one payment. Pay from your wallet by the day, week or month, switch on auto-pay, and show your pass on your phone.'];
+PPAGES['pay-levies']=ppLevies; PROUTE.levies='pay-levies'; PTAB['pay-levies']='levies';
+ROUTES['pay-levies']=[()=>{ if(feat('government')) govAutoPay(); return payPage('pay-levies')(); }, ()=>{ payWire('pay-levies')(); wireLevies(); }];
+ROUTES.check=[pageCheck, wireCheck];
+
+/* =====================================================================
    Home page: show the new features
    ===================================================================== */
 function homeNew(){
   const cards=[['circles','pay-circles','circle','Linili Circles','Ajo and esusu where no one person can take the money. Linili holds every contribution, pays each turn only to the right member, and every member sees the book.','Start a circle'],
     ['safepay','pay-safe','safe','SafePay','Buy from anyone online without fear. Linili holds your money until you confirm the goods arrived, then pays the seller in seconds.','Pay safely'],
     ['premiums','pay-cover','shield','My cover','Pay your insurance and health plans on time from your wallet, and get claims paid straight back in. Insurers collect premiums daily to yearly.','See My cover'],
+    ['government','pay-levies','ticket','Market Pass','One ticket for your market stall instead of many cash charges. Pay from your wallet or a Linili agent, and show your pass on your phone.','Get your pass'],
     ['easymode','easy','smile','Easy Mode','Big buttons, faces and a voice that reads every screen aloud, in English, Pidgin, Yorùbá, Hausa and Igbo.','Try Easy Mode']].filter(c=>feat(c[0]));
   if(!cards.length) return '';
   return `<section class="s newband"><div class="wrap stack" style="gap:18px"><div class="stack" style="gap:6px"><div class="eyebrow">Only on Linili</div><h2 style="font-size:clamp(28px,4vw,40px);font-weight:300">Money the way <em style="font-style:normal;font-weight:600;color:var(--red)">we</em> actually move it.</h2></div>
