@@ -1075,6 +1075,9 @@ body.shopfront .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 .shbtn.soft{background:var(--sunk);color:var(--ink)}
 .shbtn.main{background:var(--red);color:var(--on-red)}
 .shbtn[disabled]{opacity:.55;cursor:not-allowed}
+section.s:has(>.shintro){border:0}
+.shintro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start} .shintro p{margin:0;font-size:16.5px;line-height:1.55;max-width:70ch} .shintro .acts{display:flex;gap:8px;flex-wrap:wrap}
+body.shopfront .sbanner{min-height:280px}
 .shtools{display:flex;flex-direction:column;gap:12px}
 .shtools input[type=search]{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;min-height:48px;padding:10px 14px;font-size:16px;width:100%;max-width:460px}
 .shcats{display:flex;gap:8px;flex-wrap:wrap}
@@ -1130,9 +1133,10 @@ body.shopfront .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 .shshow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px 28px;align-items:center;background:#11643A;color:#fff;border-radius:18px;padding:24px;margin-bottom:34px}
 .shshow h2{color:#fff;font-size:28px;margin:0;text-wrap:balance} .shshow p{color:#fff;margin:0;line-height:1.5}
 .shmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shmini a:has(.tx)>span{display:none} .shmini a:has(.tx) .shpic{height:100%}
 .shmini a{background:var(--surface);border-radius:12px;overflow:hidden;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;font-size:13px;font-weight:700;min-width:0}
-.shmini .shpic .em{font-size:46px} .shmini .shpic .tx{font-size:11px;padding:5px;overflow-wrap:normal} .shmini a>span{padding:8px 7px;font-size:12px;overflow-wrap:anywhere;line-height:1.3}
-.shopslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.shmini .shpic .em{font-size:46px} .shmini .shpic .tx{font-size:11px;padding:5px;overflow-wrap:normal} .shmini a>span{padding:8px 7px;font-size:12px;overflow-wrap:break-word;hyphens:auto;line-height:1.3}
+.shopslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .shopslist .panel{gap:14px} .shopslist .hd{display:flex;gap:12px;align-items:center;min-width:0} .shopslist .hd b{font-size:16.5px;line-height:1.25}
 .shopslist .shmini a{border:1px solid var(--line)}
 .bview .shhero .wrap{padding:18px;gap:10px 14px} .bview .shhero h1{font-size:24px} .bview .shhero p{font-size:14px} .bview .shhero .shface{width:60px!important;height:60px!important;font-size:20px!important}
@@ -2916,7 +2920,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['sampleshop','Sample shop','Mama Ngozi Foodstuff, a made-up trader that shows what a shop looks like. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
+  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['sampleshop','Sample shop','Mama Ngozi Foodstuff, a made-up trader shown in the shops list. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -3605,7 +3609,7 @@ const FEESUG = {estates:[['Service charge',4500000,'Every quarter'],['Security l
 const ITEMSUG = {shops:[['Ladies handbag','Physical',1500000],['Ankara fabric · 6 yards','Physical',1800000],['One-to-one coaching','Service',1500000],['Monthly membership','Subscription',500000]], food:[['Weekly produce box','Subscription',2200000],['Tomatoes · 25 kg crate','Physical',3800000]],
   utilities:[['Gas cylinder refill','Physical',1200000],['Call-out repair','Service',800000]], faith:[['Conference ticket','Service',1000000]], schools:[['School uniform set','Physical',1500000]], other:[['Service','Service',1000000]]};
 const CYCLES = ['One-off','Every month','Every quarter','Every term','Every year'];
-const STD = () => ({layout:'shop', name:'', cat:'shops', sub:'', bg:'#11643A', img:'', desc:'', vis:'public', refLabel:'Customer number', refMode:'none', fees:[], items:[], rules:[], links:[], splits:[]});
+const STD = () => ({layout:'shop', name:'', cat:'shops', sub:'', bg:'#0E5E73', img:'', desc:'', vis:'public', refLabel:'Customer number', refMode:'none', fees:[], items:[], rules:[], links:[], splits:[]});
 let ST = lsGet('lp-studio', null); if(!ST || typeof ST!=='object' || !Array.isArray(ST.fees) || !Array.isArray(ST.items) || !Array.isArray(ST.rules)) ST = STD();
 if(!ST.layout){ if(!ST.name&&!ST.fees.length&&!ST.items.length&&!ST.desc) ST=STD(); else ST.layout=ST.refMode==='none'?'shop':'bills'; }
 if(!Array.isArray(ST.links)) ST.links=[]; if(!Array.isArray(ST.splits)) ST.splits=[];
@@ -3641,13 +3645,13 @@ function stForm(){
     <h3 style="font-size:16px">What happens next</h3><ol class="nlist"><li>We check your registration, the signatory and the settlement account with the bank.</li><li>We agree in writing the Linili fee per payment.</li>${layoutOf(STDONE.handle)==='shop'?'<li>Add your photo, WhatsApp number and delivery areas in the page editor.</li>':'<li>Upload your payers so they can pay by their own number.</li>'}<li>Once approved, your page opens for payments.</li></ol>
     ${AIDS()?'<p class="note">For testing: approve it in Admin · Collectors to open payments.</p>':''}
     <button class="btn soft" type="button" id="stAgain">Design another collector page</button></div>`;
-  const shp=ST.layout==='shop', tabs=`<div class="f"><span>What are you setting up?</span><div class="seg2" style="align-self:flex-start" role="group" aria-label="What are you setting up?"><button type="button" style="min-height:42px" data-stlay="shop" aria-pressed="${shp}">A shop</button><button type="button" style="min-height:42px" data-stlay="bills" aria-pressed="${!shp}">Fees and bills</button></div></div><div class="chips" role="group" aria-label="Design steps">${STABS().map(t=>`<button type="button" data-stab="${t[0]}" aria-pressed="${STAB===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const shp=ST.layout==='shop', tabs=`<div class="f"><span>What would you like to open?</span><div class="seg2" style="align-self:flex-start" role="group" aria-label="What are you setting up?"><button type="button" style="min-height:42px" data-stlay="shop" aria-pressed="${shp}">A shop</button><button type="button" style="min-height:42px" data-stlay="bills" aria-pressed="${!shp}">Fees and bills</button></div></div><div class="chips" role="group" aria-label="Design steps">${STABS().map(t=>`<button type="button" data-stab="${t[0]}" aria-pressed="${STAB===t[0]}">${t[1]}</button>`).join('')}</div>`;
   const i=STABS().findIndex(t=>t[0]===STAB);
   let b='';
   if(STAB==='banner') b=`<h3>${shp?'Your shop name and banner':'Your banner'}</h3>
     <label class="f" for="st-name">${shp?'Name of your shop':'Name of your organisation'}<input id="st-name" maxlength="60" value="${esc(ST.name)}" placeholder="${shp?'e.g. Mama Ngozi Foodstuff':'e.g. Greenfield Estate Residents Association'}"></label>
     <label class="f" for="st-cat">Type of collector<select id="st-cat">${ORG_TYPES.map(t=>`<option value="${t[0]}" ${t[0]===ST.cat?'selected':''}>${esc(t[1])}</option>`).join('')}</select><span class="hint">Payers filter the directory by type.</span></label>
-    <label class="f" for="st-sub">Line under the name<input id="st-sub" maxlength="60" value="${esc(ST.sub)}" placeholder="${shp?'e.g. Fresh from the market every morning':'e.g. Pay your levies in a minute'}">${shp?'':'<span class="hint">Shown in lemon handwriting.</span>'}</label>
+    <label class="f" for="st-sub">Line under the name<input id="st-sub" maxlength="60" value="${esc(ST.sub)}" placeholder="${shp?'e.g. Fresh from the market every morning':'e.g. Pay your levies in a minute'}"><span class="hint">Shown in lemon handwriting.</span></label>
     <div class="f"><span>Banner colour</span><div class="swatches" role="radiogroup" aria-label="Banner colour">${BANNER_BG.map((c,j)=>`<label style="background:${c}"><input type="radio" name="st-bg" value="${c}" ${c===ST.bg&&!ST.img?'checked':''} aria-label="Colour ${j+1}"></label>`).join('')}</div></div>
     <label class="f" for="st-img">Or upload a banner photo<input id="st-img" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">A wide photo, at least 1600 × 500 pixels. We resize it for you.</span></label>
     ${ST.img?'<button class="btn soft small" type="button" id="stImgRm" style="align-self:flex-start">Remove photo, use the colour</button>':''}`;
@@ -3791,8 +3795,8 @@ const CNAV = [
   ['collect-partners','Partners and resellers','link']
 ];
 const CHEAD = {
-  'collect-shops':['Shops on Linili','See every <em>shop</em>.','Each trader has one page with all their products, their own link and a basket. Open a shop to see it as customers do.'],
-  'collect':['Linili Collect','Collect <em>money</em> from customers.','Give every payer one link. They see what they owe and pay in a minute by card, transfer, USSD or their phone number, at home or abroad in their own currency. Start by designing your collector page.'],
+  'collect-shops':['Shops on Linili','Shops worth <em>visiting</em>.','Fresh food, courses and everyday goods, straight from the people behind them. Pay in your own currency, from anywhere.'],
+  'collect':['Linili Collect','Collect <em>money</em> from customers.','Give every payer one link. They see what they owe and pay in a minute by card, transfer, USSD or their phone number, at home or abroad in their own currency. '],
   'collect-reference':['Collect by reference','Paid by their <em>own</em> number.','Payers enter the number they already know: unit, student, member, meter or property. They see exactly what they owe, pay it, and every payment is matched to the right person.'],
   'collect-access':['Access rules','Payment <em>unlocks</em>. Non-payment pauses.','Tie what payers get to what they pay: courses, gate passes, services, certificates and PINs. Rules run the moment money lands, with no one chasing anyone.'],
   'collect-plans':['Plans and payment links','Get paid on <em>repeat</em>.','Make a link for any fee or amount and share it on WhatsApp, by SMS or in a newsletter. Turn it into a plan that renews itself, with reminders and retries.'],
@@ -3824,9 +3828,9 @@ const cHead = (eb,h2,p) => `<div class="shead" style="margin:0"><div class="eyeb
 /* 1 · Your collector page (the studio) */
 function cpStudio(){
   return `<div class="stack" style="gap:22px" id="cregSec">
-    ${cHead('Collector page studio','Design your collector page.','Click through the steps. Every change shows in the preview at once. What you set in the other sections on the left lands here too, and your work is kept on this device until you publish.')}
+    ${cHead('Collector page studio','Design your collector page.','Your name, your colours, your story. Shape a page your customers will be glad to come back to.')}
     <div class="sbuild"><div id="stForm">${stForm()}</div><div id="stPrev" class="stprev">${stPreview()}</div></div>
-    <div class="panel"><h3>After you publish, your dashboard runs the rest</h3><div class="clinks">${[['dash-collect','users','Payers and arrears'],['dash-page','store','Page editor'],['dash-access','lock','Access rules'],['dash-links','link','Payment links'],['dash-subscriptions','repeat','Plans'],['dash-transfers','send','Transfers'],['dash-balances','bank','Balances and payouts']].map(x=>`<a href="#${x[0]}">${ic(x[1])}${x[2]}</a>`).join('')}</div></div>
+    <div class="panel"><h3>Run your business from one dashboard</h3><div class="clinks">${[['dash-collect','users','Payers and arrears'],['dash-page','store','Page editor'],['dash-access','lock','Access rules'],['dash-links','link','Payment links'],['dash-subscriptions','repeat','Plans'],['dash-transfers','send','Transfers'],['dash-balances','bank','Balances and payouts']].map(x=>`<a href="#${x[0]}">${ic(x[1])}${x[2]}</a>`).join('')}</div></div>
   </div>`;
 }
 
@@ -3861,7 +3865,7 @@ function cpReference(){
       <div class="panel"><div class="rowh"><h3>What your payer sees</h3><span class="pill">linili.io/c/${esc(draftHandle())}</span></div>${payer}</div>
       <div class="panel"><div class="rowh"><h3>What you see</h3><span class="pill ${got&&got===exp?'good':'warn'}">${exp?Math.round(got/exp*100):100}% collected</span></div>
         <div class="tw"><table><thead><tr><th>${esc(X.label)}</th><th class="r">Owed</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="mono">${esc(r[0])}</span><span class="sub">${esc(r[1])}</span></td><td class="r">${fmtN(rxIsPaid(r)?0:rxOwed(r))}</td><td>${stPill(rxIsPaid(r)?'paid':'past_due')}</td></tr>`).join('')}</tbody></table></div>
-        <p class="note">Pay a bill on the left and watch it move here. Unpaid payers get reminders before and after each due date.</p></div>
+        <p class="note">Unpaid payers get a friendly reminder before and after each due date.</p></div>
     </div>
     <div class="two" style="align-items:start">
       <div class="panel"><h3>Your payer list</h3><p class="muted mini">A spreadsheet or CSV with one row per payer. Upload it in your dashboard, or connect your own system by API.</p>
@@ -4020,7 +4024,7 @@ function cWireTransfers(){
 function cpFind(){
   if(!feat('storefront')) return `<div class="panel"><p class="muted">The collector directory opens soon.</p></div>`;
   return `<div class="stack" style="gap:20px" id="dirSec">
-    <div class="panel"><div class="rowh"><div><h3>Built for every product and project</h3><p class="muted mini">A utility collecting plans and tokens, an educator selling courses with access rules, a marketplace paying farmers. Each runs as its own collector on Linili, with its own page and dashboard.</p></div><a class="btn red small" href="#dash">Open the collector dashboard</a></div>
+    <div class="panel"><div class="rowh"><div><h3>Made for every kind of business</h3><p class="muted mini">From utilities and educators to farm markets, each with a page of its own.</p></div><a class="btn red small" href="#dash">Go to my dashboard</a></div>
       <div class="pgrid">${['linds','awelen','everfreshly'].filter(k=>MERCHANTS[k]).map(colCard).join('')}</div></div>
     <div id="dirBox">${dirHTML()}</div>
     <form class="panel" id="plinkForm" novalidate style="max-width:620px"><h3>Have a private collector link?</h3><p class="muted mini">Some estates, schools and associations keep their page private and share it only with their own payers.</p>
@@ -4047,7 +4051,7 @@ function cpInPerson(){ const h=STDONE?draftHandle():'your-shop', url='https://li
     <div class="pgrid">${ways.map(w=>`<div class="pcard"><span class="ic">${ic(w[0])}</span><h3>${w[1]}</h3><p>${w[2]}</p><a class="btn soft small" href="${w[4]}" style="align-self:flex-start;margin-top:auto">${w[3]}</a></div>`).join('')}</div>
     <div class="two" style="align-items:stretch">
       <div class="panel"><h3>What happens at the counter</h3><ul class="ticks">${['The customer pays by card, tap or QR','You see Paid on the terminal or your phone within seconds','The money lands in your balance and settles to your bank at once','The customer gets a receipt by SMS or on paper, with your name and reference'].map(x=>`<li>${ic('check')}<span>${x}</span></li>`).join('')}</ul></div>
-      <div class="panel qrpanel"><h3>Your counter QR</h3><div class="qrbox">${qrSVG(url,4)}</div><p class="mini muted mono">${esc(url.replace('https://',''))}</p><p class="note">${STDONE?'Print it and place it where customers pay.':'This is an example. Finish your collector page to get your own QR code.'}</p></div></div>
+      <div class="panel qrpanel"><h3>Your counter QR</h3><div class="qrbox">${qrSVG(url,4)}</div><p class="mini muted mono">${esc(url.replace('https://',''))}</p><p class="note">${STDONE?'Print it and place it where customers pay.':'Your own code comes with your collector page, ready to print and display.'}</p></div></div>
     <div class="two" style="align-items:start">
       <div class="panel"><h3>Good for</h3><p class="muted">Market traders and shops, restaurants and salons, pharmacies, estate gatehouses, school bursaries, church offices, events and delivery riders who collect on the doorstep.</p></div>
       <div class="panel"><h3>Fees</h3><p class="muted">In-person payments cost the same as local online payments: ${PRICING.localPct}% per payment, capped at ${fmtN(PRICING.localCap)}. QR and tap to pay need no hardware. The cost of a POS terminal depends on the model and is agreed with you before it is delivered.</p><a class="note" href="#pricing">Full pricing</a></div></div>
@@ -4706,7 +4710,7 @@ function invoiceDoc(ref){ const M=MERCHANTS[MK], R=refOf(MK), p=payersOf(MK)[ref
     qr:link, note:'Pay online by card, bank transfer, USSD or Linili ID, from Nigeria or abroad. Scan the code or open the link.',
     share:`Hello ${p.name.split(' · ')[0]}, here is your invoice from ${M.name}: ${fmtN(total)} for ${(p.items||[]).map(i=>i[0]).join(', ')}. Pay here: ${link}`, shareTo:to}; }
 function signDoc(k){ const M=MERCHANTS[k], R=refOf(k), url=colUrl(M.handle), shop=layoutOf(k)==='shop';
-  const html=`<div class="pdoc sign" id="pdoc">${markHTML()}<h1>${esc(M.name)}</h1><p class="muted">${shop?'Scan with your phone camera to see everything we sell and pay':'Scan with your phone camera to pay'}</p>${qrSVG(url,6)}<p class="mono mini">${esc(url)}</p>${R.mode&&!shop?`<p>Have your <b>${esc(R.label.toLowerCase())}</b> ready.</p>`:''}<p class="mini muted">Card · Bank transfer · USSD · Linili ID · From abroad</p></div>`;
+  const html=`<div class="pdoc sign" id="pdoc">${markHTML()}<h1>${esc(M.name)}</h1><p class="muted">${shop?'Scan to visit our shop':'Scan with your phone camera to pay'}</p>${qrSVG(url,6)}<p class="mono mini">${esc(url)}</p>${R.mode&&!shop?`<p>Have your <b>${esc(R.label.toLowerCase())}</b> ready.</p>`:''}<p class="mini muted">Card · Bank transfer · USSD · Linili ID · From abroad</p></div>`;
   return {kind:'Counter sign', file:'Linili-QR', id:M.handle, html}; }
 
 document.addEventListener('click',e=>{
@@ -5745,6 +5749,7 @@ function courseShelf(k, ps, open){ if(!ps.some(p=>p.track)) return ''; const M=M
 Object.assign(IC, {bag:'<path d="M6 8h12l1.2 12.5H4.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>', shareup:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/>', chatb:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>', arrl:'<path d="M19 12H5M12 19l-7-7 7-7"/>'});
 /* Links work on linili.io and on Vercel previews; a file opened from a computer still shares the real address */
 function colUrl(h, sub){ const own=/(\.vercel\.app|(^|\.)linili\.io|^localhost)$/.test(location.hostname); return (own?location.origin:'https://linili.io')+'/c/'+h+(sub?'/'+encodeURIComponent(sub):''); }
+const shShare = M => 'Welcome to '+M.name+'. Browse, order and pay here: '+colUrl(M.handle);
 const shopInfo = k => { const S=shopOf(k), d=MERCHANTS[k].shop||{}; return {wa:S.wa!=null?S.wa:(d.wa||''), deliv:S.deliv!=null?S.deliv:(d.deliv||'')}; };
 const layoutOf = k => { const M=MERCHANTS[k], S=shopOf(k); if(M.biller) return 'bills'; if(S.layout) return S.layout; const some=prods(k).length>0; return some&&(['shops','food'].includes(catOf(k))||!refOf(k).mode)?'shop':'bills'; };
 const pset = (k,id) => ((shopOf(k).prod)||{})[id]||{};
@@ -5787,27 +5792,25 @@ const shHome = k => '#c-'+MERCHANTS[k].handle+(layoutOf(k)==='shop'?'':'/all');
 /* ----- Frame: the trader's own header and a quiet Linili line at the foot ----- */
 function shFrame(k, sub, inner){ const M=MERCHANTS[k], n=bagN(k), owner=M.own&&(ACCT||HIST.some(h=>h.startsWith('dash'))), top=!sub||sub==='all';
   const back=top?(layoutOf(k)==='shop'?'':'#c-'+M.handle):shHome(k);
-  return `${owner?`<div class="showner"><div class="wrap"><span>This is your shop as customers see it.</span><a href="#dash-page" data-shown="${esc(k)}">Edit it in your dashboard</a></div></div>`:''}
+  return `${owner?`<div class="showner"><div class="wrap"><span>Welcome to your shop.</span><a href="#dash-page" data-shown="${esc(k)}">Manage shop</a></div></div>`:''}
   <header class="shtop"><div class="wrap">${back?`<a class="shico" href="${back}" aria-label="Back">${ic('arrl')}</a>`:''}<a class="nm" href="${shHome(k)}">${shFace(k,42)}<span>${esc(M.name)}</span></a>
-    <a class="shico" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+colUrl(M.handle)))}" target="_blank" rel="noopener" aria-label="Share this shop on WhatsApp">${ic('shareup')}</a>
+    <a class="shico" href="${esc(waLink(shShare(M)))}" target="_blank" rel="noopener" aria-label="Share this shop on WhatsApp">${ic('shareup')}</a>
     <a class="shico" href="#c-${M.handle}/basket" aria-label="Basket" id="shBagIco">${ic('bag')}${n?`<i>${n}</i>`:''}</a></div></header>
-  ${mstat(k)==='live'?'':`<div class="wrap" style="padding-block:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':esc(M.name)+' is being reviewed and opens for payments soon. You can look around.'}</div></div>`}
+  ${mstat(k)==='live'?'':`<div class="wrap" style="padding-block:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':'Welcome. '+esc(M.name)+' is getting ready to take orders. Please have a look around.'}</div></div>`}
   ${inner}
-  <div class="wrap shfoot"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your own shop</a></div><div style="height:22px"></div>
+  <div class="wrap shfoot"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your shop with Linili</a></div><div style="height:22px"></div>
   ${sub==='basket'?'':`<div class="shbagbar" id="shBar" ${n?'':'hidden'}>${shBar(k)}</div>`}`; }
 
-function shopHome(k, sub){ const M=MERCHANTS[k], S=shopOf(k), I=shopInfo(k), b=S.banner, img=b&&b.type==='image'?safeImg(b.src):'', P=prods(k), cats=[...new Set(P.map(p=>pcat(k,p)).filter(Boolean))], R=refOf(k);
+function shopHome(k, sub){ const M=MERCHANTS[k], S=shopOf(k), I=shopInfo(k), P=prods(k), cats=[...new Set(P.map(p=>pcat(k,p)).filter(Boolean))], R=refOf(k);
   if(SH.k!==k) SH={k,q:'',cat:''}; if(SH.cat&&!cats.includes(SH.cat)) SH.cat='';
-  return shFrame(k, sub, `<section class="shhero" style="background:${safeHex(b&&b.type==='design'?b.bg:M.color)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap">${shFace(k,116)}
-      <div class="stack" style="gap:8px"><h1>${esc(b&&b.type==='design'&&b.head?b.head:M.name)}</h1></div>
-      <div class="stack full" style="gap:14px;grid-column:1/-1">${b&&b.type==='design'&&b.sub?`<p><b>${esc(b.sub)}</b></p>`:''}<p>${esc(S.desc||M.blurb)}</p><div class="acts">
-        ${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink('Hello '+M.name+', I am looking at your shop on Linili.', I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Chat with the shop</a>`:''}
-        <a class="shbtn lite" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+colUrl(M.handle)))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a>
-        <button class="shbtn lite" type="button" data-qrsign="${esc(k)}">QR code</button></div></div></div></section>
+  return shFrame(k, sub, `${bannerHTML(k)}<section class="s" style="padding-block:24px 0"><div class="wrap shintro">${shFace(k,76)}<div class="stack" style="gap:14px"><p>${esc(S.desc||M.blurb)}</p><div class="acts">
+        ${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink('Hello '+M.name+', I am looking at your shop on Linili.', I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Chat with us</a>`:''}
+        <a class="shbtn soft" href="${esc(waLink(shShare(M)))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a>
+        <button class="shbtn soft" type="button" data-qrsign="${esc(k)}">QR code</button></div></div></div></section>
     <section class="s" style="padding-top:26px"><div class="wrap stack" style="gap:20px">
       ${P.length?`<div class="shtools">${P.length>6?`<input type="search" id="shQ" value="${esc(SH.q)}" placeholder="Search this shop" aria-label="Search this shop">`:''}
         ${cats.length>1?`<div class="shcats" role="group" aria-label="Product groups"><button type="button" data-shcat="" aria-pressed="${!SH.cat}">Everything</button>${cats.map(c=>`<button type="button" data-shcat="${esc(c)}" aria-pressed="${SH.cat===c}">${esc(c)}</button>`).join('')}</div>`:''}</div>
-      <div class="shgrid" id="shGrid">${shGrid(k)}</div>`:`<div class="panel"><p class="muted">${esc(M.name)} has not added any products yet.</p></div>`}
+      <div class="shgrid" id="shGrid">${shGrid(k)}</div>`:`<div class="panel"><p class="muted">${esc(M.name)} is stocking the shelves. Please check back shortly.</p></div>`}
       ${I.deliv||R.mode?`<div class="two">${I.deliv?`<div class="panel"><h3>Delivery and pick-up</h3><p>${esc(I.deliv)}</p></div>`:''}
       ${R.mode?`<div class="panel"><h3>Paying a fee or bill?</h3><p class="muted">Pay ${esc(M.name)} with your ${esc(R.label.toLowerCase())}.</p><a class="shbtn soft" style="align-self:flex-start" href="#c-${M.handle}/bills">Pay a fee or bill</a></div>`:''}</div>`:''}
     </div></section>`); }
@@ -5819,7 +5822,7 @@ function shopItem(k, p){ const M=MERCHANTS[k], I=shopInfo(k), url=colUrl(M.handl
       <p style="font-size:16.5px;line-height:1.55;max-width:60ch">${esc(pdesc(k,p))}</p>${p.stock>0&&p.stock<=5?`<p class="muted">Only ${p.stock} left.</p>`:''}
       <div class="acts">${buy?`<button class="shbtn main" type="button" data-buynow="${esc(k+'|'+p.id)}">${n?'Go to basket':'Buy now'}</button>`:''}<div data-act="${esc(k+'|'+p.id)}" data-soft style="display:grid">${shAct(k,p)}</div></div>
       <div class="acts"><a class="shbtn soft" href="${esc(waLink(p.name+', '+(p.usd?'$'+p.usd:fmtN(p.price).replace(/\.00$/,''))+' from '+M.name+': '+url))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a><button class="shbtn soft" type="button" data-cp="${esc(url)}">Copy link</button></div>
-      ${waOk(I.wa)?`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${esc(waLink('Hello '+M.name+', I have a question about '+p.name+' ('+url+').', I.wa))}" target="_blank" rel="noopener">Ask the shop about this</a>`:''}
+      ${waOk(I.wa)?`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${esc(waLink('Hello '+M.name+', I have a question about '+p.name+' ('+url+').', I.wa))}" target="_blank" rel="noopener">Ask us about this</a>`:''}
       ${I.deliv&&p.kind==='Physical'?`<p class="muted"><b style="color:var(--ink)">Delivery and pick-up:</b> ${esc(I.deliv)}</p>`:''}</div></div>
     ${rest.length?`<div class="stack shmore" style="gap:16px"><h2 style="font-size:24px">More from this shop</h2><div class="shgrid">${more.map(x=>shCard(k,x)).join('')}</div>
       <a class="shbtn soft shall" href="${shHome(k)}" data-shclear>See everything in this shop (${all.length})</a></div>`:''}
@@ -5853,13 +5856,13 @@ function bpHTML(){ const k=BP.k, M=MERCHANTS[k], I=shopInfo(k), L=bagOf(k), tota
       <dl class="dl"><dt>Order</dt><dd class="mono">${esc(d.order)}</dd><dt>Items</dt><dd>${d.items.map(i=>esc(i[0])).join('<br>')}</dd>${d.where?`<dt>Delivery</dt><dd>${esc(d.where)}</dd>`:''}<dt>Paid with</dt><dd>${esc(d.method)}</dd><dt>Receipt</dt><dd class="mono">${esc(d.ref)}</dd></dl>
       ${unlockResultHTML(k,d.keys,d.ref)}
       <div class="cta">${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink(msg,I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Send the order on WhatsApp</a>`:''}<button class="shbtn soft" type="button" data-bpa="receipt">View receipt</button><a class="shbtn soft" href="${shHome(k)}">Continue shopping</a></div></div>`; }
-  if(!L.length) return `<div class="panel" style="max-width:640px"><h2 style="font-size:24px">Your basket is empty</h2><p class="muted">Add something from the shop and it will wait for you here.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">See everything in this shop</a></div>`;
-  const sum=`<div class="panel"><h2 style="font-size:22px">${BP.stage==='pay'?'Your order':'Your basket'}</h2>${bpLines(k,BP.stage!=='pay')}<div class="shtotal"><span>Total</span><b>${fmtN(total)}</b></div>${phys?`<p class="muted">Any delivery charge is agreed with the shop and is not included here.</p>`:''}${BP.stage==='pay'?'':`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${shHome(k)}">Add more items</a>`}</div>`;
+  if(!L.length) return `<div class="panel" style="max-width:640px"><h2 style="font-size:24px">Your basket is empty</h2><p class="muted">Find something you love and add it here.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">Start shopping</a></div>`;
+  const sum=`<div class="panel"><h2 style="font-size:22px">${BP.stage==='pay'?'Your order':'Your basket'}</h2>${bpLines(k,BP.stage!=='pay')}<div class="shtotal"><span>Total</span><b>${fmtN(total)}</b></div>${phys?`<p class="muted">Delivery is arranged with the shop and paid for separately.</p>`:''}${BP.stage==='pay'?'':`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${shHome(k)}">Add more items</a>`}</div>`;
   if(mstat(k)!=='live') return sum;
   if(BP.stage==='pay'){ const o=bpOpts(); return `<div class="two"><div class="panel"><div class="rowh"><h2 style="font-size:22px">Pay ${esc(M.name)}</h2><button class="linkbtn" type="button" data-bpa="back" style="padding-block:8px">Back</button></div><div class="ckamt"><b>${fmt(o.amount,BP.c)}</b><span class="mini muted">${BP.c!=='NGN'?esc(M.name)+' receives '+fmtN(total):'No extra fee'}</span></div>${payStepHTML('bag',o)}</div>${sum}</div>`; }
   return `<div class="two">${sum}<form class="panel" id="bpForm" novalidate><h2 style="font-size:22px">Your details</h2>
     <label class="f" for="bp-name">Your name<input id="bp-name" value="${esc(BP.name)}" autocomplete="name"></label>
-    <label class="f" for="bp-phone">Phone number<input id="bp-phone" inputmode="tel" value="${esc(BP.phone)}" placeholder="e.g. 0803 123 4567" autocomplete="tel"><span class="hint">The shop calls or messages this number about your order.</span></label>
+    <label class="f" for="bp-phone">Phone number<input id="bp-phone" inputmode="tel" value="${esc(BP.phone)}" placeholder="e.g. 0803 123 4567" autocomplete="tel"><span class="hint">So the shop can reach you about your order.</span></label>
     ${phys?`<div class="seg2" role="group" aria-label="How do you want to get it?" style="align-self:flex-start"><button type="button" style="min-height:42px" data-bpget="deliver" aria-pressed="${BP.get==='deliver'}">Deliver to me</button><button type="button" style="min-height:42px" data-bpget="pickup" aria-pressed="${BP.get==='pickup'}">I will pick it up</button></div>
       ${BP.get==='deliver'?`<label class="f" for="bp-addr">Delivery address<textarea id="bp-addr" rows="2" autocomplete="street-address" placeholder="House number, street, area and city">${esc(BP.addr)}</textarea></label>`:''}${I.deliv?`<p class="muted">${esc(I.deliv)}</p>`:''}`:''}
     <label class="f" for="bp-note"><span>Note to the shop <span class="count">optional</span></span><input id="bp-note" maxlength="140" value="${esc(BP.note)}"></label>
@@ -5891,7 +5894,7 @@ function shopRoute(k, sub){ // null means: use the bill page
   if(sub==='basket') return shopBasket(k);
   if(sub==='bills') return shop&&refOf(k).mode?(CP.k!==k&&(CP=cpNew(k)),shFrame(k,'bills',`<section class="s" style="padding-top:22px"><div class="wrap"><div id="cpay" style="max-width:640px">${mstat(k)==='live'?cpHTML():''}</div></div></section>`)):null;
   const p=prods(k).find(x=>x.id===sub);
-  return p?shopItem(k,p):shFrame(k,'gone',`<section class="s"><div class="wrap"><div class="panel" style="max-width:640px"><h2 style="font-size:24px">This item is no longer in the shop</h2><p class="muted">${esc(MERCHANTS[k].name)} may have sold out or taken it down.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">See everything in this shop</a></div></div></section>`); }
+  return p?shopItem(k,p):shFrame(k,'gone',`<section class="s"><div class="wrap"><div class="panel" style="max-width:640px"><h2 style="font-size:24px">This item is no longer in the shop</h2><p class="muted">${esc(MERCHANTS[k].name)} has plenty more for you to see.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">See everything in this shop</a></div></div></section>`); }
 function shopMissing(){ return `<section class="s"><div class="wrap"><div class="panel" style="max-width:640px"><h1 style="font-size:28px">We could not find this page</h1><p class="muted">Check the link with the person who sent it, or search for them on Linili.</p><a class="btn red" style="align-self:flex-start" href="#collect-find">Find a collector</a></div></div></section>`; }
 function shSync(k){ const n=bagN(k), i=$('shBagIco'), b=$('shBar'); if(i) i.innerHTML=ic('bag')+(n?`<i>${n}</i>`:''); if(b){ b.hidden=!n; b.innerHTML=shBar(k); } document.body.classList.toggle('hasbag',!!(b&&n)); }
 function wireShop(k){ wireCP(); bpWire(); shSync(k);
@@ -5915,7 +5918,7 @@ function shopSettingsHTML(P){ const M=MERCHANTS[MK], im=safeImg(MEDIA[MK+'-_face
     <label class="f" for="pg-deliv">Delivery and pick-up<textarea id="pg-deliv" rows="3" maxlength="200" placeholder="Where you deliver, and where customers can pick up.">${esc(P.deliv)}</textarea></label></div>
   <div class="panel"><h3>Your photo or logo</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${shFace(MK,84)}<p class="muted mini" style="flex:1 1 180px">Customers trust a shop more when they can see who runs it.</p></div>
     <label class="f" for="pg-face">Choose a photo<input id="pg-face" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">It shows as soon as you choose it.</span></label>${im?'<button class="btn soft small" type="button" id="faceRm" style="align-self:flex-start">Remove photo</button>':''}
-    <h3>Share your page</h3><div class="cta"><a class="btn red small" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+url))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn soft small" type="button" data-cp="${esc(url)}">Copy link</button><button class="btn soft small" type="button" data-qrsign="${MK}">Print QR code</button></div></div></div>`; }
+    <h3>Share your page</h3><div class="cta"><a class="btn red small" href="${esc(waLink(shShare(M)))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn soft small" type="button" data-cp="${esc(url)}">Copy link</button><button class="btn soft small" type="button" data-qrsign="${MK}">Print QR code</button></div></div></div>`; }
 const LAYNOTE={shop:'Customers see all your products first, with a basket. If you also collect fees, there is a link to pay them.', bills:'Payers see the payment form first, with a button to see all your products.'};
 function wireShopSettings(P){
   document.querySelectorAll('[data-lay]').forEach(x=>x.onclick=()=>{ P.layout=x.dataset.lay; document.querySelectorAll('[data-lay]').forEach(y=>y.setAttribute('aria-pressed',String(y===x))); $('layNote').textContent=LAYNOTE[P.layout]; });
@@ -5928,18 +5931,17 @@ const catList = () => `<datalist id="shCats">${[...new Set(prods().map(p=>pcat(M
 const shopKeys = () => Object.keys(MERCHANTS).filter(k=>layoutOf(k)==='shop'&&(MERCHANTS[k].own||listed(k))&&prods(k).length).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].sample?1:0)-(MERCHANTS[a].sample?1:0));
 const shMini = k => `<div class="shmini">${prods(k).filter(p=>!pOut(k,p)).slice(0,3).map(p=>`<a href="#c-${MERCHANTS[k].handle}/${esc(p.id)}">${shPic(k,p)}<span>${esc(p.name.split(/ · |:/)[0])}</span></a>`).join('')}</div>`;
 function shopShow(){ const k=MERCHANTS['mama-ngozi']?'mama-ngozi':shopKeys()[0]; if(!k) return ''; const M=MERCHANTS[k];
-  return `<section class="shshow" aria-label="See a finished shop"><div class="stack" style="gap:14px"><h2>Your page can be your website</h2><p>All your products on one page, a basket, and a link to share on WhatsApp. Open this ${M.sample?'sample ':''}shop to see how customers see it.</p>
-    <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Open ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-shops">See all shops</a></div></div>${shMini(k)}</section>`; }
-function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shopslist">${shopKeys().map(k=>{ const M=MERCHANTS[k]; return `<div class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b>${esc(M.name)}</b><span class="muted mini">${M.sample?'Sample shop · ':''}${prods(k).length} product${prods(k).length===1?'':'s'}</span></div></div>${shMini(k)}
-    <div class="cta"><a class="btn red small" href="#c-${M.handle}">Open shop</a>${M.own?`<a class="btn soft small" href="#dash-page" data-shown="${esc(k)}">Edit</a>`:''}</div></div>`; }).join('')}</div>
-    <div class="panel"><h3>Open your own shop</h3><p class="muted">Add your name, your products and your photos. The page is ready as soon as you publish.</p><a class="btn red" style="align-self:flex-start" href="#collect" data-goreg>Design my shop</a></div></div>`; }
+  return `<section class="shshow" aria-label="Shops on Linili"><div class="stack" style="gap:14px"><h2>Your shop, open to the world</h2><p>Everything you sell, beautifully presented on one page. Customers browse, fill a basket and pay in their own currency, wherever they are.</p>
+    <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Visit ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-shops">Browse all shops</a></div></div>${shMini(k)}</section>`; }
+function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shopslist">${shopKeys().map(k=>{ const M=MERCHANTS[k]; return `<div class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b>${esc(M.name)}</b><span class="muted mini">${prods(k).length} product${prods(k).length===1?'':'s'}</span></div></div>${shMini(k)}
+    <div class="cta"><a class="btn red small" href="#c-${M.handle}">Visit shop</a>${M.own?`<a class="btn soft small" href="#dash-page" data-shown="${esc(k)}">Manage</a>`:''}</div></div>`; }).join('')}</div>
+    <div class="panel"><h3>There is room for yours</h3><p class="muted">Bring your name, your products and your story, and share your shop with customers everywhere.</p><a class="btn red" style="align-self:flex-start" href="#collect" data-goreg>Open my shop</a></div></div>`; }
 /* The designer's live preview when the page is a shop */
 function stShopPreview(){ const n=ST.name||'Your shop name', h=slug(ST.name)||'your-shop', img=safeImg(ST.img), L=ST.items;
   const card=(p,i,g)=>`<article class="shcard ${g?'ghost':''}"><div class="shpic" ${safeImg(p.img)?'':`style="background:${i%2?'#151112':safeHex(ST.bg)}"`}>${safeImg(p.img)?`<img src="${p.img}" alt="">`:`<span class="tx">${esc(p.name)}</span>`}</div><span class="in"><b>${esc(p.name)}</b><span class="shpr">${p.price?fmtN(p.price).replace(/\.00$/,''):'₦0'}${p.kind==='Subscription'?' <small>/ month</small>':''}</span></span><div class="ft"><span class="shbtn main">${p.kind==='Subscription'?'Subscribe':'Add to basket'}</span></div></article>`;
   return `<div class="browser"><div class="bbar"><i></i><i></i><i></i><span class="url">${ic('lock')}linili.io/c/<b>${esc(h)}</b></span></div><div class="bview">
-    <section class="shhero" style="background:${safeHex(ST.bg)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap"><span class="shface" style="background:rgba(0,0,0,.25);width:60px;height:60px">${esc(initials(n))}</span><h1>${esc(n)}</h1>
-      <div class="stack" style="grid-column:1/-1;gap:10px">${ST.sub?`<p><b>${esc(ST.sub)}</b></p>`:''}<p>${esc(ST.desc||'What you sell and where you are shows here.')}</p><div class="acts"><span class="shbtn lite">${ic('shareup')}Share on WhatsApp</span></div></div></div></section>
-    <div class="bshop">${L.length?`<div class="shgrid">${L.map((p,i)=>card(p,i)).join('')}</div>`:`<p class="muted mini">Your products show here. Add them in step 3.</p><div class="shgrid">${['Your first product','Your second product'].map((x,i)=>card({name:x,price:0},i,true)).join('')}</div>`}
+    <section class="sbanner mini" style="background:${img?'var(--band)':safeHex(ST.bg)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap"><div class="eyebrow">linili.io/c/${esc(h)}</div><h1>${esc(n)}</h1>${ST.sub&&!img?`<span class="sub">${esc(ST.sub)}</span>`:''}</div></section>
+    <div class="bshop"><p class="mini">${esc(ST.desc||'Tell customers who you are, what you sell and where to find you.')}</p>${L.length?`<div class="shgrid">${L.map((p,i)=>card(p,i)).join('')}</div>`:`<p class="muted mini">Your products take pride of place here.</p><div class="shgrid">${['Your first product','Your second product'].map((x,i)=>card({name:x,price:0},i,true)).join('')}</div>`}
     ${ST.fees.length?`<div class="panel" style="padding:14px;gap:6px"><b>Paying a fee or bill?</b><span class="mini muted">${ST.fees.map(f=>esc(f.name)+' '+fmtN(f.amount)).join(' · ')}</span></div>`:''}</div>
     <div class="shbagbar"><a>${ic('bag')}<span>View basket</span></a></div></div></div>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-stlay]'); if(!b||ST.layout===b.dataset.stlay) return; ST.layout=b.dataset.stlay;
