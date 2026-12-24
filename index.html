@@ -1044,6 +1044,89 @@ footer a:hover{text-decoration-color:var(--gold)}
 .ticks .sub.blk{display:block}
 </style>
 
+<style id="shopcss">
+/* ============ Collector shops (24 Dec 2026) ============ */
+body.shopfront header.top,body.shopfront #foot,body.shopfront #announce,body.shopfront .subpop,body.shopfront .exitpop{display:none!important}
+body.shopfront.hasbag{padding-bottom:84px}
+body.shopfront .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
+.showner{background:var(--lemon);color:#151112;font-size:13.5px;font-weight:600}
+.showner .wrap{display:flex;gap:6px 16px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-block:8px}
+.showner a{color:#151112;font-weight:800}
+.shtop{position:sticky;top:0;z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.shtop .wrap{display:flex;align-items:center;gap:10px;min-height:60px;padding-block:7px}
+.shtop .nm{display:flex;align-items:center;gap:10px;min-width:0;flex:1;color:var(--ink);text-decoration:none;font:800 16px/1.2 var(--display)}
+.shtop .nm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shface{border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;overflow:hidden}
+.shico{width:44px;height:44px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink);display:grid;place-items:center;flex:none;cursor:pointer;position:relative;text-decoration:none}
+.shico svg,.shbtn svg,.shbagbar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shico i{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:800 12px/21px var(--body);text-align:center}
+.shhero{position:relative;color:#fff;isolation:isolate;overflow:hidden}
+.shhero .bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;max-width:none}
+.shhero .ov{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,8,9,.82),rgba(10,8,9,.35))}
+.shhero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 24px;align-items:center;padding-block:30px}
+.shhero h1{font:800 clamp(27px,4.2vw,44px)/1.08 var(--display);margin:0;color:#fff;text-wrap:balance}
+.shhero p{margin:0;font-size:16px;line-height:1.5;max-width:62ch;color:#fff}
+.shhero .shface{border:3px solid rgba(255,255,255,.9)}
+.shhero .cta{margin-top:4px}
+.shhero .acts{display:flex;gap:8px;flex-wrap:wrap}
+.shbtn{border:0;border-radius:11px;min-height:46px;padding:10px 16px;font:700 15px var(--body);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;cursor:pointer}
+.shbtn.shwa{background:#0B6B41;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.shbtn.lite{background:rgba(255,255,255,.95);color:#151112}
+.shbtn.soft{background:var(--sunk);color:var(--ink)}
+.shbtn.main{background:var(--red);color:var(--on-red)}
+.shbtn[disabled]{opacity:.55;cursor:not-allowed}
+.shtools{display:flex;flex-direction:column;gap:12px}
+.shtools input[type=search]{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;min-height:48px;padding:10px 14px;font-size:16px;width:100%;max-width:460px}
+.shcats{display:flex;gap:8px;flex-wrap:wrap}
+.shcats button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:42px;padding:8px 16px;font:600 14px var(--body);cursor:pointer}
+.shcats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.shcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.shcard>a{color:var(--ink);text-decoration:none;display:flex;flex-direction:column;flex:1;min-width:0}
+.shpic{aspect-ratio:1/1;width:100%;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--sunk)}
+.shpic img{width:100%;height:100%;object-fit:cover;display:block;max-width:none}
+.shpic .em{font-size:clamp(60px,9vw,92px);line-height:1}
+.shpic .tx{color:#fff;font:800 22px/1.1 var(--display);padding:14px;text-align:center;overflow-wrap:anywhere}
+.shpic .so{position:absolute;left:10px;top:10px;background:#151112;color:#fff;border-radius:999px;padding:5px 11px;font-weight:700;font-size:12.5px}
+.shout .shpic>:not(.so){opacity:.4}
+.shcard .in{padding:12px 14px 4px;display:flex;flex-direction:column;gap:4px}
+.shcard .in b{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.shpr{font:800 19px var(--display);font-variant-numeric:tabular-nums}
+.shpr small{font:500 12.5px var(--body);color:var(--muted)}
+.shcard .ft{padding:8px 12px 12px}
+.shcard .ft .shbtn{width:100%}
+.shstep{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;background:var(--sunk);border-radius:11px;min-height:46px}
+.shstep button{border:0;background:transparent;color:var(--ink);height:46px;font:800 22px/1 var(--body);cursor:pointer;border-radius:11px}
+.shstep button[disabled]{opacity:.3;cursor:not-allowed}
+.shstep b{text-align:center;font-variant-numeric:tabular-nums}
+.shone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+.shone>.shpic{border-radius:18px} .shone .shpic .em{font-size:clamp(110px,18vw,190px)}
+.shone h1{font:800 clamp(25px,3.4vw,36px)/1.15 var(--display);margin:0}
+.shone .shpr{font-size:30px}
+.shone .acts{display:flex;gap:10px;flex-wrap:wrap} .shone .acts>*{flex:1 1 150px}
+.shmore{border-top:1px solid var(--line);padding-top:26px}
+.shall{align-self:center;min-height:52px;padding-inline:26px;font-size:16px}
+.shbagbar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.shbagbar a{max-width:560px;margin:0 auto;background:var(--red);color:var(--on-red);border-radius:13px;min-height:54px;padding:10px 18px;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px}
+.shbagbar a b{margin-left:auto;font-variant-numeric:tabular-nums}
+.shlines{display:flex;flex-direction:column}
+.shline{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.shline .shpic{border-radius:12px;width:64px} .shline .shpic .em{font-size:34px} .shline .shpic .tx{font-size:11px;padding:4px}
+.shline .shstep{width:138px}
+.shtotal{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:17px} .shtotal b{font:800 24px var(--display)}
+.shfoot{text-align:center;color:var(--muted);font-size:13.5px;padding:10px 0 4px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.shfoot a{color:var(--ink);font-weight:700}
+[data-soft] .shbtn.main{background:var(--surface);color:var(--red-ink);box-shadow:inset 0 0 0 1.5px var(--red)}
+@media (max-width:760px){.shone{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media (max-width:560px){
+  .shgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px} .shcard .in{padding:10px 10px 2px} .shcard .ft{padding:8px 10px 10px} .shcard .in b{font-size:14.5px} .shpr{font-size:17px}
+  .shhero .wrap{gap:12px 14px;padding-block:20px} .shhero .full{grid-column:1/-1} .shhero .shface{width:68px!important;height:68px!important}
+  .shline{grid-template-columns:52px minmax(0,1fr)} .shline .shpic{width:52px} .shline .shstep{grid-column:2;justify-self:start}
+  .shhero .shface{font-size:24px!important} .shcard .shpic .tx{font-size:16px;padding:8px} .shline>b{grid-column:2}
+  .shcats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none} .shcats button{flex:none}
+}
+</style>
+
 <header class="top">
   <div class="wrap">
     <button class="backbtn" id="backBtn" type="button" aria-label="Go back to the previous page" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg><span>Back</span></button>
@@ -1272,6 +1355,14 @@ for(const k of ['linds','awelen','everfreshly']){ const r=rng(hstr(k)+5), heads=
   if(k==='linds') payers['04419983321']={name:'Grace Eze · 12 Admiralty Way, Lekki', phone:'08034567812', branch:'Lagos', items:[['Home water plan',1850000]], status:'owing'};
   const firstOwing=Object.keys(payers).find(x=>payers[x].status!=='paid');
   Object.assign(MERCHANTS[k],{fees:heads.map(h=>({name:h[0], amount:h[2]})), payers, ref:{label:OWNREF[k], hint:k==='linds'?'04419983321':firstOwing, mode:'owed'}}); }
+/* Sample trader, shown only while Testing aids is on (Admin › Features). It shows a trader what a shop looks like. */
+MERCHANTS['mama-ngozi']={name:'Mama Ngozi Foodstuff', handle:'mama-ngozi', color:'#11643A', cat:'food', own:true, vis:'public', sample:true, face:'ada',
+  blurb:'Fresh foodstuff and kitchen basics from Mile 12 market. Order here and I will pack it for you.', shop:{wa:'08062796511', deliv:'Lekki, Ajah, Victoria Island and Ikoyi. Pick up at the stall any day except Sunday.'},
+  split:[['Mama Ngozi Foodstuff account',100]], fees:[], payers:{}, ref:{label:'Customer number', mode:null, hint:''},
+  products:[['Long grain rice · 5 kg','Grains',1250000,'🍚','Clean, stone-free rice in a sealed bag.',30],['Brown beans · 1 paint','Grains',780000,'🫘','Handpicked beans. No weevils.',14],['Groundnuts · 1 bottle','Grains',250000,'🥜','Roasted and peeled this week.',22],
+    ['Fresh tomatoes · small basket','Fresh',650000,'🍅','Firm tomatoes that arrive every morning.',9],['Red pepper · 1 paint','Fresh',420000,'🌶️','Fresh and very hot.',12],['Ripe plantain · bunch','Fresh',550000,'🍌','Ready to fry today, or keep for two days.',7],['Yam · 1 big tuber','Fresh',480000,'🍠','Benue yam. Dry and sweet.',18],
+    ['Crate of eggs · 30','Protein',620000,'🥚','Large farm eggs, packed safely for the road.',11],['Smoked catfish · 4 pieces','Protein',900000,'🐟','Well dried, no sand.',0],['Whole chicken · cleaned','Protein',1100000,'🍗','Cleaned and cut the way you want it.',6]
+  ].map((p,i)=>({id:'mn'+(i+1), name:p[0], cat:p[1], price:p[2], emo:p[3], note:p[4], stock:p[5], kind:'Physical'}))};
 /* Collectors registered from this browser */
 let REG = lsGet('lp-cols', {}); for(const k in REG){ if(REG[k] && REG[k].name && !MERCHANTS[k]) MERCHANTS[k]=REG[k]; }
 const saveReg = () => lsSet('lp-cols', REG);
@@ -1338,6 +1429,7 @@ function applyCfg(){ const P=CFG.pricing;
   PRICING.transfer=[[500000,Math.round(+P.t1*100)],[5000000,Math.round(+P.t2*100)],[Infinity,Math.round(+P.t3*100)]];
   for(const c in CFG.cur) if(CUR[c] && +CFG.cur[c].rate>0) CUR[c].rate=+CFG.cur[c].rate; }
 applyCfg();
+if(CFG.features.testaids===false){ delete MERCHANTS['mama-ngozi']; if(MK==='mama-ngozi') MK='linds'; }
 const curOn = c => c==='NGN' || !!(CFG.cur[c] && CFG.cur[c].on);
 const curList = () => Object.keys(CUR).filter(curOn);
 const feat = k => CFG.features[k]!==false;
@@ -2009,7 +2101,7 @@ function bannerHTML(mk, mini, b){ const M=MERCHANTS[mk]; if(b===undefined) b=sho
   return `<section class="sbanner${mini?' mini':''}" style="background:${img?'var(--band)':safeHex(des?des.bg:M.color)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap"><div class="eyebrow">linili.io/c/${esc(M.handle)}</div><h1>${esc(img?M.name:head)}</h1>${sub&&!img?`<span class="sub">${esc(sub)}</span>`:''}</div></section>`; }
 function offPage(name){ return `<section class="band phead"><div class="wrap"><div class="eyebrow">${esc(name)}</div><h1>Not available right <em>now</em>.</h1><p>This part of Linili is switched off at the moment. Please check back soon.</p><div class="cta"><a class="btn lemon" href="#home">Go to the home page</a></div></div></section>`; }
 const kindPill = p => `<span class="pill ${p.kind==='Digital'?'lem':p.kind==='Subscription'?'good':''}">${esc(p.kind)}${p.interval?' · '+esc(p.interval):''}</span>`;
-function openProd(mk,pid){ const M=MERCHANTS[mk], p=prods(mk).find(x=>x.id===pid); if(!p) return; const im=pimg(mk,pid), url='https://linili.io/c/'+M.handle+'/'+pid;
+function openProd(mk,pid){ const M=MERCHANTS[mk], p=prods(mk).find(x=>x.id===pid); if(!p) return; const im=pimg(mk,pid), url=colUrl(M.handle,pid);
   drawer(`<div class="rowh"><span class="eyebrow">${esc(M.name)}</span><button class="btn soft small" type="button" data-close>Close</button></div>
     ${im?`<img src="${im}" alt="${esc(p.name)}" style="border-radius:14px;width:100%">`:''}${kindPill(p)}<h2 style="font-size:28px">${esc(p.name)}</h2>
     <p style="font-size:16px">${esc(pdesc(mk,p))}</p><span class="pr" style="font:800 26px var(--display);font-stretch:88%">${fmtN(p.price)}${p.interval?`<span class="mini muted"> / ${per(p.interval)}</span>`:''}</span>
@@ -3456,7 +3548,7 @@ function wireCP(){ const box=$('cpay'); if(!box) return; const k=CP.k, R=refOf(k
   if(CP.stage==='pay' && !CP.done) wirePayStep('cpay', cpOpts(), drawCP);
 }
 function pageCollector(k){
-  const M=MERCHANTS[k], S=shopOf(k), st=mstat(k), vis=visOf(k), R=refOf(k), ps=prods(k), url='https://linili.io/c/'+M.handle;
+  const M=MERCHANTS[k], S=shopOf(k), st=mstat(k), vis=visOf(k), R=refOf(k), ps=prods(k), url=colUrl(M.handle);
   const rules=(dataOf(k).rules||[]).filter(r=>r.active!==false), open=st==='live';
   if(CP.k!==k) CP=cpNew(k);
   const same=Object.keys(MERCHANTS).filter(x=>x!==k && listed(x) && catOf(x)===catOf(k)).slice(0,6);
@@ -3469,10 +3561,10 @@ function pageCollector(k){
       ${rules.length?`<div class="panel"><h3>What paying unlocks</h3>${unlockSummary(k,rules)}</div>`:''}
       <div class="panel"><h3>Ways to pay</h3><p class="muted mini">Card, bank transfer, USSD, Linili ID, mobile money, Apple Pay and Google Pay${posLive(k)?', and by card on our POS in person':''}. From abroad in ${curList().length-1} other currencies.</p>${cardStrip()}</div>
       <div class="panel qrp"><div class="qrwrap">${qrSVG(url,3)}</div><div class="stack" style="gap:6px"><h3>Scan to pay</h3><p class="muted mini">Point any phone camera at the code to open this page and pay.</p><button class="btn soft small" type="button" data-qrsign="${k}" style="align-self:flex-start">Print a counter sign</button></div></div></div></div>`:''}
-    ${ps.length&&!ps.some(p=>p.track)?`<div class="stack" style="gap:12px"><h2 style="font-size:28px">${R.mode?'Products and services':'What we offer'}</h2><div class="shopgrid">${ps.map((p,i)=>{ const im=pimg(k,p.id); return `<article class="prod">${im?`<img class="pimg" src="${im}" alt="${esc(p.name)}">`:`<div class="art" style="background:${artBg(M,i)}">${esc(p.art||p.name)}</div>`}<div class="bd">
+    ${ps.length&&!ps.some(p=>p.track)?`<div class="stack" style="gap:12px"><h2 style="font-size:28px">${R.mode?'Products and services':'What we offer'}</h2><div class="shopgrid">${ps.slice(0,3).map((p,i)=>{ const im=pimg(k,p.id); return `<article class="prod">${im?`<img class="pimg" src="${im}" alt="${esc(p.name)}">`:`<div class="art" style="background:${artBg(M,i)}">${esc(p.art||p.name)}</div>`}<div class="bd">
       ${kindPill(p)}<h3>${esc(p.name)}</h3><p class="muted mini desc">${esc(pdesc(k,p))}</p>
       <div class="rowh"><span class="pr">${fmtN(p.price)}${p.interval?`<span class="mini muted"> / ${per(p.interval)}</span>`:''}</span><div class="cta"><button class="btn soft small" type="button" data-prod="${k}:${p.id}">Details</button>${open?`<a class="btn red small" href="#checkout" data-ckp="${k}:${p.id}:NGN">${p.kind==='Subscription'?'Subscribe':'Buy'}</a>`:''}</div></div>
-      ${p.stock!=null?`<span class="note">${p.stock} in stock</span>`:''}</div></article>`; }).join('')}</div></div>`:''}
+      ${p.stock!=null?`<span class="note">${p.stock} in stock</span>`:''}</div></article>`; }).join('')}</div><a class="btn soft" style="align-self:flex-start" href="#c-${M.handle}/all">See everything from ${esc(M.name)} (${ps.length})</a></div>`:''}
     ${!R.mode&&!ps.length?`<div class="panel"><p class="muted">${esc(M.name)} has not listed what it collects yet.</p></div>`:''}
     ${same.length?`<div class="stack" style="gap:10px"><span class="eyebrow">More ${esc(catName(catOf(k)).toLowerCase())}</span><div class="pgrid">${same.map(colCard).join('')}</div></div>`:''}
     <div class="shopcta"><div><b>Collect money like ${esc(M.name)}</b><p class="mini">Get a collector page, a dashboard and every way to get paid.</p></div><div class="cta"><a class="btn lemon small" href="#collect" data-goreg>Register to collect</a><a class="btn ghost small" href="#collectors">All collectors</a></div></div>
@@ -4379,7 +4471,7 @@ function wireCollectDash(){
 
 /* ============ Collector dashboard: page editor ============ */
 let PDRAFT=null, BMODE='design';
-function pdraftFresh(){ const S=shopOf(MK), R=refOf(MK); PDRAFT={mk:MK, banner:S.banner?clone(S.banner):null, desc:S.desc||'', vis:visOf(MK), cat:catOf(MK), refLabel:R.label, refMode:S.refMode||(R.mode||'none'), fees:clone(feesOf(MK))}; BMODE=PDRAFT.banner&&PDRAFT.banner.type==='image'?'image':'design'; }
+function pdraftFresh(){ const S=shopOf(MK), R=refOf(MK); PDRAFT={mk:MK, banner:S.banner?clone(S.banner):null, desc:S.desc||'', vis:visOf(MK), cat:catOf(MK), refLabel:R.label, refMode:S.refMode||(R.mode||'none'), fees:clone(feesOf(MK)), layout:layoutOf(MK), ...shopInfo(MK)}; BMODE=PDRAFT.banner&&PDRAFT.banner.type==='image'?'image':'design'; }
 function dashPage(){
   if(!PDRAFT || PDRAFT.mk!==MK) pdraftFresh();
   const P=PDRAFT, ps=prods(), M=MERCHANTS[MK], b=P.banner, d=b&&b.type==='design'?b:{bg:M.color, head:M.name, sub:''}, ro=!canWrite(), url='linili.io/c/'+M.handle;
@@ -4394,6 +4486,7 @@ function dashPage(){
     <label class="f" for="pg-mode">Payers<select id="pg-mode"><option value="owed" ${P.refMode==='owed'?'selected':''}>Look up what they owe by their own number</option><option value="amount" ${P.refMode==='amount'?'selected':''}>Enter their number and the amount</option><option value="none" ${P.refMode==='none'?'selected':''}>Only buy products and services</option></select></label>
     <label class="f" for="pg-ref">What payers enter<input id="pg-ref" value="${esc(P.refLabel)}" placeholder="e.g. Membership number"><span class="hint">Membership, student, unit, meter, property or customer number.</span></label>
     <p class="note">Upload who owes what in <a href="#dash-collect">Payers and arrears</a>, and decide what payment unlocks in <a href="#dash-access">Access rules</a>.</p></div></div>
+  ${shopSettingsHTML(P)}
   <div class="two"><div class="panel"><div class="rowh"><h3>Banner</h3>${b?'<button class="btn soft small" type="button" id="bRemove">Remove banner</button>':''}</div>
     <div id="bPrev">${bannerHTML(MK,true,b)}</div>
     <div class="seg2" role="group" aria-label="Banner type"><button type="button" data-bm="design" aria-pressed="${BMODE==='design'}">Design a banner</button><button type="button" data-bm="image" aria-pressed="${BMODE==='image'}">Upload an image</button></div>
@@ -4406,11 +4499,12 @@ function dashPage(){
     <h3>What you collect</h3>${P.fees.length?`<div class="tw"><table><tbody>${P.fees.map((f,i)=>`<tr><td>${esc(f.name)}</td><td class="r">${fmtN(f.amount)}</td><td style="width:1%"><button class="copy" type="button" data-fdel="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted mini">Dues, levies, fees and charges payers owe you. Leave empty if you only sell products.</p>'}
     <div class="fgrid"><label class="f" for="fe-name">Fee<input id="fe-name" placeholder="e.g. Annual dues"></label><label class="f" for="fe-amt">Amount (₦)<input id="fe-amt" type="number" min="100"></label></div>
     <button class="btn soft small" type="button" id="feAdd" style="align-self:flex-start">Add fee</button></div></div>
-  <div class="stack"><h3>Products and services</h3><div class="tw"><table><thead><tr><th>Product or service</th><th>Type</th><th class="r">Price</th><th class="r">Sold</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${pimg(MK,p.id)?'<span class="pill good" style="margin-bottom:4px">Photo</span> ':''}${esc(p.name)}<span class="sub">${esc(pdesc(MK,p).slice(0,90))}${pdesc(MK,p).length>90?'…':''}</span></td><td>${esc(p.kind)}${p.stock!=null?`<span class="sub">${p.stock} in stock</span>`:''}</td><td class="r">${fmtN(p.price)}</td><td class="r">${D().txns.filter(x=>x.pid===p.id&&x.status==='successful').length}</td><td><button class="btn soft small" type="button" data-edp="${p.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing listed yet.</td></tr>'}</tbody></table></div>
+  <div class="stack"><h3>Products and services</h3><div class="tw"><table><thead><tr><th>Product or service</th><th>Type</th><th class="r">Price</th><th class="r">Sold</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td>${pimg(MK,p.id)?'<span class="pill good" style="margin-bottom:4px">Photo</span> ':''}${esc(p.name)}<span class="sub">${esc(pdesc(MK,p).slice(0,90))}${pdesc(MK,p).length>90?'…':''}</span></td><td>${esc(p.kind)}${pOut(MK,p)?'<span class="sub">Sold out</span>':p.stock!=null?`<span class="sub">${p.stock} in stock</span>`:''}</td><td class="r">${fmtN(p.price)}</td><td class="r">${D().txns.filter(x=>x.status==='successful').reduce((a,x)=>a+(x.lines?x.lines.filter(l=>l.pid===p.id).reduce((b,l)=>b+l.n,0):x.pid===p.id?1:0),0)}</td><td><button class="btn soft small" type="button" data-edp="${p.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing listed yet.</td></tr>'}</tbody></table></div>
   <form class="panel" id="prForm" novalidate><h3>Add a product or service</h3>
     <label class="f" for="pr-name">Name<input id="pr-name" placeholder="e.g. Solar sizing guide"></label>
-    <div class="fgrid"><label class="f" for="pr-kind">Type<select id="pr-kind"><option>Service</option><option>Digital</option><option>Physical</option><option>Subscription</option></select></label>
+    <div class="fgrid"><label class="f" for="pr-kind">Type<select id="pr-kind"><option value="Physical" ${layoutOf(MK)==='shop'?'selected':''}>Physical item</option><option ${layoutOf(MK)==='shop'?'':'selected'}>Service</option><option>Digital</option><option>Subscription</option></select></label>
     <label class="f" for="pr-price">Price (₦)<input id="pr-price" type="number" min="100"></label>
+    <label class="f wide" for="pr-cat"><span>Group <span class="count">optional</span></span><input id="pr-cat" list="shCats" maxlength="30" placeholder="e.g. Shoes, Drinks, Fresh food">${catList()}<span class="hint">Customers can tap a group to see only those items.</span></label>
     <label class="f wide" for="pr-desc">Description <span class="count" id="pr-desc-c">0/400</span><textarea id="pr-desc" rows="4" maxlength="400" placeholder="What it is, who it is for and what the buyer gets."></textarea></label>
     <label class="f wide" for="pr-img">Photo<input id="pr-img" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">Optional. Without one, your page shows a coloured card.</span></label>
     <label class="f wide" for="pr-file">File to deliver (digital only)<input id="pr-file" type="file"><span class="hint">Stored privately. Buyers get a link that expires in 24 hours.</span></label></div>
@@ -4419,7 +4513,7 @@ function dashPage(){
 function wirePage(){
   const P=PDRAFT, prev=()=>{ $('bPrev').innerHTML=bannerHTML(MK,true,P.banner); };
   document.querySelectorAll('[data-pv]').forEach(x=>x.onclick=()=>{ P.vis=x.dataset.pv; document.querySelectorAll('[data-pv]').forEach(y=>y.setAttribute('aria-pressed',String(y===x))); $('pvNote').textContent=P.vis==='public'?'Listed in the Linili directory under your type, and found by search.':'Hidden from the directory and search. Only people with your link can open it and pay.'; });
-  $('pg-cat').onchange=e=>{ P.cat=e.target.value; }; $('pg-mode').onchange=e=>{ P.refMode=e.target.value; }; $('pg-ref').oninput=e=>{ P.refLabel=e.target.value; };
+  wireShopSettings(P); $('pg-cat').onchange=e=>{ P.cat=e.target.value; }; $('pg-mode').onchange=e=>{ P.refMode=e.target.value; }; $('pg-ref').oninput=e=>{ P.refLabel=e.target.value; };
   document.querySelectorAll('[data-bm]').forEach(x=>x.onclick=()=>{ BMODE=x.dataset.bm; render(); });
   const des=()=>{ const bg=(document.querySelector('input[name="b-bg"]:checked')||{}).value||MERCHANTS[MK].color; P.banner={type:'design', bg:safeHex(bg), head:$('b-head').value.trim()||MERCHANTS[MK].name, sub:$('b-sub').value.trim()}; prev(); };
   if($('b-head')){ $('b-head').oninput=des; $('b-sub').oninput=des; document.querySelectorAll('input[name="b-bg"]').forEach(r=>r.onchange=des); }
@@ -4430,24 +4524,30 @@ function wirePage(){
   $('feAdd').onclick=()=>{ const n=$('fe-name').value.trim(), a=Math.round((+$('fe-amt').value||0)*100); if(!n||a<10000){ toast('Enter the fee name and an amount of at least ₦100.'); return; } P.fees.push({name:n, amount:a}); if(P.refMode==='none') P.refMode='owed'; render(); };
   const pd=$('pr-desc'); pd.oninput=()=>{ $('pr-desc-c').textContent=pd.value.length+'/400'; };
   $('pgSave').onclick=async()=>{ const btn=$('pgSave'); if(!P.refLabel.trim()){ toast('Say what payers enter, for example Membership number.'); return; }
-    const S=clone(shopOf(MK)); Object.assign(S,{banner:P.banner, desc:P.desc.trim(), vis:P.vis, cat:P.cat, refLabel:P.refLabel.trim(), refMode:P.refMode, fees:P.fees, updatedAt:new Date().toISOString()});
+    if(P.wa.trim()&&!waOk(P.wa)){ toast('Enter the WhatsApp number as 11 digits starting with 0, or with the country code.'); $('pg-wa').focus(); return; }
+    const S=clone(shopOf(MK)); Object.assign(S,{layout:P.layout, wa:P.wa.trim(), deliv:P.deliv.trim(), banner:P.banner, desc:P.desc.trim(), vis:P.vis, cat:P.cat, refLabel:P.refLabel.trim(), refMode:P.refMode, fees:P.fees, updatedAt:new Date().toISOString()});
     btn.disabled=true; btn.textContent='Saving…'; try{ await saveDoc('shops',MK,S); PDRAFT=null; render(); toast('Page saved'+(P.vis==='private'?'. It is private: share the link with your payers.':'')); }catch(e){ saveErr(e); btn.disabled=false; btn.textContent='Save page'; } };
   $('prForm').onsubmit=async e=>{ e.preventDefault(); const er=$('prErr'); er.hidden=true; const n=$('pr-name').value.trim(), pr=+$('pr-price').value, k=$('pr-kind').value, desc=$('pr-desc').value.trim(), f=$('pr-img').files[0];
     if(!n||!(pr>=100)){ er.textContent='Enter a name and a price of at least ₦100.'; er.hidden=false; return; }
-    let img=''; if(f){ try{ img=await shrinkImg(f,960,600,0.72); }catch(x){ er.textContent='The photo must be a JPG, PNG or WebP image.'; er.hidden=false; return; } }
+    let img=''; if(f){ try{ img=await shrinkImg(f,720,720,0.7); }catch(x){ er.textContent='The photo must be a JPG, PNG or WebP image.'; er.hidden=false; return; } }
     const id=rid('p',6), S=clone(shopOf(MK)); S.extra=(S.extra||[]).concat([{id, name:n, kind:k, price:Math.round(pr*100), note:desc.slice(0,90), art:n.split(' ')[0], interval:k==='Subscription'?'monthly':undefined}]);
-    S.prod=S.prod||{}; S.prod[id]={desc};
+    S.prod=S.prod||{}; S.prod[id]={desc, cat:$('pr-cat').value.trim()};
     try{ await saveDoc('shops',MK,S); if(img) await saveDoc('shopmedia',MK+'-'+id,{img}); render(); toast('Added to your page'); }catch(x){ saveErr(x); } };
 }
-function openShowcase(pid){ const p=prods().find(x=>x.id===pid); if(!p) return; let img=pimg(MK,pid), changed=false; const ro=!canWrite();
+function openShowcase(pid){ const p=prods().find(x=>x.id===pid); if(!p) return; let img=pimg(MK,pid), changed=false; const exP=(shopOf(MK).extra||[]).find(x=>x.id===pid); const ro=!canWrite();
   drawer(`<div class="rowh"><h2 style="font-size:24px">${esc(p.name)}</h2><button class="btn soft small" type="button" data-close>Close</button></div>
     <div id="scPrev">${img?`<img src="${img}" alt="" style="border-radius:12px;width:100%">`:'<p class="muted mini">No photo yet. Your page shows a coloured card instead.</p>'}</div>
     <label class="f" for="sc-img">Photo<input id="sc-img" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <label class="f" for="sc-desc">Description <span class="count" id="sc-c">${pdesc(MK,p).length}/400</span><textarea id="sc-desc" rows="6" maxlength="400">${esc(pdesc(MK,p))}</textarea><span class="hint">What it is, who it is for and what the buyer gets.</span></label>
-    ${ro?'<div class="ro">Only people who can edit this page can save changes.</div>':''}<div class="cta"><button class="btn red" type="button" id="scSave" ${ro?'disabled':''}>Save</button></div>`);
+    ${exP?`<label class="f" for="sc-price">Price (₦)<input id="sc-price" type="number" min="100" step="any" value="${exP.price/100}"></label>`:''}${p.track?'':`<label class="f" for="sc-cat">Group<input id="sc-cat" list="shCats" maxlength="30" value="${esc(pcat(MK,p))}">${catList()}</label>`}
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px"><input type="checkbox" id="sc-out" style="width:20px;height:20px" ${pset(MK,pid).out?'checked':''}>Sold out for now</label>
+    ${ro?'<div class="ro">Only people who can edit this page can save changes.</div>':''}<div class="cta"><button class="btn red" type="button" id="scSave" ${ro?'disabled':''}>Save</button>${exP&&!ro?'<button class="btn soft" type="button" id="scDel">Remove from my page</button>':''}</div>`);
+  const dl=$('scDel'); if(dl) dl.onclick=async()=>{ if(dl.dataset.sure!=='1'){ dl.dataset.sure='1'; dl.textContent='Tap again to remove'; return; } const S=clone(shopOf(MK)); S.extra=(S.extra||[]).filter(x=>x.id!==pid); if(S.prod) delete S.prod[pid];
+    try{ await saveDoc('shops',MK,S); if(MEDIA[MK+'-'+pid]) await saveDoc('shopmedia',MK+'-'+pid,{img:''}); closeDrawer(); render(); toast('Removed from your page'); }catch(x){ saveErr(x); } };
   $('sc-desc').oninput=e=>{ $('sc-c').textContent=e.target.value.length+'/400'; };
-  $('sc-img').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ img=await shrinkImg(f,960,600,0.72); changed=true; $('scPrev').innerHTML=`<img src="${img}" alt="" style="border-radius:12px;width:100%">`; }catch(x){ toast('Choose a JPG, PNG or WebP image.'); } };
-  $('scSave').onclick=async()=>{ const S=clone(shopOf(MK)); S.prod=S.prod||{}; S.prod[pid]={desc:$('sc-desc').value.trim()};
+  $('sc-img').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ img=await shrinkImg(f,720,720,0.7); changed=true; $('scPrev').innerHTML=`<img src="${img}" alt="" style="border-radius:12px;width:100%">`; }catch(x){ toast('Choose a JPG, PNG or WebP image.'); } };
+  $('scSave').onclick=async()=>{ const S=clone(shopOf(MK)); S.prod=S.prod||{}; S.prod[pid]={...(S.prod[pid]||{}), desc:$('sc-desc').value.trim(), out:$('sc-out').checked}; if($('sc-cat')) S.prod[pid].cat=$('sc-cat').value.trim();
+    if($('sc-price')){ const v=Math.round((+$('sc-price').value||0)*100); if(v<10000){ toast('Enter a price of at least ₦100.'); return; } S.extra.find(x=>x.id===pid).price=v; }
     try{ await saveDoc('shops',MK,S); if(changed) await saveDoc('shopmedia',MK+'-'+pid,{img}); closeDrawer(); render(); toast('Saved'); }catch(x){ saveErr(x); } };
 }
 
@@ -4586,8 +4686,8 @@ function invoiceDoc(ref){ const M=MERCHANTS[MK], R=refOf(MK), p=payersOf(MK)[ref
     table:{head:['Item','Amount'], rows:(p.items||[]).map(i=>[i[0],fmtN(i[1])]), foot:['Total due',fmtN(total)], right:[1]},
     qr:link, note:'Pay online by card, bank transfer, USSD or Linili ID, from Nigeria or abroad. Scan the code or open the link.',
     share:`Hello ${p.name.split(' · ')[0]}, here is your invoice from ${M.name}: ${fmtN(total)} for ${(p.items||[]).map(i=>i[0]).join(', ')}. Pay here: ${link}`, shareTo:to}; }
-function signDoc(k){ const M=MERCHANTS[k], R=refOf(k), url='https://linili.io/c/'+M.handle;
-  const html=`<div class="pdoc sign" id="pdoc">${markHTML()}<h1>${esc(M.name)}</h1><p class="muted">Scan with your phone camera to pay</p>${qrSVG(url,6)}<p class="mono mini">${esc(url)}</p>${R.mode?`<p>Have your <b>${esc(R.label.toLowerCase())}</b> ready.</p>`:''}<p class="mini muted">Card · Bank transfer · USSD · Linili ID · From abroad</p></div>`;
+function signDoc(k){ const M=MERCHANTS[k], R=refOf(k), url=colUrl(M.handle), shop=layoutOf(k)==='shop';
+  const html=`<div class="pdoc sign" id="pdoc">${markHTML()}<h1>${esc(M.name)}</h1><p class="muted">${shop?'Scan with your phone camera to see everything we sell and pay':'Scan with your phone camera to pay'}</p>${qrSVG(url,6)}<p class="mono mini">${esc(url)}</p>${R.mode&&!shop?`<p>Have your <b>${esc(R.label.toLowerCase())}</b> ready.</p>`:''}<p class="mini muted">Card · Bank transfer · USSD · Linili ID · From abroad</p></div>`;
   return {kind:'Counter sign', file:'Linili-QR', id:M.handle, html}; }
 
 document.addEventListener('click',e=>{
@@ -5092,7 +5192,7 @@ function dashOrders(){ const O=ordersOf(), P=prods(), M=MERCHANTS[MK];
     <div class="kpi"><span>Completed</span><b>${O.filter(oDone).length}</b><small>Delivered, done or access sent</small></div><div class="kpi"><span>Products</span><b>${P.length}</b><small>On your collector page</small></div></div>
   <div class="panel"><div class="rowh"><h3>Orders</h3><div class="chips" role="group" aria-label="Show">${[['all','All'],['new','New'],['prog','In progress'],['done','Completed']].map(c=>`<button type="button" data-x="of" data-v="${c[0]}" aria-pressed="${OF===c[0]}">${c[1]}</button>`).join('')}</div></div>
     ${list.length?`<div class="tw"><table><thead><tr><th>Order</th><th>Customer</th><th>Item</th><th class="r">Paid</th><th>Stage</th><th></th></tr></thead><tbody>${list.map(o=>{ const st=STEPS[o.kind]||STEPS.Service, nx=st[o.step+1];
-      return `<tr><td class="mono">${esc(o.id)}<span class="sub">${dt(o.at)}</span></td><td>${esc(o.name)}<span class="sub">${esc(o.email)}</span></td><td>${esc(o.item)}<span class="sub">${esc(o.kind)}</span></td><td class="r">${fmtN(o.amt)}</td><td>${stPill(oDone(o)?'paid':o.step===0?'pending':'processing')}<span class="sub">${esc(st[o.step])}</span></td>
+      return `<tr><td class="mono">${esc(o.id)}<span class="sub">${dt(o.at)}</span></td><td>${esc(o.name)}<span class="sub">${esc(o.email)}</span></td><td>${esc(o.item)}<span class="sub">${esc(o.where||o.kind)}</span>${o.note?`<span class="sub">Note: ${esc(o.note)}</span>`:''}</td><td class="r">${fmtN(o.amt)}</td><td>${stPill(oDone(o)?'paid':o.step===0?'pending':'processing')}<span class="sub">${esc(st[o.step])}</span></td>
         <td><div class="cta" style="flex-wrap:nowrap">${nx?`<button class="btn red small" type="button" data-x="o-next" data-id="${o.id}">Mark ${esc(nx.toLowerCase())}</button>`:''}<button class="btn soft small" type="button" data-x="o-msg" data-id="${o.id}">Message</button></div></td></tr>`; }).join('')}</tbody></table></div>`:'<p class="muted">No orders here.</p>'}</div>
   <div class="panel"><h3>Your products</h3><div class="xgrid">${P.map(p=>`<div class="pcard" style="gap:6px"><span class="pill">${esc(p.kind)}</span><b>${esc(p.name)}</b><span class="mini muted">${esc(pdesc(MK,p))}</span>
       <span><b>${fmtN(p.price)}</b>${p.interval?` <span class="muted mini">/ ${esc(p.interval)}</span>`:''}${p.stock!=null?` <span class="muted mini">· ${p.stock} in stock</span>`:''}</span>
@@ -5102,7 +5202,7 @@ function dashOrders(){ const O=ordersOf(), P=prods(), M=MERCHANTS[MK];
 function wireOrders(){ const pg=$('xpg'); if(!pg) return;
   pg.onclick=e=>{ const b=e.target.closest('[data-x]'); if(!b) return; const a=b.dataset.x, o=ordersOf().find(z=>z.id===b.dataset.id);
     if(a==='of'){ OF=b.dataset.v; render(); return; }
-    if(a==='p-link'){ copyText('https://linili.io/c/'+MERCHANTS[MK].handle+'/'+b.dataset.id); return; }
+    if(a==='p-link'){ copyText(colUrl(MERCHANTS[MK].handle,b.dataset.id)); return; }
     if(!o) return;
     if(a==='o-next'){ o.step++; const st=(STEPS[o.kind]||STEPS.Service)[o.step]; audit('Marked '+o.id+' as '+st.toLowerCase()); xRedo(); toast(o.id+': '+st+'. '+o.name.split(' ')[0]+' has been told on WhatsApp.'); }
     if(a==='o-msg') toast('Opens WhatsApp to '+o.name+' with order '+o.id+' in the message.');
@@ -5609,6 +5709,202 @@ function courseShelf(k, ps, open){ if(!ps.some(p=>p.track)) return ''; const M=M
         ${kindPill(p)}<h3>${esc(p.name)}</h3><span class="mini muted mono">${esc(codeOf(p))}</span>
         <div class="rowh"><span class="pr">$${p.usd}<span class="mini muted" style="display:block;font-weight:500">about ${fmtN(p.price)}</span></span><div class="cta"><button class="btn soft small" type="button" data-prod="${k}:${p.id}">Details</button>${open?`<a class="btn red small" href="#unlock-${esc(codeOf(p).toLowerCase())}">Unlock</a>`:''}</div></div></div></article>`; }).join('')}</div></div>`; }).join('')}</div>`; }
 
+/* =====================================================================
+   COLLECTOR SHOPS (24 Dec 2026)
+   A trader's page works as their website. Addresses, all under the collector's own link:
+     #c-<name>            the shop (Shop layout) or the bill page (Fees and bills layout)
+     #c-<name>/all        every product, for collectors on the Fees and bills layout
+     #c-<name>/<product>  one product first, then "More from this shop"
+     #c-<name>/basket     basket, delivery details and payment
+     #c-<name>/bills      fees and bills, for shops that also collect dues
+   Shareable links use linili.io/c/<name>/<product>; vercel.json sends them to this page.
+   A shop never shows another trader's goods.
+   BACKEND: products, photos, stock, baskets and orders live in this browser until the backend exists, so a
+   customer on another phone cannot see a trader's own products yet. The server must re-price every basket
+   and check stock before charging; never trust the total sent by the browser.
+   ===================================================================== */
+Object.assign(IC, {bag:'<path d="M6 8h12l1.2 12.5H4.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>', shareup:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/>', chatb:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>', arrl:'<path d="M19 12H5M12 19l-7-7 7-7"/>'});
+/* Links work on linili.io and on Vercel previews; a file opened from a computer still shares the real address */
+function colUrl(h, sub){ const own=/(\.vercel\.app|(^|\.)linili\.io|^localhost)$/.test(location.hostname); return (own?location.origin:'https://linili.io')+'/c/'+h+(sub?'/'+encodeURIComponent(sub):''); }
+const shopInfo = k => { const S=shopOf(k), d=MERCHANTS[k].shop||{}; return {wa:S.wa!=null?S.wa:(d.wa||''), deliv:S.deliv!=null?S.deliv:(d.deliv||'')}; };
+const layoutOf = k => { const M=MERCHANTS[k], S=shopOf(k); if(M.biller) return 'bills'; if(S.layout) return S.layout; const some=prods(k).length>0; return some&&(['shops','food'].includes(catOf(k))||!refOf(k).mode)?'shop':'bills'; };
+const pset = (k,id) => ((shopOf(k).prod)||{})[id]||{};
+const pcat = (k,p) => p.track ? AWL_TRACKS[p.track] : (pset(k,p.id).cat!=null ? pset(k,p.id).cat : (p.cat||''));
+const pOut = (k,p) => !!pset(k,p.id).out || p.stock===0;
+const canBag = p => p.kind!=='Subscription' && !p.track;
+const shWaNum = v => { const d=digits(v); return /^0\d{10}$/.test(d) ? '234'+d.slice(1) : d; };
+const waOk = v => /^(0\d{10}|\+?\d{11,15})$/.test(String(v||'').replace(/[\s()-]/g,''));
+const waLink = (text, to) => 'https://wa.me/'+(to?shWaNum(to):'')+'?text='+encodeURIComponent(text);
+
+/* ----- Basket: one per shop, kept in this browser ----- */
+let BAGS = lsGet('lp-bag', {}); if(!isObj(BAGS)) BAGS={};
+const saveBags = () => lsSet('lp-bag', BAGS);
+function bagOf(k){ const b=isObj(BAGS[k])?BAGS[k]:{}, P=prods(k); return Object.keys(b).map(id=>{ const p=P.find(x=>x.id===id); if(!p||!canBag(p)||pOut(k,p)) return null; const max=p.stock!=null?p.stock:99, n=Math.max(0,Math.min(max,Math.floor(+b[id])||0)); return n?{p,n}:null; }).filter(Boolean); }
+const bagN = k => bagOf(k).reduce((a,l)=>a+l.n,0);
+const bagSum = k => bagOf(k).reduce((a,l)=>a+l.n*l.p.price,0);
+const bagQty = (k,id) => (bagOf(k).find(l=>l.p.id===id)||{n:0}).n;
+function bagSet(k,id,n){ const p=prods(k).find(x=>x.id===id); if(!p||!canBag(p)) return; const max=p.stock!=null?p.stock:99;
+  if(n>max) toast('Only '+max+' left in stock'); if(!isObj(BAGS[k])) BAGS[k]={}; n=Math.max(0,Math.min(max,n)); if(n) BAGS[k][id]=n; else delete BAGS[k][id]; saveBags(); }
+
+/* ----- Pieces ----- */
+function shFace(k,size){ const M=MERCHANTS[k], im=safeImg(MEDIA[k+'-_face'])||(M.face&&FACE_DEF[M.face])||'', st=`width:${size}px;height:${size}px;`;
+  return im?`<img class="shface" src="${im}" alt="${esc(M.name)}" style="${st}">`:`<span class="shface" aria-hidden="true" style="${st}background:${safeHex(M.color)};font-size:${Math.round(size*.36)}px">${esc(initials(M.name))}</span>`; }
+function shPic(k,p){ const im=pimg(k,p.id), i=hstr(p.id)%4;
+  return `<div class="shpic" ${im||p.emo?'':`style="background:${artBg(MERCHANTS[k],i)}"`}>${im?`<img src="${im}" alt="${esc(p.name)}" loading="lazy">`:p.emo?`<span class="em" aria-hidden="true">${p.emo}</span>`:`<span class="tx">${esc(p.track?p.name.split(':')[0]:(p.art||p.name))}</span>`}${pOut(k,p)?'<span class="so">Sold out</span>':''}</div>`; }
+const shPrice = p => p.usd ? `<span class="shpr">$${p.usd} <small>about ${fmtN(p.price)}</small></span>` : `<span class="shpr">${fmtN(p.price).replace(/\.00$/,'')}${p.interval?` <small>/ ${per(p.interval)}</small>`:''}</span>`;
+function shAct(k,p){ const live=mstat(k)==='live', n=canBag(p)?bagQty(k,p.id):0, key=k+'|'+p.id;
+  if(!live) return ''; if(pOut(k,p)) return '<button class="shbtn soft" type="button" disabled>Sold out</button>';
+  if(p.track) return `<a class="shbtn main" href="#unlock-${esc(codeOf(p).toLowerCase())}">Unlock</a>`;
+  if(!canBag(p)) return `<a class="shbtn main" href="#checkout" data-ckp="${esc(k)}:${esc(p.id)}:NGN">Subscribe</a>`;
+  return n?`<div class="shstep"><button type="button" data-bag="${esc(key)}|${n-1}" aria-label="One less ${esc(p.name)}">−</button><b aria-live="polite">${n}</b><button type="button" data-bag="${esc(key)}|${n+1}" aria-label="One more ${esc(p.name)}">+</button></div>`
+    :`<button class="shbtn main" type="button" data-bag="${esc(key)}|1">Add to basket</button>`; }
+const shCard = (k,p) => `<article class="shcard ${pOut(k,p)?'shout':''}"><a href="#c-${MERCHANTS[k].handle}/${esc(p.id)}">${shPic(k,p)}<span class="in"><b>${esc(p.name)}</b>${shPrice(p)}</span></a><div class="ft" data-act="${esc(k+'|'+p.id)}">${shAct(k,p)}</div></article>`;
+let SH={k:null,q:'',cat:''};
+function shList(k){ const q=SH.q.trim().toLowerCase(); return prods(k).filter(p=>(!SH.cat||pcat(k,p)===SH.cat)&&(!q||(p.name+' '+pcat(k,p)+' '+pdesc(k,p)).toLowerCase().includes(q))).sort((a,b)=>pOut(k,a)-pOut(k,b)); }
+const shGrid = k => { const L=shList(k); return L.length?L.map(p=>shCard(k,p)).join(''):`<p class="muted" style="grid-column:1/-1">Nothing matches that. <button class="linkbtn" type="button" data-shclear>Show everything</button></p>`; };
+function shBar(k){ const n=bagN(k); return n?`<a href="#c-${MERCHANTS[k].handle}/basket">${ic('bag')}<span>View basket · ${n} item${n===1?'':'s'}</span><b>${fmtN(bagSum(k)).replace(/\.00$/,'')}</b></a>`:''; }
+const shHome = k => '#c-'+MERCHANTS[k].handle+(layoutOf(k)==='shop'?'':'/all');
+
+/* ----- Frame: the trader's own header and a quiet Linili line at the foot ----- */
+function shFrame(k, sub, inner){ const M=MERCHANTS[k], n=bagN(k), owner=M.own&&(ACCT||HIST.some(h=>h.startsWith('dash'))), top=!sub||sub==='all';
+  const back=top?(layoutOf(k)==='shop'?'':'#c-'+M.handle):shHome(k);
+  return `${owner?`<div class="showner"><div class="wrap"><span>This is your shop as customers see it.</span><a href="#dash-page" data-shown="${esc(k)}">Edit it in your dashboard</a></div></div>`:''}
+  <header class="shtop"><div class="wrap">${back?`<a class="shico" href="${back}" aria-label="Back">${ic('arrl')}</a>`:''}<a class="nm" href="${shHome(k)}">${shFace(k,42)}<span>${esc(M.name)}</span></a>
+    <a class="shico" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+colUrl(M.handle)))}" target="_blank" rel="noopener" aria-label="Share this shop on WhatsApp">${ic('shareup')}</a>
+    <a class="shico" href="#c-${M.handle}/basket" aria-label="Basket" id="shBagIco">${ic('bag')}${n?`<i>${n}</i>`:''}</a></div></header>
+  ${mstat(k)==='live'?'':`<div class="wrap" style="padding-top:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':esc(M.name)+' is being reviewed and opens for payments soon. You can look around.'}</div></div>`}
+  ${inner}
+  <div class="wrap shfoot"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your own shop</a></div><div style="height:22px"></div>
+  ${sub==='basket'?'':`<div class="shbagbar" id="shBar" ${n?'':'hidden'}>${shBar(k)}</div>`}`; }
+
+function shopHome(k, sub){ const M=MERCHANTS[k], S=shopOf(k), I=shopInfo(k), b=S.banner, img=b&&b.type==='image'?safeImg(b.src):'', P=prods(k), cats=[...new Set(P.map(p=>pcat(k,p)).filter(Boolean))], R=refOf(k);
+  if(SH.k!==k) SH={k,q:'',cat:''}; if(SH.cat&&!cats.includes(SH.cat)) SH.cat='';
+  return shFrame(k, sub, `<section class="shhero" style="background:${safeHex(b&&b.type==='design'?b.bg:M.color)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap">${shFace(k,116)}
+      <div class="stack" style="gap:8px"><h1>${esc(b&&b.type==='design'&&b.head?b.head:M.name)}</h1></div>
+      <div class="stack full" style="gap:14px;grid-column:1/-1">${b&&b.type==='design'&&b.sub?`<p><b>${esc(b.sub)}</b></p>`:''}<p>${esc(S.desc||M.blurb)}</p><div class="acts">
+        ${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink('Hello '+M.name+', I am looking at your shop on Linili.', I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Chat with the shop</a>`:''}
+        <a class="shbtn lite" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+colUrl(M.handle)))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a>
+        <button class="shbtn lite" type="button" data-qrsign="${esc(k)}">QR code</button></div></div></div></section>
+    <section class="s" style="padding-top:26px"><div class="wrap stack" style="gap:20px">
+      ${P.length?`<div class="shtools">${P.length>6?`<input type="search" id="shQ" value="${esc(SH.q)}" placeholder="Search this shop" aria-label="Search this shop">`:''}
+        ${cats.length>1?`<div class="shcats" role="group" aria-label="Product groups"><button type="button" data-shcat="" aria-pressed="${!SH.cat}">Everything</button>${cats.map(c=>`<button type="button" data-shcat="${esc(c)}" aria-pressed="${SH.cat===c}">${esc(c)}</button>`).join('')}</div>`:''}</div>
+      <div class="shgrid" id="shGrid">${shGrid(k)}</div>`:`<div class="panel"><p class="muted">${esc(M.name)} has not added any products yet.</p></div>`}
+      ${I.deliv||R.mode?`<div class="two">${I.deliv?`<div class="panel"><h3>Delivery and pick-up</h3><p>${esc(I.deliv)}</p></div>`:''}
+      ${R.mode?`<div class="panel"><h3>Paying a fee or bill?</h3><p class="muted">Pay ${esc(M.name)} with your ${esc(R.label.toLowerCase())}.</p><a class="shbtn soft" style="align-self:flex-start" href="#c-${M.handle}/bills">Pay a fee or bill</a></div>`:''}</div>`:''}
+    </div></section>`); }
+
+function shopItem(k, p){ const M=MERCHANTS[k], I=shopInfo(k), url=colUrl(M.handle,p.id), all=prods(k), rest=all.filter(x=>x.id!==p.id), c=pcat(k,p), n=canBag(p)?bagQty(k,p.id):0;
+  const more=rest.filter(x=>!pOut(k,x)).sort((a,b)=>(pcat(k,b)===c)-(pcat(k,a)===c)).slice(0,4), buy=mstat(k)==='live'&&canBag(p)&&!pOut(k,p);
+  return shFrame(k, p.id, `<section class="s" style="padding-top:22px"><div class="wrap stack" style="gap:34px">
+    <div class="shone ${pOut(k,p)?'shout':''}">${shPic(k,p)}<div class="stack" style="gap:14px">${c?`<span class="muted" style="font-weight:600">${esc(c)}</span>`:''}<h1>${esc(p.name)}</h1>${shPrice(p)}
+      <p style="font-size:16.5px;line-height:1.55;max-width:60ch">${esc(pdesc(k,p))}</p>${p.stock>0&&p.stock<=5?`<p class="muted">Only ${p.stock} left.</p>`:''}
+      <div class="acts">${buy?`<button class="shbtn main" type="button" data-buynow="${esc(k+'|'+p.id)}">${n?'Go to basket':'Buy now'}</button>`:''}<div data-act="${esc(k+'|'+p.id)}" data-soft style="display:grid">${shAct(k,p)}</div></div>
+      <div class="acts"><a class="shbtn soft" href="${esc(waLink(p.name+', '+(p.usd?'$'+p.usd:fmtN(p.price).replace(/\.00$/,''))+' from '+M.name+': '+url))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a><button class="shbtn soft" type="button" data-cp="${esc(url)}">Copy link</button></div>
+      ${waOk(I.wa)?`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${esc(waLink('Hello '+M.name+', I have a question about '+p.name+' ('+url+').', I.wa))}" target="_blank" rel="noopener">Ask the shop about this</a>`:''}
+      ${I.deliv&&p.kind==='Physical'?`<p class="muted"><b style="color:var(--ink)">Delivery and pick-up:</b> ${esc(I.deliv)}</p>`:''}</div></div>
+    ${rest.length?`<div class="stack shmore" style="gap:16px"><h2 style="font-size:24px">More from this shop</h2><div class="shgrid">${more.map(x=>shCard(k,x)).join('')}</div>
+      <a class="shbtn soft shall" href="${shHome(k)}" data-shclear>See everything in this shop (${all.length})</a></div>`:''}
+  </div></section>`); }
+
+/* ----- Basket and payment ----- */
+const bpNew = k => ({k, stage:'form', name:'', phone:'', get:'deliver', addr:'', note:'', c:'NGN', err:'', done:null, sig:''});
+let BP=bpNew(null);
+const bagPhys = k => bagOf(k).some(l=>l.p.kind==='Physical');
+const bagText = L => L.map(l=>l.p.name+(l.n>1?' × '+l.n:'')).join(', ');
+const bagSig = k => bagOf(k).map(l=>l.p.id+':'+l.n+':'+l.p.price).join('|');
+function bpOpts(){ const k=BP.k, M=MERCHANTS[k], L=bagOf(k), total=bagSum(k), q=quote(total,BP.c);
+  return {c:BP.c, amount:q.buyer, payee:M.name, what:M.name+' · '+bagText(L), onPaid:r=>bpPaid(r,L,total,q),
+    track:{k, name:BP.name, phone:BP.phone, email:'', amount:total, c:BP.c, buyer:q.buyer, what:M.name+' · '+bagText(L), payRef:'BASKET '+BP.phone}}; }
+function bpPaid(r, L, total, q){ const k=BP.k, intl=BP.c!=='NGN', fee=feeFor(total,intl), phys=L.some(l=>l.p.kind==='Physical'), kind=phys?'Physical':L.some(l=>l.p.kind==='Service')?'Service':'Digital';
+  const was=MK; let ord; MK=k; try{ const O=ordersOf(), top=O.reduce((a,o)=>Math.max(a,+String(o.id).replace(/\D/g,'')||0),2200);
+    ord={id:'ORD-'+(top+1), ref:r.ref, name:BP.name, email:BP.phone, item:bagText(L), kind, amt:total, at:r.at, step:0, where:phys?(BP.get==='deliver'?'Deliver to: '+BP.addr:'Will pick up'):'', note:BP.note}; O.unshift(ord); saveX(); } finally { MK=was; }
+  dataOf(k).txns.unshift({ref:r.ref, at:r.at, name:BP.name, email:BP.phone, c:BP.c, buyer:q.buyer, priceKobo:total, settleKobo:q.settleKobo, spreadKobo:q.spreadKobo, fee, method:r.method, status:'successful', product:bagText(L), pid:L.length===1?L[0].p.id:'', lines:L.map(l=>({pid:l.p.id,n:l.n})), intl});
+  dataOf(k).events.unshift({id:rid('evt_',12), type:'charge.success', ref:r.ref, at:r.at, attempts:[{code:200,at:'+0m'}]});
+  L.forEach(l=>{ if(l.p.stock!=null) l.p.stock=Math.max(0,l.p.stock-l.n); });
+  delete BAGS[k]; saveBags();
+  BP.done={ref:r.ref, at:r.at, order:ord.id, method:r.label+(r.brand?' · '+r.brand:''), total, buyer:q.buyer, c:BP.c, items:L.map(l=>[l.p.name+(l.n>1?' × '+l.n:''), l.n*l.p.price]), where:ord.where, keys:[...L.flatMap(l=>[l.p.id,l.p.name]),'any']};
+  BP.stage='done'; bpDraw(); shSync(k); window.scrollTo(0,0); toast('Payment received by '+MERCHANTS[k].name); }
+function bpDoc(){ const d=BP.done, M=MERCHANTS[BP.k]; return {kind:'Receipt', file:'Linili-receipt', id:d.ref, sub:M.name, amount:fmt(d.buyer,d.c), status:'Paid', cls:'good',
+  rows:[['Paid to',M.name],['Paid by',BP.name+' · '+BP.phone],['Order',d.order],['Method',d.method],['Date and time',new Date(d.at).toLocaleString('en-GB')],['Reference',d.ref,1],d.where?['Delivery',d.where]:null],
+  table:{head:['Item','Amount'], rows:d.items.map(i=>[i[0],fmtN(i[1])]), foot:['Total',fmtN(d.total)], right:[1]}, share:`My Linili receipt ${d.ref}: ${fmt(d.buyer,d.c)} to ${M.name}.`}; }
+const bpLines = (k,edit) => `<div class="shlines">${bagOf(k).map(l=>`<div class="shline">${shPic(k,l.p)}<div class="stack" style="gap:3px"><b>${esc(l.p.name)}</b><span class="muted">${fmtN(l.p.price).replace(/\.00$/,'')}${l.n>1?' each · <b style="color:var(--ink)">'+fmtN(l.n*l.p.price).replace(/\.00$/,'')+'</b>':''}</span></div>${edit?`<div class="shstep"><button type="button" data-bpq="${esc(l.p.id)}|${l.n-1}" aria-label="${l.n===1?'Remove':'One less'} ${esc(l.p.name)}">−</button><b>${l.n}</b><button type="button" data-bpq="${esc(l.p.id)}|${l.n+1}" aria-label="One more ${esc(l.p.name)}">+</button></div>`:`<b>× ${l.n}</b>`}</div>`).join('')}</div>`;
+function bpHTML(){ const k=BP.k, M=MERCHANTS[k], I=shopInfo(k), L=bagOf(k), total=bagSum(k), phys=bagPhys(k), q=quote(total||100,BP.c);
+  if(BP.done){ const d=BP.done, msg=`Hello ${M.name}, I have paid for order ${d.order} (${d.items.map(i=>i[0]).join(', ')}). ${fmtN(d.total)}, receipt ${d.ref}. ${d.where}${BP.note?'. Note: '+BP.note:''}`;
+    return `<div class="panel" style="max-width:640px"><div class="okline">${ic('check')}<b style="font-size:20px">Thank you, ${esc(BP.name.split(' ')[0])}. You have paid ${fmt(d.buyer,d.c)}.</b></div><p>${esc(M.name)} has your order.</p>
+      <dl class="dl"><dt>Order</dt><dd class="mono">${esc(d.order)}</dd><dt>Items</dt><dd>${d.items.map(i=>esc(i[0])).join('<br>')}</dd>${d.where?`<dt>Delivery</dt><dd>${esc(d.where)}</dd>`:''}<dt>Paid with</dt><dd>${esc(d.method)}</dd><dt>Receipt</dt><dd class="mono">${esc(d.ref)}</dd></dl>
+      ${unlockResultHTML(k,d.keys,d.ref)}
+      <div class="cta">${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink(msg,I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Send the order on WhatsApp</a>`:''}<button class="shbtn soft" type="button" data-bpa="receipt">View receipt</button><a class="shbtn soft" href="${shHome(k)}">Continue shopping</a></div></div>`; }
+  if(!L.length) return `<div class="panel" style="max-width:640px"><h2 style="font-size:24px">Your basket is empty</h2><p class="muted">Add something from the shop and it will wait for you here.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">See everything in this shop</a></div>`;
+  const sum=`<div class="panel"><h2 style="font-size:22px">${BP.stage==='pay'?'Your order':'Your basket'}</h2>${bpLines(k,BP.stage!=='pay')}<div class="shtotal"><span>Total</span><b>${fmtN(total)}</b></div>${phys?`<p class="muted">Any delivery charge is agreed with the shop and is not included here.</p>`:''}${BP.stage==='pay'?'':`<a class="linkbtn" style="align-self:flex-start;padding-block:8px" href="${shHome(k)}">Add more items</a>`}</div>`;
+  if(mstat(k)!=='live') return sum;
+  if(BP.stage==='pay'){ const o=bpOpts(); return `<div class="two"><div class="panel"><div class="rowh"><h2 style="font-size:22px">Pay ${esc(M.name)}</h2><button class="linkbtn" type="button" data-bpa="back" style="padding-block:8px">Back</button></div><div class="ckamt"><b>${fmt(o.amount,BP.c)}</b><span class="mini muted">${BP.c!=='NGN'?esc(M.name)+' receives '+fmtN(total):'No extra fee'}</span></div>${payStepHTML('bag',o)}</div>${sum}</div>`; }
+  return `<div class="two">${sum}<form class="panel" id="bpForm" novalidate><h2 style="font-size:22px">Your details</h2>
+    <label class="f" for="bp-name">Your name<input id="bp-name" value="${esc(BP.name)}" autocomplete="name"></label>
+    <label class="f" for="bp-phone">Phone number<input id="bp-phone" inputmode="tel" value="${esc(BP.phone)}" placeholder="e.g. 0803 123 4567" autocomplete="tel"><span class="hint">The shop calls or messages this number about your order.</span></label>
+    ${phys?`<div class="seg2" role="group" aria-label="How do you want to get it?" style="align-self:flex-start"><button type="button" style="min-height:42px" data-bpget="deliver" aria-pressed="${BP.get==='deliver'}">Deliver to me</button><button type="button" style="min-height:42px" data-bpget="pickup" aria-pressed="${BP.get==='pickup'}">I will pick it up</button></div>
+      ${BP.get==='deliver'?`<label class="f" for="bp-addr">Delivery address<textarea id="bp-addr" rows="2" autocomplete="street-address" placeholder="House number, street, area and city">${esc(BP.addr)}</textarea></label>`:''}${I.deliv?`<p class="muted">${esc(I.deliv)}</p>`:''}`:''}
+    <label class="f" for="bp-note"><span>Note to the shop <span class="count">optional</span></span><input id="bp-note" maxlength="140" value="${esc(BP.note)}"></label>
+    <label class="f" for="bp-c">Pay in<select id="bp-c">${curList().map(c=>`<option value="${c}" ${c===BP.c?'selected':''}>${c} · ${esc(CUR[c].name)}</option>`).join('')}</select></label>
+    ${BP.c!=='NGN'?`<p class="note">You pay ${fmt(q.buyer,BP.c)} at 1 ${BP.c} = ${fmtN(Math.round(q.eff*100))}, held for ${PRICING.lockMins} minutes. ${esc(M.name)} receives ${fmtN(total)}.</p>`:''}
+    ${BP.err?`<p class="err" role="alert">${esc(BP.err)}</p>`:''}<button class="shbtn main" type="submit">Continue to pay ${fmt(q.buyer,BP.c)}</button></form></div>`; }
+function bpDraw(){ const b=$('bpBox'); if(b){ b.innerHTML=bpHTML(); bpWire(); } }
+function bpWire(){ const b=$('bpBox'); if(!b) return; const k=BP.k;
+  const keep=()=>{ for(const [id,f] of [['bp-name','name'],['bp-phone','phone'],['bp-addr','addr'],['bp-note','note']]){ const el=$(id); if(el) BP[f]=el.value.trim(); } };
+  b.querySelectorAll('[data-bpq]').forEach(x=>x.onclick=()=>{ keep(); const [id,n]=x.dataset.bpq.split('|'); bagSet(k,id,+n); bpDraw(); shSync(k); });
+  b.querySelectorAll('[data-bpget]').forEach(x=>x.onclick=()=>{ keep(); BP.get=x.dataset.bpget; BP.err=''; bpDraw(); });
+  b.querySelectorAll('[data-bpa]').forEach(x=>x.onclick=()=>{ if(x.dataset.bpa==='receipt') openDoc(bpDoc()); if(x.dataset.bpa==='back'){ payAbandon('bag','Went back before paying'); BP.stage='form'; bpDraw(); } });
+  const c=$('bp-c'); if(c) c.onchange=()=>{ keep(); BP.c=c.value; bpDraw(); };
+  const f=$('bpForm'); if(f) f.onsubmit=e=>{ e.preventDefault(); keep(); const bad=t=>{ BP.err=t; bpDraw(); };
+    if(BP.name.length<2) return bad('Enter your name so the shop knows whose order it is.');
+    if(!/^(0\d{10}|\+\d{10,15})$/.test(BP.phone.replace(/[\s-]/g,''))) return bad('Enter your phone as 11 digits starting with 0, or with the country code, such as +44.');
+    if(bagPhys(k)&&BP.get==='deliver'&&BP.addr.length<8) return bad('Enter the full delivery address, with the street, area and city.');
+    if(bagSum(k)<10000) return bad('The smallest payment is ₦100. Add one more item.');
+    BP.err=''; BP.stage='pay'; BP.sig=bagSig(k); bpDraw(); window.scrollTo(0,0); };
+  if(BP.stage==='pay'&&!BP.done&&bagOf(k).length) wirePayStep('bag', bpOpts(), bpDraw); }
+function shopBasket(k){ if(BP.k!==k||BP.done) BP={...bpNew(k), name:BP.name, phone:BP.phone, addr:BP.addr}; if(BP.stage==='pay'&&BP.sig!==bagSig(k)) BP.stage='form';
+  return shFrame(k,'basket',`<section class="s" style="padding-top:22px"><div class="wrap" id="bpBox">${bpHTML()}</div></section>`); }
+
+/* ----- Routing for everything under a collector's link ----- */
+function shopRoute(k, sub){ // null means: use the bill page
+  const shop=layoutOf(k)==='shop';
+  if(!sub) return shop?shopHome(k,''):null;
+  if(sub==='all') return shopHome(k,shop?'':'all');
+  if(sub==='basket') return shopBasket(k);
+  if(sub==='bills') return shop&&refOf(k).mode?(CP.k!==k&&(CP=cpNew(k)),shFrame(k,'bills',`<section class="s" style="padding-top:22px"><div class="wrap"><div id="cpay" style="max-width:640px">${mstat(k)==='live'?cpHTML():''}</div></div></section>`)):null;
+  const p=prods(k).find(x=>x.id===sub);
+  return p?shopItem(k,p):shFrame(k,'gone',`<section class="s"><div class="wrap"><div class="panel" style="max-width:640px"><h2 style="font-size:24px">This item is no longer in the shop</h2><p class="muted">${esc(MERCHANTS[k].name)} may have sold out or taken it down.</p><a class="shbtn main" style="align-self:flex-start" href="${shHome(k)}">See everything in this shop</a></div></div></section>`); }
+function shopMissing(){ return `<section class="s"><div class="wrap"><div class="panel" style="max-width:640px"><h1 style="font-size:28px">We could not find this page</h1><p class="muted">Check the link with the person who sent it, or search for them on Linili.</p><a class="btn red" style="align-self:flex-start" href="#collect-find">Find a collector</a></div></div></section>`; }
+function shSync(k){ const n=bagN(k), i=$('shBagIco'), b=$('shBar'); if(i) i.innerHTML=ic('bag')+(n?`<i>${n}</i>`:''); if(b){ b.hidden=!n; b.innerHTML=shBar(k); } document.body.classList.toggle('hasbag',!!(b&&n)); }
+function wireShop(k){ wireCP(); bpWire(); shSync(k);
+  const q=$('shQ'); if(q) q.oninput=()=>{ SH.q=q.value; $('shGrid').innerHTML=shGrid(k); }; }
+document.addEventListener('click',e=>{
+  const own=e.target.closest('[data-shown]'); if(own){ MK=own.dataset.shown; lsSet('lp-merchant',MK); return; }
+  const cl=e.target.closest('[data-shclear]'); if(cl){ SH.q=''; SH.cat=''; if(cl.tagName==='BUTTON') render(); return; }
+  const ct=e.target.closest('[data-shcat]'); if(ct){ SH.cat=ct.dataset.shcat; document.querySelectorAll('[data-shcat]').forEach(x=>x.setAttribute('aria-pressed',String(x===ct))); $('shGrid').innerHTML=shGrid(SH.k); return; }
+  const by=e.target.closest('[data-buynow]'); if(by){ const [k,id]=by.dataset.buynow.split('|'); if(!bagQty(k,id)) bagSet(k,id,1); location.hash='c-'+MERCHANTS[k].handle+'/basket'; return; }
+  const bg=e.target.closest('[data-bag]'); if(bg){ const [k,id,n]=bg.dataset.bag.split('|'), p=prods(k).find(x=>x.id===id); bagSet(k,id,+n);
+    document.querySelectorAll('[data-act]').forEach(x=>{ if(x.dataset.act===k+'|'+id) x.innerHTML=shAct(k,p); }); const bn=document.querySelector('[data-buynow]'); if(bn&&bn.dataset.buynow===k+'|'+id) bn.textContent=bagQty(k,id)?'Go to basket':'Buy now';
+    const f=[...document.querySelectorAll('[data-act]')].find(x=>x.dataset.act===k+'|'+id); if(f){ const bs=f.querySelectorAll('button'), t=bs[bs.length-1]; if(t) t.focus({preventScroll:true}); } shSync(k); }
+});
+
+/* ----- Page editor: shop settings ----- */
+function shopSettingsHTML(P){ const M=MERCHANTS[MK], im=safeImg(MEDIA[MK+'-_face']), url=colUrl(M.handle);
+  return `<div class="two"><div class="panel"><h3>What your page opens with</h3>
+    <div class="seg2" role="group" aria-label="Page layout"><button type="button" data-lay="shop" aria-pressed="${P.layout==='shop'}">Shop</button><button type="button" data-lay="bills" aria-pressed="${P.layout==='bills'}">Fees and bills</button></div>
+    <p class="muted mini" id="layNote">${LAYNOTE[P.layout]}</p>
+    <label class="f" for="pg-wa">WhatsApp number for customers<input id="pg-wa" inputmode="tel" value="${esc(P.wa)}" placeholder="e.g. 0803 123 4567"><span class="hint">Adds a “Chat with the shop” button and lets buyers send you their order.</span></label>
+    <label class="f" for="pg-deliv">Delivery and pick-up<textarea id="pg-deliv" rows="3" maxlength="200" placeholder="Where you deliver, and where customers can pick up.">${esc(P.deliv)}</textarea></label></div>
+  <div class="panel"><h3>Your photo or logo</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${shFace(MK,84)}<p class="muted mini" style="flex:1 1 180px">Customers trust a shop more when they can see who runs it.</p></div>
+    <label class="f" for="pg-face">Choose a photo<input id="pg-face" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">It shows as soon as you choose it.</span></label>${im?'<button class="btn soft small" type="button" id="faceRm" style="align-self:flex-start">Remove photo</button>':''}
+    <h3>Share your page</h3><div class="cta"><a class="btn red small" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+url))}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn soft small" type="button" data-cp="${esc(url)}">Copy link</button><button class="btn soft small" type="button" data-qrsign="${MK}">Print QR code</button></div></div></div>`; }
+const LAYNOTE={shop:'Customers see all your products first, with a basket. If you also collect fees, there is a link to pay them.', bills:'Payers see the payment form first, with a button to see all your products.'};
+function wireShopSettings(P){
+  document.querySelectorAll('[data-lay]').forEach(x=>x.onclick=()=>{ P.layout=x.dataset.lay; document.querySelectorAll('[data-lay]').forEach(y=>y.setAttribute('aria-pressed',String(y===x))); $('layNote').textContent=LAYNOTE[P.layout]; });
+  $('pg-wa').oninput=e=>{ P.wa=e.target.value; }; $('pg-deliv').oninput=e=>{ P.deliv=e.target.value; };
+  $('pg-face').onchange=async e=>{ const f=e.target.files[0]; if(!f||!canWrite()) return; try{ await saveDoc('shopmedia',MK+'-_face',{img:await shrinkImg(f,360,360,0.8)}); render(); toast('Photo saved'); }catch(x){ if(x&&x.message==='type') toast('Choose a JPG, PNG or WebP image.'); else saveErr(x); } };
+  const rm=$('faceRm'); if(rm) rm.onclick=async()=>{ try{ await saveDoc('shopmedia',MK+'-_face',{img:''}); render(); }catch(x){ saveErr(x); } }; }
+const catList = () => `<datalist id="shCats">${[...new Set(prods().map(p=>pcat(MK,p)).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+
 /* Older addresses still work */
 const REDIRECT = {developers:'collect-developers', integrations:'collect-integrations', collectors:'collect-find', products:'home', bills:'pay-collector', wallet:'pay', solutions:'collect-reference', shop:'collect', 'shop-view':'collect', paywalls:'collect-access', 'dash-storefront':'dash-page', 'dash-paywalls':'dash-access'};
 let LAST='';
@@ -5617,11 +5913,15 @@ function render(){
   PENDING=false;
   let r=(location.hash||'#home').slice(1); const WANT_DIR=r==='collectors'||r.startsWith('sol-')||r==='solutions'||r==='shop'; if(REDIRECT[r]) r=REDIRECT[r]; if(r.startsWith('sol-')) r='collect-reference';
   if(r.startsWith('unlock-')){ const u=unlockFind(r.slice(7)); if(u){ Object.assign(CK,{mk:u.mk, pid:u.p.id, c:u.p.usd?'USD':'NGN', amount:null, link:null, step:'form', result:null}); } r='checkout'; }
-  const colK = r.startsWith('c-') ? Object.keys(MERCHANTS).find(k=>MERCHANTS[k].handle===r.slice(2)) : null;
-  if(!ROUTES[r] && !colK) r='home';
+  const colPath = r.startsWith('c-') ? r.slice(2).split('?')[0].split('/') : [], colK = colPath.length ? Object.keys(MERCHANTS).find(k=>MERCHANTS[k].handle===colPath[0]) : null;
+  let colSub=''; if(colK){ try{ colSub=decodeURIComponent(colPath[1]||''); }catch(e){} }
+  const colHK = colK ? 'c-'+MERCHANTS[colK].handle+(colSub?'/'+colSub:'') : null, gone = !!colPath.length && !colK;
+  if(!ROUTES[r] && !colK && !gone) r='home';
   if(DFEAT[r] && !feat(DFEAT[r])) r='dash';
-  const RT = colK ? [()=>pageCollector(colK), wireCollector] : ROUTES[r];
-  payAbandonRoute(colK ? 'c-'+MERCHANTS[colK].handle : r);
+  const shopPg = colK ? shopRoute(colK, colSub) : null;
+  const RT = gone ? [shopMissing] : shopPg!=null ? [()=>shopPg, ()=>wireShop(colK)] : colK ? [()=>pageCollector(colK), wireCollector] : ROUTES[r];
+  document.body.classList.toggle('shopfront', shopPg!=null); document.body.classList.remove('hasbag');
+  payAbandonRoute(colHK || r);
   const isAdmin=r.startsWith('admin'), isDash=r.startsWith('dash'), isApp=isAdmin||isDash;
   $('drawer').hidden=true; $('scrim').hidden=true;
   const m=$('main'); m.onclick=null; m.onkeydown=null; m.oninput=null;
@@ -5640,7 +5940,7 @@ function render(){
   $('adminLink').hidden = true;
   schedulePopup();
   if(isAdmin){ wireAdmin(); if(r==='admin-leads') wireLeads(); if(r==='admin-content'){ wireHeroImg(); wireTrustAdmin(); wireFacesAdmin(); } if(r==='admin-partner') wirePartner(); } else if(isDash){ wireDash(r); if(r==='dash-collect') wireCollectDash(); if(r==='dash-recovery') wireRecovery(); if(r==='dash-pos') wirePos(); if(XWIRE[r]) XWIRE[r](); } else if(RT[1]) RT[1]();
-  const hk=colK?'c-'+MERCHANTS[colK].handle:r; if(HIST[HIST.length-2]===hk) HIST.pop(); else if(HIST[HIST.length-1]!==hk) HIST.push(hk);
+  const hk=colHK||r; if(HIST[HIST.length-2]===hk) HIST.pop(); else if(HIST[HIST.length-1]!==hk) HIST.push(hk);
   $('backBtn').hidden = hk==='home' && HIST.length<2;
   if(hk!==LAST){ window.scrollTo(0,0); LAST=hk; }
 }
@@ -5662,6 +5962,8 @@ document.addEventListener('click',e=>{
 (function(){ const saved=lsGet('lp-theme',null); if(saved) document.documentElement.setAttribute('data-theme',saved);
   $('themeBtn').onclick=()=>{ const cur=document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
     const nx=cur==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',nx); lsSet('lp-theme',nx); }; })();
+/* A shared link such as linili.io/c/mama-ngozi/mn4 opens that page */
+if(/^\/c\/[^/]/.test(location.pathname)) history.replaceState(null,'','/#c-'+location.pathname.slice(3).replace(/\/+$/,''));
 render();
 initStore();
 </script>

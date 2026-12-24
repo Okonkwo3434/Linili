@@ -127,6 +127,25 @@ Linili as a government's collection rail for small, frequent payments: market le
 - The government owns its payer register. It is processed under a data-processing agreement in line with the Nigeria Data Protection Act.
 - Data is kept in the browser (`lp-gov`) until the backend exists.
 
+## Collector shops (added 24 December 2026)
+
+A trader's collector page now works as their website. The code is in the block marked **"COLLECTOR SHOPS"** in `index.html`.
+
+- **Addresses:** `linili.io/c/<name>` (the shop), `/c/<name>/<product>` (one product first, then "More from this shop"), `/c/<name>/basket`, and `/c/<name>/all` (every product, for collectors who open with fees). `vercel.json` sends these links to the app.
+- **Two layouts**, set in Dashboard › Page editor: **Shop** (products first) or **Fees and bills** (payment form first, with a "See everything" button). Shops and food sellers start on Shop.
+- **Shop:** the trader's own header, photo and colours, product groups, search (over 6 items), a basket for each shop, WhatsApp sharing and chat, QR code, and delivery or pick-up. It never shows another trader's goods.
+- **Page editor:** layout, photo or logo, WhatsApp number, delivery areas, product groups, sold out, price changes and removing a product.
+- **Orders** from the basket appear in Products and orders with the delivery address. Unfinished basket payments appear in Missed payments.
+- **Sample trader** (`#c-mama-ngozi`) shows only while Testing aids is on in Admin › Features.
+
+### Notes for the backend
+- Products, photos, stock, baskets and orders are in the browser only. Until they are on a server, a customer on another phone can't see what a trader adds.
+- The server must re-price every basket and check stock before charging.
+- WhatsApp picture previews for each shop need a server-made page title and image.
+
+### Decision to make
+- Delivery charges are not collected. The basket says the buyer agrees them with the shop.
+
 ## Decisions still to make before launch
 
 - **SafePay fee.** It's set as a placeholder: 1% paid by the buyer, at least ₦100 and at most ₦2,000. You change it in `SAFE_FEE` in `index.html`. The auto-release period (3 days) is set there too.
