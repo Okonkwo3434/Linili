@@ -1075,7 +1075,7 @@ body.shopfront .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 .shbtn.soft{background:var(--sunk);color:var(--ink)}
 .shbtn.main{background:var(--red);color:var(--on-red)}
 .shbtn[disabled]{opacity:.55;cursor:not-allowed}
-section.s:has(>.shintro){border:0}
+section.s:has(>.shintro){border:0;padding-bottom:24px!important}
 .shintro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start} .shintro p{margin:0;font-size:16.5px;line-height:1.55;max-width:70ch} .shintro .acts{display:flex;gap:8px;flex-wrap:wrap}
 body.shopfront .sbanner{min-height:280px}
 .shtools{display:flex;flex-direction:column;gap:12px}
@@ -1143,6 +1143,25 @@ body.shopfront .sbanner{min-height:280px}
 .bview .shgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px} .bview .shcard .in b{font-size:13.5px} .bview .shpr{font-size:15px} .bview .shcard .shpic .tx{font-size:15px;padding:8px}
 .bview .shbtn{min-height:38px;font-size:13px;padding:7px 10px} .bview .shbagbar{position:static;padding:10px 14px}.bview .ghost{opacity:.45}
 @media (max-width:860px){.shshow{grid-template-columns:minmax(0,1fr);padding:18px}}
+</style>
+<style id="shopcss3">
+/* The shop wears its banner colour. --shop is set from the banner. */
+body.shopfront,.shopbrand{--red:var(--shop);--red-hi:var(--shop);--on-red:#fff;--red-ink:color-mix(in srgb,var(--shop) 88%,#000);--red-tint:color-mix(in srgb,var(--shop) 9%,var(--surface));--shopdeep:color-mix(in srgb,var(--shop) 78%,#000)}
+:root[data-theme="dark"] body.shopfront,:root[data-theme="dark"] .shopbrand{--red-ink:color-mix(in srgb,var(--shop) 40%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body.shopfront,:root:not([data-theme="light"]) .shopbrand{--red-ink:color-mix(in srgb,var(--shop) 40%,#fff)}}
+body.shopfront .shtop{background:var(--shopdeep);border-bottom:0} .shopfront .shtop .nm{color:#fff}
+.shopfront .shtop .shico{background:rgba(255,255,255,.16);color:#fff} .shopfront .shtop .shico i{background:#fff;color:#151112}
+.shopfront .shtop .shface{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.shopfront .shpr,.shopbrand .shpr{color:var(--red-ink)}
+.shopfront .shcats button[aria-pressed="true"]{background:var(--shop);border-color:var(--shop);color:#fff}
+.shopfront .shbtn.soft{background:var(--surface);color:var(--red-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red-ink) 45%,transparent)} .shopfront .shstep{background:var(--red-tint)}
+.shopfront .shbtn.main:hover,.shopfront .shbagbar a:hover{background:var(--shopdeep)} .shopfront [data-soft] .shbtn.main:hover{background:var(--red-tint)}
+.shopfront :focus-visible{outline-color:var(--red-ink)}
+/* Product cards: the usual Linili card, a white face with the same line, corner and hover */
+.shcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;transition:border-color .18s} .shcard:hover{border-color:var(--ink)}
+.shcard .shpic{background:var(--surface);border-bottom:1px solid var(--line)} .shone>.shpic{background:var(--surface);border:1px solid var(--line);border-radius:16px} .shline .shpic,.shmini .shpic{background:var(--surface)} .shline .shpic{border:1px solid var(--line)}
+.shpic{isolation:isolate} .shpic:has(.tx)::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 92% 12%,rgba(255,255,255,.13) 0 20%,transparent 20.5%),radial-gradient(circle at 100% 118%,rgba(244,228,9,.14) 0 42%,transparent 42.5%),radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/16px 16px}
+.shfoot{background:var(--shopdeep);color:#fff;margin-top:26px;padding:22px 0;display:block} .shfoot .wrap{display:flex;flex-direction:column;gap:6px;align-items:center} .shfoot a{color:#fff}
 </style>
 
 <header class="top">
@@ -3743,7 +3762,7 @@ function wireStudio(){
     const rec=createCollector({name:ST.name.trim(), cat:ST.cat, refLabel:ST.refLabel.trim()||'Customer number', fees:ST.fees.map(f=>({name:f.name, amount:f.amount, cycle:f.cycle})), vis:ST.vis, acname:v('sp-acname'), split:(ST.splits.length>1&&ST.splits.reduce((a,x)=>a+(+x[1]||0),0)===100)?ST.splits.map(x=>[x[0],+x[1]]):null, contact:{name:v('sp-contact'), email:v('sp-email'), phone:v('sp-phone')}, blurb:ST.desc.trim().split(/(?<=\.)\s/)[0]||undefined});
     const h=rec.handle, ids={};
     const extra=ST.items.map(p=>{ const id=rid('p',6); ids[p.name]=id; return {id, name:p.name, kind:p.kind, price:p.price, note:(p.desc||'').slice(0,90), art:p.name.split(' ')[0], interval:p.kind==='Subscription'?'monthly':undefined}; });
-    const S={layout:ST.layout, banner:ST.img?{type:'image', src:ST.img}:{type:'design', bg:safeHex(ST.bg), head:ST.name.trim(), sub:ST.sub.trim()}, desc:ST.desc.trim(), vis:ST.vis, cat:ST.cat, refLabel:ST.refLabel.trim(), refMode:ST.refMode, fees:rec.fees, extra, prod:Object.fromEntries(extra.map((x,j)=>[x.id,{desc:ST.items[j].desc||''}])), updatedAt:new Date().toISOString()};
+    const S={layout:ST.layout, color:safeHex(ST.bg), banner:ST.img?{type:'image', src:ST.img}:{type:'design', bg:safeHex(ST.bg), head:ST.name.trim(), sub:ST.sub.trim()}, desc:ST.desc.trim(), vis:ST.vis, cat:ST.cat, refLabel:ST.refLabel.trim(), refMode:ST.refMode, fees:rec.fees, extra, prod:Object.fromEntries(extra.map((x,j)=>[x.id,{desc:ST.items[j].desc||''}])), updatedAt:new Date().toISOString()};
     try{ await saveDoc('shops',h,S); for(let j=0;j<extra.length;j++) if(safeImg(ST.items[j].img)) await saveDoc('shopmedia',h+'-'+extra[j].id,{img:ST.items[j].img}); }catch(x){ saveErr(x); }
     const rules=ST.rules.map(r=>({...r, id:rid('r-',6), on:r.on==='any'?'any':(ids[r.on]||r.on), active:true}));
     dataOf(h).rules=rules; REG[h].rules=rules; saveReg();
@@ -4548,7 +4567,7 @@ function wirePage(){
   const pd=$('pr-desc'); pd.oninput=()=>{ $('pr-desc-c').textContent=pd.value.length+'/400'; };
   $('pgSave').onclick=async()=>{ const btn=$('pgSave'); if(!P.refLabel.trim()){ toast('Say what payers enter, for example Membership number.'); return; }
     if(P.wa.trim()&&!waOk(P.wa)){ toast('Enter the WhatsApp number as 11 digits starting with 0, or with the country code.'); $('pg-wa').focus(); return; }
-    const S=clone(shopOf(MK)); Object.assign(S,{layout:P.layout, wa:P.wa.trim(), deliv:P.deliv.trim(), banner:P.banner, desc:P.desc.trim(), vis:P.vis, cat:P.cat, refLabel:P.refLabel.trim(), refMode:P.refMode, fees:P.fees, updatedAt:new Date().toISOString()});
+    const S=clone(shopOf(MK)); Object.assign(S,{layout:P.layout, color:P.banner&&P.banner.type==='design'?safeHex(P.banner.bg):brandOf(MK), wa:P.wa.trim(), deliv:P.deliv.trim(), banner:P.banner, desc:P.desc.trim(), vis:P.vis, cat:P.cat, refLabel:P.refLabel.trim(), refMode:P.refMode, fees:P.fees, updatedAt:new Date().toISOString()});
     btn.disabled=true; btn.textContent='Saving…'; try{ await saveDoc('shops',MK,S); PDRAFT=null; render(); toast('Page saved'+(P.vis==='private'?'. It is private: share the link with your payers.':'')); }catch(e){ saveErr(e); btn.disabled=false; btn.textContent='Save page'; } };
   $('prForm').onsubmit=async e=>{ e.preventDefault(); const er=$('prErr'); er.hidden=true; const n=$('pr-name').value.trim(), pr=+$('pr-price').value, k=$('pr-kind').value, desc=$('pr-desc').value.trim(), f=$('pr-img').files[0];
     if(!n||!(pr>=100)){ er.textContent='Enter a name and a price of at least ₦100.'; er.hidden=false; return; }
@@ -5749,6 +5768,8 @@ function courseShelf(k, ps, open){ if(!ps.some(p=>p.track)) return ''; const M=M
 Object.assign(IC, {bag:'<path d="M6 8h12l1.2 12.5H4.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>', shareup:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/>', chatb:'<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>', arrl:'<path d="M19 12H5M12 19l-7-7 7-7"/>'});
 /* Links work on linili.io and on Vercel previews; a file opened from a computer still shares the real address */
 function colUrl(h, sub){ const own=/(\.vercel\.app|(^|\.)linili\.io|^localhost)$/.test(location.hostname); return (own?location.origin:'https://linili.io')+'/c/'+h+(sub?'/'+encodeURIComponent(sub):''); }
+/* The banner colour runs through the whole shop: header, buttons, prices, groups, basket and footer */
+const brandOf = k => { const S=shopOf(k), b=S.banner; return safeHex(b&&b.type==='design'?b.bg:(S.color||MERCHANTS[k].color)); };
 const shShare = M => 'Welcome to '+M.name+'. Browse, order and pay here: '+colUrl(M.handle);
 const shopInfo = k => { const S=shopOf(k), d=MERCHANTS[k].shop||{}; return {wa:S.wa!=null?S.wa:(d.wa||''), deliv:S.deliv!=null?S.deliv:(d.deliv||'')}; };
 const layoutOf = k => { const M=MERCHANTS[k], S=shopOf(k); if(M.biller) return 'bills'; if(S.layout) return S.layout; const some=prods(k).length>0; return some&&(['shops','food'].includes(catOf(k))||!refOf(k).mode)?'shop':'bills'; };
@@ -5772,9 +5793,9 @@ function bagSet(k,id,n){ const p=prods(k).find(x=>x.id===id); if(!p||!canBag(p))
 
 /* ----- Pieces ----- */
 function shFace(k,size){ const M=MERCHANTS[k], im=safeImg(MEDIA[k+'-_face'])||(M.face&&FACE_DEF[M.face])||'', st=`width:${size}px;height:${size}px;`;
-  return im?`<img class="shface" src="${im}" alt="${esc(M.name)}" style="${st}">`:`<span class="shface" aria-hidden="true" style="${st}background:${safeHex(M.color)};font-size:${Math.round(size*.36)}px">${esc(initials(M.name))}</span>`; }
+  return im?`<img class="shface" src="${im}" alt="${esc(M.name)}" style="${st}">`:`<span class="shface" aria-hidden="true" style="${st}background:${brandOf(k)};font-size:${Math.round(size*.36)}px">${esc(initials(M.name))}</span>`; }
 function shPic(k,p){ const im=pimg(k,p.id), i=hstr(p.id)%4;
-  return `<div class="shpic" ${im||p.emo?'':`style="background:${artBg(MERCHANTS[k],i)}"`}>${im?`<img src="${im}" alt="${esc(p.name)}" loading="lazy">`:p.emo?`<span class="em" aria-hidden="true">${p.emo}</span>`:`<span class="tx">${esc(p.track?p.name.split(':')[0]:(p.art||p.name))}</span>`}${pOut(k,p)?'<span class="so">Sold out</span>':''}</div>`; }
+  return `<div class="shpic" ${im||p.emo?'':`style="background:${i%2?'#151112':brandOf(k)}"`}>${im?`<img src="${im}" alt="${esc(p.name)}" loading="lazy">`:p.emo?`<span class="em" aria-hidden="true">${p.emo}</span>`:`<span class="tx">${esc(p.track?p.name.split(':')[0]:(p.art||p.name))}</span>`}${pOut(k,p)?'<span class="so">Sold out</span>':''}</div>`; }
 const shPrice = p => p.usd ? `<span class="shpr">$${p.usd} <small>about ${fmtN(p.price)}</small></span>` : `<span class="shpr">${fmtN(p.price).replace(/\.00$/,'')}${p.interval?` <small>/ ${per(p.interval)}</small>`:''}</span>`;
 function shAct(k,p){ const live=mstat(k)==='live', n=canBag(p)?bagQty(k,p.id):0, key=k+'|'+p.id;
   if(!live) return ''; if(pOut(k,p)) return '<button class="shbtn soft" type="button" disabled>Sold out</button>';
@@ -5798,13 +5819,13 @@ function shFrame(k, sub, inner){ const M=MERCHANTS[k], n=bagN(k), owner=M.own&&(
     <a class="shico" href="#c-${M.handle}/basket" aria-label="Basket" id="shBagIco">${ic('bag')}${n?`<i>${n}</i>`:''}</a></div></header>
   ${mstat(k)==='live'?'':`<div class="wrap" style="padding-block:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':'Welcome. '+esc(M.name)+' is getting ready to take orders. Please have a look around.'}</div></div>`}
   ${inner}
-  <div class="wrap shfoot"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your shop with Linili</a></div><div style="height:22px"></div>
+  <div class="shfoot"><div class="wrap"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your shop with Linili</a></div></div>
   ${sub==='basket'?'':`<div class="shbagbar" id="shBar" ${n?'':'hidden'}>${shBar(k)}</div>`}`; }
 
 function shopHome(k, sub){ const M=MERCHANTS[k], S=shopOf(k), I=shopInfo(k), P=prods(k), cats=[...new Set(P.map(p=>pcat(k,p)).filter(Boolean))], R=refOf(k);
   if(SH.k!==k) SH={k,q:'',cat:''}; if(SH.cat&&!cats.includes(SH.cat)) SH.cat='';
   return shFrame(k, sub, `${bannerHTML(k)}<section class="s" style="padding-block:24px 0"><div class="wrap shintro">${shFace(k,76)}<div class="stack" style="gap:14px"><p>${esc(S.desc||M.blurb)}</p><div class="acts">
-        ${waOk(I.wa)?`<a class="shbtn shwa" href="${esc(waLink('Hello '+M.name+', I am looking at your shop on Linili.', I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Chat with us</a>`:''}
+        ${waOk(I.wa)?`<a class="shbtn main" href="${esc(waLink('Hello '+M.name+', I am looking at your shop on Linili.', I.wa))}" target="_blank" rel="noopener">${ic('chatb')}Chat with us</a>`:''}
         <a class="shbtn soft" href="${esc(waLink(shShare(M)))}" target="_blank" rel="noopener">${ic('shareup')}Share on WhatsApp</a>
         <button class="shbtn soft" type="button" data-qrsign="${esc(k)}">QR code</button></div></div></div></section>
     <section class="s" style="padding-top:26px"><div class="wrap stack" style="gap:20px">
@@ -5931,7 +5952,7 @@ const catList = () => `<datalist id="shCats">${[...new Set(prods().map(p=>pcat(M
 const shopKeys = () => Object.keys(MERCHANTS).filter(k=>layoutOf(k)==='shop'&&(MERCHANTS[k].own||listed(k))&&prods(k).length).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].sample?1:0)-(MERCHANTS[a].sample?1:0));
 const shMini = k => `<div class="shmini">${prods(k).filter(p=>!pOut(k,p)).slice(0,3).map(p=>`<a href="#c-${MERCHANTS[k].handle}/${esc(p.id)}">${shPic(k,p)}<span>${esc(p.name.split(/ · |:/)[0])}</span></a>`).join('')}</div>`;
 function shopShow(){ const k=MERCHANTS['mama-ngozi']?'mama-ngozi':shopKeys()[0]; if(!k) return ''; const M=MERCHANTS[k];
-  return `<section class="shshow" aria-label="Shops on Linili"><div class="stack" style="gap:14px"><h2>Your shop, open to the world</h2><p>Everything you sell, beautifully presented on one page. Customers browse, fill a basket and pay in their own currency, wherever they are.</p>
+  return `<section class="shshow" style="background:${brandOf(k)}" aria-label="Shops on Linili"><div class="stack" style="gap:14px"><h2>Your shop, open to the world</h2><p>Everything you sell, beautifully presented on one page. Customers browse, fill a basket and pay in their own currency, wherever they are.</p>
     <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Visit ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-shops">Browse all shops</a></div></div>${shMini(k)}</section>`; }
 function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shopslist">${shopKeys().map(k=>{ const M=MERCHANTS[k]; return `<div class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b>${esc(M.name)}</b><span class="muted mini">${prods(k).length} product${prods(k).length===1?'':'s'}</span></div></div>${shMini(k)}
     <div class="cta"><a class="btn red small" href="#c-${M.handle}">Visit shop</a>${M.own?`<a class="btn soft small" href="#dash-page" data-shown="${esc(k)}">Manage</a>`:''}</div></div>`; }).join('')}</div>
@@ -5939,7 +5960,7 @@ function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shop
 /* The designer's live preview when the page is a shop */
 function stShopPreview(){ const n=ST.name||'Your shop name', h=slug(ST.name)||'your-shop', img=safeImg(ST.img), L=ST.items;
   const card=(p,i,g)=>`<article class="shcard ${g?'ghost':''}"><div class="shpic" ${safeImg(p.img)?'':`style="background:${i%2?'#151112':safeHex(ST.bg)}"`}>${safeImg(p.img)?`<img src="${p.img}" alt="">`:`<span class="tx">${esc(p.name)}</span>`}</div><span class="in"><b>${esc(p.name)}</b><span class="shpr">${p.price?fmtN(p.price).replace(/\.00$/,''):'₦0'}${p.kind==='Subscription'?' <small>/ month</small>':''}</span></span><div class="ft"><span class="shbtn main">${p.kind==='Subscription'?'Subscribe':'Add to basket'}</span></div></article>`;
-  return `<div class="browser"><div class="bbar"><i></i><i></i><i></i><span class="url">${ic('lock')}linili.io/c/<b>${esc(h)}</b></span></div><div class="bview">
+  return `<div class="browser"><div class="bbar"><i></i><i></i><i></i><span class="url">${ic('lock')}linili.io/c/<b>${esc(h)}</b></span></div><div class="bview shopbrand" style="--shop:${safeHex(ST.bg)}">
     <section class="sbanner mini" style="background:${img?'var(--band)':safeHex(ST.bg)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap"><div class="eyebrow">linili.io/c/${esc(h)}</div><h1>${esc(n)}</h1>${ST.sub&&!img?`<span class="sub">${esc(ST.sub)}</span>`:''}</div></section>
     <div class="bshop"><p class="mini">${esc(ST.desc||'Tell customers who you are, what you sell and where to find you.')}</p>${L.length?`<div class="shgrid">${L.map((p,i)=>card(p,i)).join('')}</div>`:`<p class="muted mini">Your products take pride of place here.</p><div class="shgrid">${['Your first product','Your second product'].map((x,i)=>card({name:x,price:0},i,true)).join('')}</div>`}
     ${ST.fees.length?`<div class="panel" style="padding:14px;gap:6px"><b>Paying a fee or bill?</b><span class="mini muted">${ST.fees.map(f=>esc(f.name)+' '+fmtN(f.amount)).join(' · ')}</span></div>`:''}</div>
@@ -5963,7 +5984,7 @@ function render(){
   if(DFEAT[r] && !feat(DFEAT[r])) r='dash';
   const shopPg = colK ? shopRoute(colK, colSub) : null;
   const RT = gone ? [shopMissing] : shopPg!=null ? [()=>shopPg, ()=>wireShop(colK)] : colK ? [()=>pageCollector(colK), wireCollector] : ROUTES[r];
-  document.body.classList.toggle('shopfront', shopPg!=null); document.body.classList.remove('hasbag');
+  document.body.classList.toggle('shopfront', shopPg!=null); if(shopPg!=null) document.body.style.setProperty('--shop',brandOf(colK)); else document.body.style.removeProperty('--shop'); document.body.classList.remove('hasbag');
   payAbandonRoute(colHK || r);
   const isAdmin=r.startsWith('admin'), isDash=r.startsWith('dash'), isApp=isAdmin||isDash;
   $('drawer').hidden=true; $('scrim').hidden=true;
