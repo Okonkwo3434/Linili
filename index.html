@@ -1126,6 +1126,20 @@ body.shopfront .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
   .shcats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none} .shcats button{flex:none}
 }
 </style>
+<style id="shopcss2">
+.shshow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px 28px;align-items:center;background:#11643A;color:#fff;border-radius:18px;padding:24px;margin-bottom:34px}
+.shshow h2{color:#fff;font-size:28px;margin:0;text-wrap:balance} .shshow p{color:#fff;margin:0;line-height:1.5}
+.shmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shmini a{background:var(--surface);border-radius:12px;overflow:hidden;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;font-size:13px;font-weight:700;min-width:0}
+.shmini .shpic .em{font-size:46px} .shmini .shpic .tx{font-size:11px;padding:5px;overflow-wrap:normal} .shmini a>span{padding:8px 7px;font-size:12px;overflow-wrap:anywhere;line-height:1.3}
+.shopslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.shopslist .panel{gap:14px} .shopslist .hd{display:flex;gap:12px;align-items:center;min-width:0} .shopslist .hd b{font-size:16.5px;line-height:1.25}
+.shopslist .shmini a{border:1px solid var(--line)}
+.bview .shhero .wrap{padding:18px;gap:10px 14px} .bview .shhero h1{font-size:24px} .bview .shhero p{font-size:14px} .bview .shhero .shface{width:60px!important;height:60px!important;font-size:20px!important}
+.bview .shgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px} .bview .shcard .in b{font-size:13.5px} .bview .shpr{font-size:15px} .bview .shcard .shpic .tx{font-size:15px;padding:8px}
+.bview .shbtn{min-height:38px;font-size:13px;padding:7px 10px} .bview .shbagbar{position:static;padding:10px 14px}.bview .ghost{opacity:.45}
+@media (max-width:860px){.shshow{grid-template-columns:minmax(0,1fr);padding:18px}}
+</style>
 
 <header class="top">
   <div class="wrap">
@@ -1355,7 +1369,7 @@ for(const k of ['linds','awelen','everfreshly']){ const r=rng(hstr(k)+5), heads=
   if(k==='linds') payers['04419983321']={name:'Grace Eze · 12 Admiralty Way, Lekki', phone:'08034567812', branch:'Lagos', items:[['Home water plan',1850000]], status:'owing'};
   const firstOwing=Object.keys(payers).find(x=>payers[x].status!=='paid');
   Object.assign(MERCHANTS[k],{fees:heads.map(h=>({name:h[0], amount:h[2]})), payers, ref:{label:OWNREF[k], hint:k==='linds'?'04419983321':firstOwing, mode:'owed'}}); }
-/* Sample trader, shown only while Testing aids is on (Admin › Features). It shows a trader what a shop looks like. */
+/* Sample trader, shown while Sample shop is on (Admin › Features). It shows a trader what a shop looks like. */
 MERCHANTS['mama-ngozi']={name:'Mama Ngozi Foodstuff', handle:'mama-ngozi', color:'#11643A', cat:'food', own:true, vis:'public', sample:true, face:'ada',
   blurb:'Fresh foodstuff and kitchen basics from Mile 12 market. Order here and I will pack it for you.', shop:{wa:'08062796511', deliv:'Lekki, Ajah, Victoria Island and Ikoyi. Pick up at the stall any day except Sunday.'},
   split:[['Mama Ngozi Foodstuff account',100]], fees:[], payers:{}, ref:{label:'Customer number', mode:null, hint:''},
@@ -1404,7 +1418,7 @@ const CFG_DEFAULT = {
   pricing:{localPct:1.4, localCapN:2000, intlPct:3.9, fxSpread:1.5, lockMins:15, t1:10, t2:25, t3:50},
   cur:{},
   partner:{name:'', type:'Sponsor bank (holds wallets and settlement accounts)', model:'share', local:25, intl:20, fx:20, payout:30, float:50, fixed:15, minimum:0, paid:'Monthly, by the 10th'},
-  features:{circles:true, circlecover:true, premiums:true, safepay:true, easymode:true, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
+  features:{circles:true, circlecover:true, premiums:true, safepay:true, easymode:true, sampleshop:true, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, liniliId:true, newsletter:true, testaids:true},
   merchants:{linds:'live', awelen:'live', everfreshly:'live'},
   leads:{endpoint:'', popup:true},
   ussd:{code:''},
@@ -1429,7 +1443,7 @@ function applyCfg(){ const P=CFG.pricing;
   PRICING.transfer=[[500000,Math.round(+P.t1*100)],[5000000,Math.round(+P.t2*100)],[Infinity,Math.round(+P.t3*100)]];
   for(const c in CFG.cur) if(CUR[c] && +CFG.cur[c].rate>0) CUR[c].rate=+CFG.cur[c].rate; }
 applyCfg();
-if(CFG.features.testaids===false){ delete MERCHANTS['mama-ngozi']; if(MK==='mama-ngozi') MK='linds'; }
+if(CFG.features.sampleshop===false){ delete MERCHANTS['mama-ngozi']; if(MK==='mama-ngozi') MK='linds'; }
 const curOn = c => c==='NGN' || !!(CFG.cur[c] && CFG.cur[c].on);
 const curList = () => Object.keys(CUR).filter(curOn);
 const feat = k => CFG.features[k]!==false;
@@ -2902,7 +2916,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
+  const F=[['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['sampleshop','Sample shop','Mama Ngozi Foodstuff, a made-up trader that shows what a shop looks like. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linili Journal.'],['liniliId','Linili ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linili Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','SafePay','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -3588,15 +3602,17 @@ const MODEDEF = c => ['shops','food'].includes(c) ? 'none' : 'owed';
 const FEESUG = {estates:[['Service charge',4500000,'Every quarter'],['Security levy',1500000,'Every month'],['Waste levy',500000,'Every month']], schools:[['First term tuition',25000000,'Every term'],['PTA levy',1500000,'Every term'],['Exam registration',1800000,'One-off']],
   associations:[['Annual subscription',4500000,'Every year'],['Practising licence',2500000,'Every year'],['CPD credits',1000000,'One-off']], government:[['Land use charge',12500000,'Every year'],['Business premises permit',3500000,'Every year']],
   utilities:[['Monthly service plan',1850000,'Every month'],['Connection fee',2500000,'One-off']], faith:[['Building levy',1000000,'Every month'],['Annual convention',2500000,'Every year'],['Welfare dues',200000,'Every month']], other:[['Membership dues',1000000,'Every year']]};
-const ITEMSUG = {shops:[['Online course','Digital',3500000],['One-to-one coaching','Service',1500000],['Monthly membership','Subscription',500000]], food:[['Weekly produce box','Subscription',2200000],['Tomatoes · 25 kg crate','Physical',3800000]],
+const ITEMSUG = {shops:[['Ladies handbag','Physical',1500000],['Ankara fabric · 6 yards','Physical',1800000],['One-to-one coaching','Service',1500000],['Monthly membership','Subscription',500000]], food:[['Weekly produce box','Subscription',2200000],['Tomatoes · 25 kg crate','Physical',3800000]],
   utilities:[['Gas cylinder refill','Physical',1200000],['Call-out repair','Service',800000]], faith:[['Conference ticket','Service',1000000]], schools:[['School uniform set','Physical',1500000]], other:[['Service','Service',1000000]]};
 const CYCLES = ['One-off','Every month','Every quarter','Every term','Every year'];
-const STD = () => ({name:'', cat:'estates', sub:'', bg:'#0E5E73', img:'', desc:'', vis:'public', refLabel:REFDEF.estates, refMode:'owed', fees:[], items:[], rules:[], links:[], splits:[]});
+const STD = () => ({layout:'shop', name:'', cat:'shops', sub:'', bg:'#11643A', img:'', desc:'', vis:'public', refLabel:'Customer number', refMode:'none', fees:[], items:[], rules:[], links:[], splits:[]});
 let ST = lsGet('lp-studio', null); if(!ST || typeof ST!=='object' || !Array.isArray(ST.fees) || !Array.isArray(ST.items) || !Array.isArray(ST.rules)) ST = STD();
+if(!ST.layout){ if(!ST.name&&!ST.fees.length&&!ST.items.length&&!ST.desc) ST=STD(); else ST.layout=ST.refMode==='none'?'shop':'bills'; }
 if(!Array.isArray(ST.links)) ST.links=[]; if(!Array.isArray(ST.splits)) ST.splits=[];
 let STAB = 'banner', STDONE = null;
 const saveST = () => { try{ localStorage.setItem('lp-studio', JSON.stringify(ST)); }catch(e){} };
-const STABS = [['banner','1 · Banner'],['about','2 · About'],['fees','3 · Fees and prices'],['items','4 · Products and services'],['rules','5 · Access rules'],['publish','6 · Publish']];
+const STEPS_ALL = [['banner','1 · Banner'],['about','2 · About'],['fees','3 · Fees and prices'],['items','4 · Products and services'],['rules','5 · Access rules'],['publish','6 · Publish']];
+const STABS = () => ST.layout==='shop' ? [['banner','1 · Shop name'],['about','2 · About'],['items','3 · Products'],['publish','4 · Publish']] : STEPS_ALL;
 function persistRules(){ if(REG[MK]){ REG[MK].rules=D().rules; saveReg(); } }
 function ruleFromForm(on){ const v=id=>($(id)?$(id).value.trim():''), r={on, kind:ARK, active:true};
   if(ARK==='course'){ if(!/^https:\/\/[^\s\/]+\.[^\s]+/.test(v('ar-url'))) return 'Paste the full course link, starting with https://.'; Object.assign(r,{platform:v('ar-plat'), access:v('ar-acc'), url:v('ar-url')}); }
@@ -3604,7 +3620,7 @@ function ruleFromForm(on){ const v=id=>($(id)?$(id).value.trim():''), r={on, kin
   if(ARK==='service'){ if(!v('ar-target')) return 'Name the service, for example Water deliveries.'; if(v('ar-hook')&&!safeUrl(v('ar-hook'))) return 'The webhook address must start with https://.'; Object.assign(r,{target:v('ar-target'), grace:Math.max(0,+v('ar-grace')||0), hook:v('ar-hook')}); }
   if(ARK==='certificate'||ARK==='pin') r.label=v('ar-label')||(ARK==='pin'?'a PIN':'a good-standing certificate');
   return r; }
-function stPreview(){
+function stPreview(){ if(ST.layout==='shop') return stShopPreview();
   const n=ST.name||'Your organisation name', h=slug(ST.name)||'your-organisation', img=safeImg(ST.img);
   const items=ST.items.map((p,i)=>`<article class="prod"><div class="art" style="background:${i%2?'#151112':safeHex(ST.bg)}">${esc(p.name.split(' ')[0]||'Item')}</div><div class="bd">${kindPill({kind:p.kind, interval:p.kind==='Subscription'?'monthly':''})}<h3>${esc(p.name)}</h3>${p.desc?`<p class="muted mini desc">${esc(p.desc)}</p>`:''}<div class="rowh"><span class="pr">${fmtN(p.price)}${p.kind==='Subscription'?'<span class="mini muted"> / month</span>':''}</span><span class="btn red small">${p.kind==='Subscription'?'Subscribe':'Buy'}</span></div></div></article>`).join('');
   return `<div class="browser"><div class="bbar"><i></i><i></i><i></i><span class="url">${ic('lock')}linili.io/c/<b>${esc(h)}</b></span></div><div class="bview">
@@ -3621,17 +3637,17 @@ function stPreview(){
 function stForm(){
   if(STDONE) return `<div class="panel"><div class="okline">${ic('check')}<b>${esc(STDONE.name)} is published</b></div>
     <p class="muted">Your collector page and dashboard are ready. Reference ${esc(STDONE.lead)}. We reply to ${esc(STDONE.email)} within two working days to confirm your registration and settlement account.</p>
-    <div class="cta"><a class="btn red" href="#c-${esc(STDONE.handle)}">See your page</a><a class="btn soft" href="#dash-collect">Add your payers</a><a class="btn soft" href="#dash-page">Keep editing</a></div>
-    <h3 style="font-size:16px">What happens next</h3><ol class="nlist"><li>We check your registration, the signatory and the settlement account with the bank.</li><li>We agree in writing the Linili fee per payment.</li><li>Upload your payers so they can pay by their own number.</li><li>Once approved, your page opens for payments.</li></ol>
+    <div class="cta"><a class="btn red" href="#c-${esc(STDONE.handle)}">See your page</a>${layoutOf(STDONE.handle)==='shop'?'':'<a class="btn soft" href="#dash-collect">Add your payers</a>'}<a class="btn soft" href="#dash-page">Keep editing</a></div>
+    <h3 style="font-size:16px">What happens next</h3><ol class="nlist"><li>We check your registration, the signatory and the settlement account with the bank.</li><li>We agree in writing the Linili fee per payment.</li>${layoutOf(STDONE.handle)==='shop'?'<li>Add your photo, WhatsApp number and delivery areas in the page editor.</li>':'<li>Upload your payers so they can pay by their own number.</li>'}<li>Once approved, your page opens for payments.</li></ol>
     ${AIDS()?'<p class="note">For testing: approve it in Admin · Collectors to open payments.</p>':''}
     <button class="btn soft" type="button" id="stAgain">Design another collector page</button></div>`;
-  const tabs=`<div class="chips" role="group" aria-label="Design steps">${STABS.map(t=>`<button type="button" data-stab="${t[0]}" aria-pressed="${STAB===t[0]}">${t[1]}</button>`).join('')}</div>`;
-  const i=STABS.findIndex(t=>t[0]===STAB);
+  const shp=ST.layout==='shop', tabs=`<div class="f"><span>What are you setting up?</span><div class="seg2" style="align-self:flex-start" role="group" aria-label="What are you setting up?"><button type="button" style="min-height:42px" data-stlay="shop" aria-pressed="${shp}">A shop</button><button type="button" style="min-height:42px" data-stlay="bills" aria-pressed="${!shp}">Fees and bills</button></div></div><div class="chips" role="group" aria-label="Design steps">${STABS().map(t=>`<button type="button" data-stab="${t[0]}" aria-pressed="${STAB===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const i=STABS().findIndex(t=>t[0]===STAB);
   let b='';
-  if(STAB==='banner') b=`<h3>Your banner</h3>
-    <label class="f" for="st-name">Name of your organisation<input id="st-name" maxlength="60" value="${esc(ST.name)}" placeholder="e.g. Greenfield Estate Residents Association"></label>
+  if(STAB==='banner') b=`<h3>${shp?'Your shop name and banner':'Your banner'}</h3>
+    <label class="f" for="st-name">${shp?'Name of your shop':'Name of your organisation'}<input id="st-name" maxlength="60" value="${esc(ST.name)}" placeholder="${shp?'e.g. Mama Ngozi Foodstuff':'e.g. Greenfield Estate Residents Association'}"></label>
     <label class="f" for="st-cat">Type of collector<select id="st-cat">${ORG_TYPES.map(t=>`<option value="${t[0]}" ${t[0]===ST.cat?'selected':''}>${esc(t[1])}</option>`).join('')}</select><span class="hint">Payers filter the directory by type.</span></label>
-    <label class="f" for="st-sub">Line under the name<input id="st-sub" maxlength="60" value="${esc(ST.sub)}" placeholder="e.g. Pay your levies in a minute"><span class="hint">Shown in lemon handwriting.</span></label>
+    <label class="f" for="st-sub">Line under the name<input id="st-sub" maxlength="60" value="${esc(ST.sub)}" placeholder="${shp?'e.g. Fresh from the market every morning':'e.g. Pay your levies in a minute'}">${shp?'':'<span class="hint">Shown in lemon handwriting.</span>'}</label>
     <div class="f"><span>Banner colour</span><div class="swatches" role="radiogroup" aria-label="Banner colour">${BANNER_BG.map((c,j)=>`<label style="background:${c}"><input type="radio" name="st-bg" value="${c}" ${c===ST.bg&&!ST.img?'checked':''} aria-label="Colour ${j+1}"></label>`).join('')}</div></div>
     <label class="f" for="st-img">Or upload a banner photo<input id="st-img" type="file" accept="image/jpeg,image/png,image/webp"><span class="hint">A wide photo, at least 1600 × 500 pixels. We resize it for you.</span></label>
     ${ST.img?'<button class="btn soft small" type="button" id="stImgRm" style="align-self:flex-start">Remove photo, use the colour</button>':''}`;
@@ -3639,7 +3655,7 @@ function stForm(){
     <label class="f" for="st-desc">What you do <span class="count" id="st-desc-c">${ST.desc.length}/400</span><textarea id="st-desc" rows="5" maxlength="400" placeholder="Who you are, who pays you, what for, and how payment helps them. Two to four sentences.">${esc(ST.desc)}</textarea></label>
     <div class="f"><span>Who can find your page</span><div class="seg2" role="group" aria-label="Page visibility"><button type="button" data-stv="public" aria-pressed="${ST.vis==='public'}">Public</button><button type="button" data-stv="private" aria-pressed="${ST.vis==='private'}">Private</button></div>
       <span class="hint">${ST.vis==='public'?'Listed in the Linili directory under your type, and found by search.':'Hidden from the directory and search. Only people with your link can open it and pay.'}</span></div>
-    <label class="f" for="st-mode">How payers pay you<select id="st-mode"><option value="owed" ${ST.refMode==='owed'?'selected':''}>They look up what they owe by their own number</option><option value="amount" ${ST.refMode==='amount'?'selected':''}>They enter their number and an amount</option><option value="none" ${ST.refMode==='none'?'selected':''}>They only buy products and services</option></select></label>
+    ${shp?'<!--':''}<label class="f" for="st-mode">How payers pay you<select id="st-mode"><option value="owed" ${ST.refMode==='owed'?'selected':''}>They look up what they owe by their own number</option><option value="amount" ${ST.refMode==='amount'?'selected':''}>They enter their number and an amount</option><option value="none" ${ST.refMode==='none'?'selected':''}>They only buy products and services</option></select></label>${shp?'-->':''}
     ${ST.refMode!=='none'?`<label class="f" for="st-ref">What payers enter<input id="st-ref" value="${esc(ST.refLabel)}" placeholder="e.g. Membership number"><span class="hint">Membership, student, unit, meter, property or customer number.</span></label>`:''}`;
   if(STAB==='fees'){ const sug=(FEESUG[ST.cat]||FEESUG.other).filter(s=>!ST.fees.some(f=>f.name===s[0]));
     b=`<h3>Fees and prices</h3><p class="muted mini">Dues, levies, fees and charges your payers owe you. Leave this empty if you only sell products.</p>
@@ -3650,9 +3666,10 @@ function stForm(){
   if(STAB==='items'){ const sug=(ITEMSUG[ST.cat]||ITEMSUG.other).filter(s=>!ST.items.some(p=>p.name===s[0]));
     b=`<h3>Products and services</h3><p class="muted mini">Things payers buy from you: courses, tickets, produce, uniforms, plans and services.</p>
     ${ST.items.length?`<div class="tw"><table><tbody>${ST.items.map((p,j)=>`<tr><td>${esc(p.name)}<span class="sub">${esc(p.kind)}${p.desc?' · '+esc(p.desc.slice(0,60)):''}</span></td><td class="r">${fmtN(p.price)}</td><td style="width:1%"><button class="copy" type="button" data-stidel="${j}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:''}
-    <div class="fgrid"><label class="f wide" for="st-in">Name<input id="st-in" placeholder="e.g. Pitch Deck Masterclass"></label>
-      <label class="f" for="st-ik">Type<select id="st-ik"><option>Service</option><option>Digital</option><option>Physical</option><option>Subscription</option></select></label><label class="f" for="st-ip">Price (₦)<input id="st-ip" type="number" min="100"></label>
-      <label class="f wide" for="st-id">Description<textarea id="st-id" rows="2" maxlength="300" placeholder="What it is, who it is for and what the buyer gets."></textarea></label></div>
+    <div class="fgrid"><label class="f wide" for="st-in">Name<input id="st-in" placeholder="${shp?'e.g. Ladies handbag':'e.g. Pitch Deck Masterclass'}"></label>
+      <label class="f" for="st-ik">Type<select id="st-ik">${shp?'<option value="Physical">Physical item</option>':''}<option>Service</option><option>Digital</option>${shp?'':'<option>Physical</option>'}<option>Subscription</option></select></label><label class="f" for="st-ip">Price (₦)<input id="st-ip" type="number" min="100"></label>
+      <label class="f wide" for="st-id">Description<textarea id="st-id" rows="2" maxlength="300" placeholder="What it is, who it is for and what the buyer gets."></textarea></label>
+      <label class="f wide" for="st-iimg"><span>Photo <span class="count">optional</span></span><input id="st-iimg" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
     <p class="err" id="stIErr" hidden></p><button class="btn red small" type="button" id="stIAdd" style="align-self:flex-start">Add product or service</button>
     ${sug.length?`<div class="tcards"><span>Quick add:</span>${sug.map(s=>`<button type="button" data-stisug="${esc(s[0])}">${esc(s[0])} · ${fmtN(s[2])}</button>`).join('')}</div>`:''}`; }
   if(STAB==='rules') b=`<h3>Access rules</h3><p class="muted mini">Decide what payment unlocks and what non-payment pauses. For examples and a preview of paid and late payers, open <a href="#collect-access">Access rules</a> on the left.</p>
@@ -3673,7 +3690,7 @@ function stForm(){
       <p class="err" id="spErr" hidden></p><button class="btn red" type="submit">Publish my collector page</button>
       <p class="note">Your page and dashboard are ready at once. Payments open after Linili has checked your registration, the signatory and the settlement account. Pricing is a fee per payment, agreed in writing. No set-up or monthly fee.</p></form>`; }
   return `<div class="panel">${tabs}${b}
-    ${STAB!=='publish'?`<div class="rowh" style="border-top:1px solid var(--line);padding-top:12px">${i>0?'<button class="btn soft small" type="button" data-stgo="-1">Back</button>':'<span></span>'}<button class="btn red small" type="button" data-stgo="1">Next: ${esc(STABS[i+1][1].replace(/^\d · /,''))}</button></div>`:'<div><button class="btn soft small" type="button" data-stgo="-1">Back</button></div>'}</div>`;
+    ${STAB!=='publish'?`<div class="rowh" style="border-top:1px solid var(--line);padding-top:12px">${i>0?'<button class="btn soft small" type="button" data-stgo="-1">Back</button>':'<span></span>'}<button class="btn red small" type="button" data-stgo="1">Next: ${esc(STABS()[i+1][1].replace(/^\d · /,''))}</button></div>`:'<div><button class="btn soft small" type="button" data-stgo="-1">Back</button></div>'}</div>`;
 }
 const stPrev = () => { const p=$('stPrev'); if(p) p.innerHTML=stPreview(); saveST(); };
 function stDraw(){ const f=$('stForm'); if(!f) return; f.innerHTML=stForm(); stPrev(); wireStudio(); }
@@ -3681,10 +3698,10 @@ function wireStudio(){
   const box=$('stForm'); if(!box) return;
   const ag=$('stAgain'); if(ag) ag.onclick=()=>{ STDONE=null; ST=STD(); STAB='banner'; stDraw(); };
   box.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{ STAB=b.dataset.stab; stDraw(); });
-  box.querySelectorAll('[data-stgo]').forEach(b=>b.onclick=()=>{ const i=STABS.findIndex(t=>t[0]===STAB)+(+b.dataset.stgo); STAB=STABS[Math.max(0,Math.min(STABS.length-1,i))][0]; stDraw(); const s=$('cregSec'); if(s) s.scrollIntoView({block:'start',behavior:'smooth'}); });
+  box.querySelectorAll('[data-stgo]').forEach(b=>b.onclick=()=>{ const i=STABS().findIndex(t=>t[0]===STAB)+(+b.dataset.stgo); STAB=STABS()[Math.max(0,Math.min(STABS().length-1,i))][0]; stDraw(); const s=$('cregSec'); if(s) s.scrollIntoView({block:'start',behavior:'smooth'}); });
   const on=(id,fn,ev='input')=>{ const el=$(id); if(el) el.addEventListener(ev,()=>{ fn(el); stPrev(); }); };
   on('st-name',el=>ST.name=el.value); on('st-sub',el=>ST.sub=el.value);
-  on('st-cat',el=>{ const was=ST.cat; ST.cat=el.value; if(!ST.refLabel||ST.refLabel===REFDEF[was]) ST.refLabel=REFDEF[ST.cat]||'Customer number'; if(!ST.fees.length&&!ST.items.length) ST.refMode=MODEDEF(ST.cat); },'change');
+  on('st-cat',el=>{ const was=ST.cat; ST.cat=el.value; if(!ST.refLabel||ST.refLabel===REFDEF[was]) ST.refLabel=REFDEF[ST.cat]||'Customer number'; if(!ST.fees.length&&!ST.items.length) ST.refMode=ST.layout==='shop'?'none':MODEDEF(ST.cat); },'change');
   box.querySelectorAll('input[name="st-bg"]').forEach(r=>r.onchange=()=>{ ST.bg=r.value; ST.img=''; stDraw(); });
   const im=$('st-img'); if(im) im.onchange=async()=>{ const f=im.files[0]; if(!f) return; try{ ST.img=await shrinkImg(f,1600,520,0.75); stDraw(); toast('Banner photo added'); }catch(e){ toast('Choose a JPG, PNG or WebP image.'); } };
   const irm=$('stImgRm'); if(irm) irm.onclick=()=>{ ST.img=''; stDraw(); };
@@ -3702,7 +3719,7 @@ function wireStudio(){
   /* products */
   const ia=$('stIAdd'); if(ia) ia.onclick=()=>{ const n=$('st-in').value.trim(), p=Math.round((+$('st-ip').value||0)*100), er=$('stIErr');
     if(!n||p<10000){ er.textContent='Enter a name and a price of at least ₦100.'; er.hidden=false; return; }
-    ST.items.push({name:n, kind:$('st-ik').value, price:p, desc:$('st-id').value.trim()}); stDraw(); const x=$('st-in'); if(x) x.focus(); };
+    const it={name:n, kind:$('st-ik').value, price:p, desc:$('st-id').value.trim()}, ph=$('st-iimg')&&$('st-iimg').files[0]; if(ph){ shrinkImg(ph,560,560,0.7).then(i=>{ it.img=i; stPrev(); }).catch(()=>toast('Choose a JPG, PNG or WebP image.')); } ST.items.push(it); stDraw(); const x=$('st-in'); if(x) x.focus(); };
   box.querySelectorAll('[data-stisug]').forEach(b=>b.onclick=()=>{ const s=(ITEMSUG[ST.cat]||ITEMSUG.other).find(x=>x[0]===b.dataset.stisug); ST.items.push({name:s[0], kind:s[1], price:s[2], desc:''}); stDraw(); });
   box.querySelectorAll('[data-stidel]').forEach(b=>b.onclick=()=>{ const it=ST.items.splice(+b.dataset.stidel,1)[0]; ST.rules=ST.rules.filter(r=>r.on!==it.name); stDraw(); });
   /* rules */
@@ -3722,8 +3739,8 @@ function wireStudio(){
     const rec=createCollector({name:ST.name.trim(), cat:ST.cat, refLabel:ST.refLabel.trim()||'Customer number', fees:ST.fees.map(f=>({name:f.name, amount:f.amount, cycle:f.cycle})), vis:ST.vis, acname:v('sp-acname'), split:(ST.splits.length>1&&ST.splits.reduce((a,x)=>a+(+x[1]||0),0)===100)?ST.splits.map(x=>[x[0],+x[1]]):null, contact:{name:v('sp-contact'), email:v('sp-email'), phone:v('sp-phone')}, blurb:ST.desc.trim().split(/(?<=\.)\s/)[0]||undefined});
     const h=rec.handle, ids={};
     const extra=ST.items.map(p=>{ const id=rid('p',6); ids[p.name]=id; return {id, name:p.name, kind:p.kind, price:p.price, note:(p.desc||'').slice(0,90), art:p.name.split(' ')[0], interval:p.kind==='Subscription'?'monthly':undefined}; });
-    const S={banner:ST.img?{type:'image', src:ST.img}:{type:'design', bg:safeHex(ST.bg), head:ST.name.trim(), sub:ST.sub.trim()}, desc:ST.desc.trim(), vis:ST.vis, cat:ST.cat, refLabel:ST.refLabel.trim(), refMode:ST.refMode, fees:rec.fees, extra, prod:Object.fromEntries(extra.map((x,j)=>[x.id,{desc:ST.items[j].desc||''}])), updatedAt:new Date().toISOString()};
-    try{ await saveDoc('shops',h,S); }catch(x){ saveErr(x); }
+    const S={layout:ST.layout, banner:ST.img?{type:'image', src:ST.img}:{type:'design', bg:safeHex(ST.bg), head:ST.name.trim(), sub:ST.sub.trim()}, desc:ST.desc.trim(), vis:ST.vis, cat:ST.cat, refLabel:ST.refLabel.trim(), refMode:ST.refMode, fees:rec.fees, extra, prod:Object.fromEntries(extra.map((x,j)=>[x.id,{desc:ST.items[j].desc||''}])), updatedAt:new Date().toISOString()};
+    try{ await saveDoc('shops',h,S); for(let j=0;j<extra.length;j++) if(safeImg(ST.items[j].img)) await saveDoc('shopmedia',h+'-'+extra[j].id,{img:ST.items[j].img}); }catch(x){ saveErr(x); }
     const rules=ST.rules.map(r=>({...r, id:rid('r-',6), on:r.on==='any'?'any':(ids[r.on]||r.on), active:true}));
     dataOf(h).rules=rules; REG[h].rules=rules; saveReg();
     dataOf(h).links=(ST.links||[]).map(l=>({slug:l.url.split('/').pop(), name:l.what, amount:l.amt||null, c:'NGN', type:l.rep==='once'?'One-time':'Subscription', paid:0}));
@@ -3760,6 +3777,7 @@ function wireBpart(){
 const CNAV = [
   ['g','Set up'],
   ['collect','Your collector page','store'],
+  ['collect-shops','Shops on Linili','bag','storefront'],
   ['collect-reference','Collect by reference','invoice'],
   ['collect-access','Access rules','lock'],
   ['collect-plans','Plans and payment links','repeat'],
@@ -3773,6 +3791,7 @@ const CNAV = [
   ['collect-partners','Partners and resellers','link']
 ];
 const CHEAD = {
+  'collect-shops':['Shops on Linili','See every <em>shop</em>.','Each trader has one page with all their products, their own link and a basket. Open a shop to see it as customers do.'],
   'collect':['Linili Collect','Collect <em>money</em> from customers.','Give every payer one link. They see what they owe and pay in a minute by card, transfer, USSD or their phone number, at home or abroad in their own currency. Start by designing your collector page.'],
   'collect-reference':['Collect by reference','Paid by their <em>own</em> number.','Payers enter the number they already know: unit, student, member, meter or property. They see exactly what they owe, pay it, and every payment is matched to the right person.'],
   'collect-access':['Access rules','Payment <em>unlocks</em>. Non-payment pauses.','Tie what payers get to what they pay: courses, gate passes, services, certificates and PINs. Rules run the moment money lands, with no one chasing anyone.'],
@@ -3805,7 +3824,7 @@ const cHead = (eb,h2,p) => `<div class="shead" style="margin:0"><div class="eyeb
 /* 1 · Your collector page (the studio) */
 function cpStudio(){
   return `<div class="stack" style="gap:22px" id="cregSec">
-    ${cHead('Collector page studio','Design your collector page.','Click through the six steps. Every change shows in the preview at once. What you set in the other sections on the left lands here too, and your work is kept on this device until you publish.')}
+    ${cHead('Collector page studio','Design your collector page.','Click through the steps. Every change shows in the preview at once. What you set in the other sections on the left lands here too, and your work is kept on this device until you publish.')}
     <div class="sbuild"><div id="stForm">${stForm()}</div><div id="stPrev" class="stprev">${stPreview()}</div></div>
     <div class="panel"><h3>After you publish, your dashboard runs the rest</h3><div class="clinks">${[['dash-collect','users','Payers and arrears'],['dash-page','store','Page editor'],['dash-access','lock','Access rules'],['dash-links','link','Payment links'],['dash-subscriptions','repeat','Plans'],['dash-transfers','send','Transfers'],['dash-balances','bank','Balances and payouts']].map(x=>`<a href="#${x[0]}">${ic(x[1])}${x[2]}</a>`).join('')}</div></div>
   </div>`;
@@ -4033,7 +4052,7 @@ function cpInPerson(){ const h=STDONE?draftHandle():'your-shop', url='https://li
       <div class="panel"><h3>Good for</h3><p class="muted">Market traders and shops, restaurants and salons, pharmacies, estate gatehouses, school bursaries, church offices, events and delivery riders who collect on the doorstep.</p></div>
       <div class="panel"><h3>Fees</h3><p class="muted">In-person payments cost the same as local online payments: ${PRICING.localPct}% per payment, capped at ${fmtN(PRICING.localCap)}. QR and tap to pay need no hardware. The cost of a POS terminal depends on the model and is agreed with you before it is delivered.</p><a class="note" href="#pricing">Full pricing</a></div></div>
   </div>`; }
-const CPAGES = {'collect':[cpStudio,wireStudio],'collect-reference':[cpReference,cWireReference],'collect-access':[cpAccess,cWireAccess],'collect-plans':[cpPlans,cWirePlans],'collect-inperson':[cpInPerson,()=>{}],'collect-transfers':[cpTransfers,cWireTransfers],'collect-integrations':[cpIntegrations,()=>{}],'collect-developers':[cpDevelopers,wireDevelopers],'collect-find':[cpFind,()=>{ wireDir(); wirePlink(); }],'collect-partners':[cpPartners,wireBpart]};
+const CPAGES = {'collect':[()=>shopShow()+cpStudio(),wireStudio],'collect-shops':[()=>cpShops(),()=>{}],'collect-reference':[cpReference,cWireReference],'collect-access':[cpAccess,cWireAccess],'collect-plans':[cpPlans,cWirePlans],'collect-inperson':[cpInPerson,()=>{}],'collect-transfers':[cpTransfers,cWireTransfers],'collect-integrations':[cpIntegrations,()=>{}],'collect-developers':[cpDevelopers,wireDevelopers],'collect-find':[cpFind,()=>{ wireDir(); wirePlink(); }],'collect-partners':[cpPartners,wireBpart]};
 const collectPage = r => () => collectShell(r, CPAGES[r][0]());
 const collectWire = r => () => { CPAGES[r][1](); const m=$('main'); m.querySelectorAll('[data-stjump]').forEach(a=>a.addEventListener('click',()=>{ STAB=a.dataset.stjump; })); };
 function pageCollect(){ return collectPage('collect')(); }
@@ -5772,7 +5791,7 @@ function shFrame(k, sub, inner){ const M=MERCHANTS[k], n=bagN(k), owner=M.own&&(
   <header class="shtop"><div class="wrap">${back?`<a class="shico" href="${back}" aria-label="Back">${ic('arrl')}</a>`:''}<a class="nm" href="${shHome(k)}">${shFace(k,42)}<span>${esc(M.name)}</span></a>
     <a class="shico" href="${esc(waLink(M.name+' on Linili. See everything I sell and pay here: '+colUrl(M.handle)))}" target="_blank" rel="noopener" aria-label="Share this shop on WhatsApp">${ic('shareup')}</a>
     <a class="shico" href="#c-${M.handle}/basket" aria-label="Basket" id="shBagIco">${ic('bag')}${n?`<i>${n}</i>`:''}</a></div></header>
-  ${mstat(k)==='live'?'':`<div class="wrap" style="padding-top:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':esc(M.name)+' is being reviewed and opens for payments soon. You can look around.'}</div></div>`}
+  ${mstat(k)==='live'?'':`<div class="wrap" style="padding-block:14px"><div class="ro">${mstat(k)==='suspended'?esc(M.name)+' is not taking payments right now.':esc(M.name)+' is being reviewed and opens for payments soon. You can look around.'}</div></div>`}
   ${inner}
   <div class="wrap shfoot"><span>Powered by <a href="#home">Linili</a></span><a href="#collect" data-goreg>Open your own shop</a></div><div style="height:22px"></div>
   ${sub==='basket'?'':`<div class="shbagbar" id="shBar" ${n?'':'hidden'}>${shBar(k)}</div>`}`; }
@@ -5904,6 +5923,28 @@ function wireShopSettings(P){
   $('pg-face').onchange=async e=>{ const f=e.target.files[0]; if(!f||!canWrite()) return; try{ await saveDoc('shopmedia',MK+'-_face',{img:await shrinkImg(f,360,360,0.8)}); render(); toast('Photo saved'); }catch(x){ if(x&&x.message==='type') toast('Choose a JPG, PNG or WebP image.'); else saveErr(x); } };
   const rm=$('faceRm'); if(rm) rm.onclick=async()=>{ try{ await saveDoc('shopmedia',MK+'-_face',{img:''}); render(); }catch(x){ saveErr(x); } }; }
 const catList = () => `<datalist id="shCats">${[...new Set(prods().map(p=>pcat(MK,p)).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+
+/* ----- Shops on the Collect pages: a finished shop to look at, and every shop in one place ----- */
+const shopKeys = () => Object.keys(MERCHANTS).filter(k=>layoutOf(k)==='shop'&&(MERCHANTS[k].own||listed(k))&&prods(k).length).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].sample?1:0)-(MERCHANTS[a].sample?1:0));
+const shMini = k => `<div class="shmini">${prods(k).filter(p=>!pOut(k,p)).slice(0,3).map(p=>`<a href="#c-${MERCHANTS[k].handle}/${esc(p.id)}">${shPic(k,p)}<span>${esc(p.name.split(/ · |:/)[0])}</span></a>`).join('')}</div>`;
+function shopShow(){ const k=MERCHANTS['mama-ngozi']?'mama-ngozi':shopKeys()[0]; if(!k) return ''; const M=MERCHANTS[k];
+  return `<section class="shshow" aria-label="See a finished shop"><div class="stack" style="gap:14px"><h2>Your page can be your website</h2><p>All your products on one page, a basket, and a link to share on WhatsApp. Open this ${M.sample?'sample ':''}shop to see how customers see it.</p>
+    <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Open ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-shops">See all shops</a></div></div>${shMini(k)}</section>`; }
+function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shopslist">${shopKeys().map(k=>{ const M=MERCHANTS[k]; return `<div class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b>${esc(M.name)}</b><span class="muted mini">${M.sample?'Sample shop · ':''}${prods(k).length} product${prods(k).length===1?'':'s'}</span></div></div>${shMini(k)}
+    <div class="cta"><a class="btn red small" href="#c-${M.handle}">Open shop</a>${M.own?`<a class="btn soft small" href="#dash-page" data-shown="${esc(k)}">Edit</a>`:''}</div></div>`; }).join('')}</div>
+    <div class="panel"><h3>Open your own shop</h3><p class="muted">Add your name, your products and your photos. The page is ready as soon as you publish.</p><a class="btn red" style="align-self:flex-start" href="#collect" data-goreg>Design my shop</a></div></div>`; }
+/* The designer's live preview when the page is a shop */
+function stShopPreview(){ const n=ST.name||'Your shop name', h=slug(ST.name)||'your-shop', img=safeImg(ST.img), L=ST.items;
+  const card=(p,i,g)=>`<article class="shcard ${g?'ghost':''}"><div class="shpic" ${safeImg(p.img)?'':`style="background:${i%2?'#151112':safeHex(ST.bg)}"`}>${safeImg(p.img)?`<img src="${p.img}" alt="">`:`<span class="tx">${esc(p.name)}</span>`}</div><span class="in"><b>${esc(p.name)}</b><span class="shpr">${p.price?fmtN(p.price).replace(/\.00$/,''):'₦0'}${p.kind==='Subscription'?' <small>/ month</small>':''}</span></span><div class="ft"><span class="shbtn main">${p.kind==='Subscription'?'Subscribe':'Add to basket'}</span></div></article>`;
+  return `<div class="browser"><div class="bbar"><i></i><i></i><i></i><span class="url">${ic('lock')}linili.io/c/<b>${esc(h)}</b></span></div><div class="bview">
+    <section class="shhero" style="background:${safeHex(ST.bg)}">${img?`<img class="bimg" src="${img}" alt=""><div class="ov"></div>`:''}<div class="wrap"><span class="shface" style="background:rgba(0,0,0,.25);width:60px;height:60px">${esc(initials(n))}</span><h1>${esc(n)}</h1>
+      <div class="stack" style="grid-column:1/-1;gap:10px">${ST.sub?`<p><b>${esc(ST.sub)}</b></p>`:''}<p>${esc(ST.desc||'What you sell and where you are shows here.')}</p><div class="acts"><span class="shbtn lite">${ic('shareup')}Share on WhatsApp</span></div></div></div></section>
+    <div class="bshop">${L.length?`<div class="shgrid">${L.map((p,i)=>card(p,i)).join('')}</div>`:`<p class="muted mini">Your products show here. Add them in step 3.</p><div class="shgrid">${['Your first product','Your second product'].map((x,i)=>card({name:x,price:0},i,true)).join('')}</div>`}
+    ${ST.fees.length?`<div class="panel" style="padding:14px;gap:6px"><b>Paying a fee or bill?</b><span class="mini muted">${ST.fees.map(f=>esc(f.name)+' '+fmtN(f.amount)).join(' · ')}</span></div>`:''}</div>
+    <div class="shbagbar"><a>${ic('bag')}<span>View basket</span></a></div></div></div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-stlay]'); if(!b||ST.layout===b.dataset.stlay) return; ST.layout=b.dataset.stlay;
+  if(ST.layout==='shop'){ if(!['shops','food'].includes(ST.cat)) ST.cat='shops'; if(!ST.fees.length) ST.refMode='none'; } else { if(['shops','food'].includes(ST.cat)&&!ST.items.length) ST.cat='estates'; if(ST.refMode==='none') ST.refMode='owed'; ST.refLabel=REFDEF[ST.cat]||'Customer number'; }
+  STAB='banner'; stDraw(); });
 
 /* Older addresses still work */
 const REDIRECT = {developers:'collect-developers', integrations:'collect-integrations', collectors:'collect-find', products:'home', bills:'pay-collector', wallet:'pay', solutions:'collect-reference', shop:'collect', 'shop-view':'collect', paywalls:'collect-access', 'dash-storefront':'dash-page', 'dash-paywalls':'dash-access'};
