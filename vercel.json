@@ -3,6 +3,10 @@
     {
       "source": "/c/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/:kind(check|circle|s|p|r|pay)/:path*",
+      "destination": "/index.html"
     }
   ],
   "headers": [

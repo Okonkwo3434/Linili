@@ -16,6 +16,6 @@
     {"name": "Easy Mode", "url": "/#easy"},
     {"name": "Send money", "url": "/#pay-send"},
     {"name": "Linili Circles", "url": "/#pay-circles"},
-    {"name": "SafePay", "url": "/#pay-safe"}
+    {"name": "Linili Handshake", "url": "/#pay-safe"}
   ]
 }
