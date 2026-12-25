@@ -5,7 +5,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:kind(check|circle|s|p|r|pay)/:path*",
+      "source": "/:kind(check|circle|s|p|r|l|pay)/:path*",
       "destination": "/index.html"
     }
   ],

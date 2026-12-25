@@ -1,6 +1,6 @@
 {
-  "name": "Linili",
-  "short_name": "Linili",
+  "name": "Linilis",
+  "short_name": "Linilis",
   "description": "Collect, pay and move money in your own currency.",
   "start_url": "/#pay",
   "scope": "/",
@@ -15,7 +15,7 @@
   "shortcuts": [
     {"name": "Easy Mode", "url": "/#easy"},
     {"name": "Send money", "url": "/#pay-send"},
-    {"name": "Linili Circles", "url": "/#pay-circles"},
-    {"name": "Linili Handshake", "url": "/#pay-safe"}
+    {"name": "Linilis Circles", "url": "/#pay-circles"},
+    {"name": "Linilis Handshake", "url": "/#pay-safe"}
   ]
 }
