@@ -6004,10 +6004,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-stlay]');
 const REDIRECT = {developers:'collect-developers', integrations:'collect-integrations', collectors:'collect-find', products:'home', bills:'pay-collector', wallet:'pay', solutions:'collect-reference', shop:'collect', 'shop-view':'collect', paywalls:'collect-access', 'dash-storefront':'dash-page', 'dash-paywalls':'dash-access'};
 let LAST='';
 const HIST=[];
+let ORDER_Q=new URLSearchParams();
 function render(){
   PENDING=false;
   let r=(location.hash||'#home').slice(1); const WANT_DIR=r==='collectors'||r.startsWith('sol-')||r==='solutions'||r==='shop'; if(REDIRECT[r]) r=REDIRECT[r]; if(r.startsWith('sol-')) r='collect-reference';
   if(r.startsWith('unlock-')){ const u=unlockFind(r.slice(7)); if(u){ Object.assign(CK,{mk:u.mk, pid:u.p.id, c:u.p.usd?'USD':'NGN', amount:null, link:null, step:'form', result:null}); } r='checkout'; }
+  if(r==='order'||r.startsWith('order?')){ ORDER_Q=new URLSearchParams(r.split('?')[1]||''); r='order'; }
   if(r.startsWith('dash') && !ACCT){ LOGIN_NOTE='Log in to open your dashboard.'; r='login'; }
   if(r.startsWith('admin') && !(ACCT&&ACCT.staff)){ STAFF_WANT=r; r='staff'; }
   if(r.startsWith('dash')){ const OL=ownList(); if(!OL.length){ toast('Register your organisation to open a collector dashboard.'); location.hash='collect'; return; } if(!OL.includes(MK)){ MK=OL[0]; lsSet('lp-merchant',MK); } }
@@ -8610,6 +8612,30 @@ ROUTES['dash-agents']=[dashAgents]; XWIRE['dash-agents']=wireDashAgents;
   const a=DNAV.findIndex(n=>n[0]==='dash-disputes'); DNAV.splice(a+1,0,['dash-agents','Agents','users']); }
 ROUTES['admin-agents']=[adminAgents]; { const i=ANAV.findIndex(n=>n[0]==='admin-merchants'); ANAV.splice(i+1,0,['admin-agents','Agents','users']); }
 { const base=wireAdmin; wireAdmin=function(){ base(); if((location.hash||'').slice(1)==='admin-agents') wireAdminAgents(); }; }
+
+/* ===== Checkout hand-off from sister sites (Dec 2026) =====
+   A partner site opens  https://www.linilis.com/#order?from=<site>&item=&amount=&currency=&ref=
+   amount is in whole units (12500 = 12,500.00). Never put a buyer's name, email or phone in the link.
+   Until the licensed bank partner is connected this page shows the order and takes no card details and no money.
+   To switch payments on: build the server session (create, charge, signed webhook), then replace the notice below with it.
+   Do not send these orders to the on-page checkout: it completes without charging. */
+const ORDER_SITES = {
+  everfreshly:{name:'Everfreshly Africa', url:'https://www.everfreshly.com', color:'#12623A', alt:'Pay on Everfreshly'},
+  springs:{name:'The Springs of Living Hope', url:'https://www.thespringsoflivinghope.com', color:'#3F6E5A', alt:'Pay on The Springs website'},
+  spaceplacers:{name:'SpacePlacers', url:'https://www.spaceplacers.com', color:'#FF715B', alt:'Arrange payment with the SpacePlacers team'},
+  greathall:{name:'GreatHall Schools', url:'https://www.greathallschool.com', color:'#2F6E9E', alt:'Return to GreatHall Schools'}
+};
+function pageOrder(){ const q=ORDER_Q, S=Object.prototype.hasOwnProperty.call(ORDER_SITES,q.get('from'))?ORDER_SITES[q.get('from')]:null;
+  if(!S) return `<section class="s"><div class="wrap" style="max-width:560px"><div class="panel"><h1 style="font-size:26px">We could not find this order</h1><p class="muted">Go back to the site you came from and open the link again.</p><div class="cta"><a class="btn soft" href="#home">Linilis home</a></div></div></div></section>`;
+  const cur=CUR[q.get('currency')]?q.get('currency'):'NGN', a=Number(q.get('amount')), ok=a>0&&a<1e10, item=(q.get('item')||'').slice(0,120), ref=(q.get('ref')||'').replace(/[^\w-]/g,'').slice(0,40);
+  return `<section class="s"><div class="wrap" style="max-width:560px"><div class="panel" style="gap:16px;border-top:6px solid ${S.color}">
+    <div class="rowh"><div><span class="mini muted">Your order from</span><h1 style="font-size:26px;margin:0">${esc(S.name)}</h1></div>${lpMark()}</div>
+    <dl class="dl">${item?`<dt>For</dt><dd>${esc(item)}</dd>`:''}${ok?`<dt>Amount</dt><dd><b>${esc(fmt(Math.round(a*100),cur))}</b></dd>`:''}${ref?`<dt>Reference</dt><dd class="mono">${esc(ref)}</dd>`:''}</dl>
+    <div class="callout"><b>Linilis payments open soon.</b> You have not been charged, and we have not asked for your card. To pay today, go back to ${esc(S.name)}.</div>
+    <div class="cta"><a class="btn red" id="orderBack" href="${S.url}">${esc(S.alt)}</a><a class="btn soft" href="#about">About Linilis</a></div>
+  </div></div></section>`; }
+/* Opened in its own tab, so closing it returns the buyer to the basket they left */
+ROUTES['order']=[pageOrder, ()=>{ const b=$('orderBack'); if(b) b.onclick=e=>{ if(window.opener||history.length<=1){ e.preventDefault(); window.close(); setTimeout(()=>{ if(!window.closed) location.href=b.href; },250); } }; }];
 
 render();
 </script>

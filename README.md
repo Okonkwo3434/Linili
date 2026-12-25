@@ -205,3 +205,7 @@ Every collector has a Merchant ID such as `LNM-446247` (function `MID`). It show
 - **Pot money** sits in a customer-funds account at the partner bank, separate from Linilis' own money. Linilis' double-entry ledger is the record of who owns what: one ledger account per pot, every movement a journal entry. Reconcile daily: the sum of all pot balances must equal the pot portion of the bank balance.
 - **Dedicated payer accounts** need the partner bank's virtual-account service. **Agents** need KYC checks, guarantor records and enforcement of limits on the server.
 - **Staff sign-in** must move to Supabase Auth with a staff role.
+
+## Checkout hand-off from sister sites
+
+Everfreshly, The Springs, GreatHall and SpacePlacers open `https://www.linilis.com/#order?from=<site>&item=&amount=&currency=&ref=`. The page shows the order and says Linilis payments open soon. It takes no card details and no money. The list of allowed sites is `ORDER_SITES` in `index.html`. When the bank partner is connected, replace the notice in `pageOrder` with the real server-backed payment session. Don't send these orders to the on-page checkout, which completes without charging. Never put a buyer's name, email or phone in the link.
