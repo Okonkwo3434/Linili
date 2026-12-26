@@ -3525,13 +3525,18 @@ const DIR = {q:'', cat:'all'};
 const catCounts = () => { const n={}; Object.keys(MERCHANTS).filter(listed).forEach(k=>{ const c=catOf(k); n[c]=(n[c]||0)+1; }); return n; };
 function catGridHTML(){ const n=catCounts(); return `<div class="billgrid">${CATS.filter(c=>n[c[0]]).map(c=>`<a class="app billtile" href="#collectors" data-dircat="${c[0]}"><div class="top"><span class="sic">${ic(c[2])}</span><b>${esc(c[1])}</b></div><p class="mini muted">${n[c[0]]} collector${n[c[0]]>1?'s':''}</p></a>`).join('')}</div>`; }
 function colCard(k){ const M=MERCHANTS[k]; return `<a class="pcard" href="#c-${M.handle}" style="flex-direction:row;align-items:center;gap:14px"><span class="ic" style="background:${safeHex(M.color)};flex:none"><b style="color:#fff;font:900 13px var(--display)">${esc(initials(M.name))}</b></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><h3>${esc(M.name)}</h3><p>${esc(catName(catOf(k)))} · ${esc(M.blurb)}</p><span class="midtag">${MID(k)}</span></span></a>`; }
+/* Find collectors shows each shop's product count and first products; the pay screens keep the compact card */
+const dirRich = () => /^#(collect-find|collectors|collect-shops)$/.test(location.hash);
+function colCardRich(k){ const M=MERCHANTS[k], n=prods(k).length, shop=layoutOf(k)==='shop'&&n>0, to='#c-'+M.handle;
+  return `<article class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b><a href="${to}" style="color:inherit;text-decoration:none">${esc(M.name)}</a></b><span class="muted mini">${esc(catName(catOf(k)))}${shop?` · ${n} product${n===1?'':'s'}`:''}</span><span class="midtag">${MID(k)}</span></div></div><p class="muted mini">${esc(M.blurb)}</p>${shop?shMini(k):''}
+    <div class="cta" style="margin-top:auto"><a class="btn red small" href="${to}">${shop?'Visit shop':'Open page'}</a></div></article>`; }
 function dirMatches(){ const q=DIR.q.trim().toLowerCase();
   return Object.keys(MERCHANTS).filter(listed).filter(k=>DIR.cat==='all'||catOf(k)===DIR.cat).filter(k=>!q||(MERCHANTS[k].name+' '+catName(catOf(k))+' '+MERCHANTS[k].blurb+' '+MID(k)).toLowerCase().includes(q)).sort((a,b)=>MERCHANTS[a].name.localeCompare(MERCHANTS[b].name)); }
-const dirListHTML = lim => { const L=dirMatches(), s=lim?L.slice(0,lim):L; return (s.map(colCard).join('')||'<p class="muted">No collector matches. Try another name or type.</p>')+(lim&&L.length>lim?`<a class="pcard" href="#collectors" style="justify-content:center;align-items:center"><b>See all ${L.length} collectors</b></a>`:''); };
+const dirListHTML = lim => { const L=dirMatches(), s=lim?L.slice(0,lim):L; return (s.map(dirRich()?colCardRich:colCard).join('')||'<p class="muted">No collector matches. Try another name or type.</p>')+(lim&&L.length>lim?`<a class="pcard" href="#collectors" style="justify-content:center;align-items:center"><b>See all ${L.length} collectors</b></a>`:''); };
 function dirHTML(lim){ const n=catCounts();
   return `<div class="stack" style="gap:12px"><div class="toolbar"><input type="search" id="dirQ" placeholder="Search by name, type or Merchant ID" value="${esc(DIR.q)}" aria-label="Search collectors" style="max-width:none;flex:1 1 100%"></div>
   <div class="chips" role="group" aria-label="Type of collector"><button type="button" data-dircat="all" aria-pressed="${DIR.cat==='all'}">All</button>${CATS.filter(c=>n[c[0]]).map(c=>`<button type="button" data-dircat="${c[0]}" aria-pressed="${DIR.cat===c[0]}">${esc(c[1])}<span class="count">${n[c[0]]}</span></button>`).join('')}</div>
-  <div id="dirList" class="pgrid" data-lim="${lim||0}">${dirListHTML(lim)}</div></div>`; }
+  <div id="dirList" class="${dirRich()?'shopslist':'pgrid'}" data-lim="${lim||0}">${dirListHTML(lim)}</div></div>`; }
 function wireDir(){ const q=$('dirQ'); if(q) q.oninput=()=>{ DIR.q=q.value; const l=$('dirList'); if(l) l.innerHTML=dirListHTML(+l.dataset.lim||0); }; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-dircat]'); if(!b) return; DIR.cat=b.dataset.dircat;
   if(b.tagName==='BUTTON'){ const box=$('dirBox'); if(box){ const l=$('dirList'); box.innerHTML=dirHTML(l?+l.dataset.lim||0:0); wireDir(); } } });
@@ -3864,7 +3869,6 @@ function wireBpart(){
 const CNAV = [
   ['g','Set up'],
   ['collect','Your collector page','store'],
-  ['collect-shops','Shops on Linilis','bag','storefront'],
   ['collect-reference','Collect by reference','invoice'],
   ['collect-access','Access rules','lock'],
   ['collect-plans','Plans and payment links','repeat'],
@@ -3878,7 +3882,6 @@ const CNAV = [
   ['collect-partners','Partners and resellers','link']
 ];
 const CHEAD = {
-  'collect-shops':['Shops on Linilis','Shops worth <em>visiting</em>.','Fresh food, courses and everyday goods, straight from the people behind them. Pay in your own currency, from anywhere.'],
   'collect':['Linilis Collect','Collect <em>money</em> from customers.','Give every payer one link. They see what they owe and pay in a minute by card, transfer, USSD or their phone number, at home or abroad in their own currency. '],
   'collect-reference':['Collect by reference','Paid by their <em>own</em> number.','Payers enter the number they already know: unit, student, member, meter or property. They see exactly what they owe, pay it, and every payment is matched to the right person.'],
   'collect-access':['Access rules','Payment <em>unlocks</em>. Non-payment pauses.','Tie what payers get to what they pay: courses, gate passes, services, certificates and PINs. Rules run the moment money lands, with no one chasing anyone.'],
@@ -3887,7 +3890,7 @@ const CHEAD = {
   'collect-transfers':['Transfers and payouts','Money <em>out</em>, as easily as in.','Decide where each payment settles, split it between branches or partners, and pay suppliers, staff and contractors to any bank, Linilis ID or mobile wallet.'],
   'collect-integrations':['Integrations','Plug your shop into <em>everything</em>.','Connect your online shop, course platform, accounting, WhatsApp and SMS tools to your collector page, or send every payment to any other system by webhook. No code needed.'],
   'collect-developers':['Developers and API','Build it into <em>your</em> own app.','A REST API, signed webhooks and idempotent writes, so your developer can put Linilis checkout, collections and payouts inside your own website or app.'],
-  'collect-find':['Collectors on Linilis','Find who you <em>pay</em>.','Search by name or pick a type, then pay in your own currency. New collectors appear here as they join Linilis.'],
+  'collect-find':['Collectors on Linilis','Find who you <em>pay</em>.','Shops, schools, estates and services in one place. Search by name or pick a type, then pay in your own currency. New collectors appear here as they join Linilis.'],
   'collect-partners':['Partners and resellers','Sell bills under your <em>own</em> name.','Estates, agents, kiosks and apps can sell airtime, power, TV and other bills on their own collector page, and earn a share of every fee.']
 };
 const draftName = () => ST.name.trim() || 'Your organisation';
@@ -4107,11 +4110,10 @@ function cWireTransfers(){
 function cpFind(){
   if(!feat('storefront')) return `<div class="panel"><p class="muted">The collector directory opens soon.</p></div>`;
   return `<div class="stack" style="gap:20px" id="dirSec">
-    <div class="panel"><div class="rowh"><div><h3>Made for every kind of business</h3><p class="muted mini">From utilities and educators to farm markets, each with a page of its own.</p></div><a class="btn red small" href="#dash">Go to my dashboard</a></div>
-      <div class="pgrid">${['linds','awelen','everfreshly'].filter(k=>MERCHANTS[k]).map(colCard).join('')}</div></div>
     <div id="dirBox">${dirHTML()}</div>
     <form class="panel" id="plinkForm" novalidate style="max-width:620px"><h3>Have a private collector link?</h3><p class="muted mini">Some estates, schools and associations keep their page private and share it only with their own payers.</p>
-      <label class="f" for="plink">Paste the link or Merchant ID<input id="plink" placeholder="linilis.com/c/name or LNM-123456"></label><p class="err" id="plinkErr" hidden></p><button class="btn soft" type="submit" style="align-self:flex-start">Open the page</button></form></div>`;
+      <label class="f" for="plink">Paste the link or Merchant ID<input id="plink" placeholder="linilis.com/c/name or LNM-123456"></label><p class="err" id="plinkErr" hidden></p><button class="btn soft" type="submit" style="align-self:flex-start">Open the page</button></form>
+    <div class="panel"><h3>There is room for yours</h3><p class="muted">Bring your name, your products and your story, and share your shop with customers everywhere.</p><a class="btn red" style="align-self:flex-start" href="#collect" data-goreg>Open my shop</a></div></div>`;
 }
 function cpPartners(){
   return `<div class="two" style="align-items:start" id="bpartSec">
@@ -4139,7 +4141,7 @@ function cpInPerson(){ const h=STDONE?draftHandle():'your-shop', url='https://li
       <div class="panel"><h3>Good for</h3><p class="muted">Market traders and shops, restaurants and salons, pharmacies, estate gatehouses, school bursaries, church offices, events and delivery riders who collect on the doorstep.</p></div>
       <div class="panel"><h3>Fees</h3><p class="muted">In-person payments cost the same as local online payments: ${PRICING.localPct}% per payment, capped at ${fmtN(PRICING.localCap)}. QR and tap to pay need no hardware. The cost of a POS terminal depends on the model and is agreed with you before it is delivered.</p><a class="note" href="#pricing">Full pricing</a></div></div>
   </div>`; }
-const CPAGES = {'collect':[()=>shopShow()+cpStudio(),wireStudio],'collect-shops':[()=>cpShops(),()=>{}],'collect-reference':[cpReference,cWireReference],'collect-access':[cpAccess,cWireAccess],'collect-plans':[cpPlans,cWirePlans],'collect-inperson':[cpInPerson,()=>{}],'collect-transfers':[cpTransfers,cWireTransfers],'collect-integrations':[cpIntegrations,()=>{}],'collect-developers':[cpDevelopers,wireDevelopers],'collect-find':[cpFind,()=>{ wireDir(); wirePlink(); }],'collect-partners':[cpPartners,wireBpart]};
+const CPAGES = {'collect':[()=>shopShow()+cpStudio(),wireStudio],'collect-reference':[cpReference,cWireReference],'collect-access':[cpAccess,cWireAccess],'collect-plans':[cpPlans,cWirePlans],'collect-inperson':[cpInPerson,()=>{}],'collect-transfers':[cpTransfers,cWireTransfers],'collect-integrations':[cpIntegrations,()=>{}],'collect-developers':[cpDevelopers,wireDevelopers],'collect-find':[cpFind,()=>{ wireDir(); wirePlink(); }],'collect-partners':[cpPartners,wireBpart]};
 const collectPage = r => () => collectShell(r, CPAGES[r][0]());
 const collectWire = r => () => { CPAGES[r][1](); const m=$('main'); m.querySelectorAll('[data-stjump]').forEach(a=>a.addEventListener('click',()=>{ STAB=a.dataset.stjump; })); };
 function pageCollect(){ return collectPage('collect')(); }
@@ -4989,7 +4991,7 @@ function wireTrustAdmin(){ const dirty=()=>{ ADIRTY=true; render(); };
 /* One photo, one place. Pages with their own photo are in PAGE_PHOTO. Photos uploaded in Admin fill the places below,
    one each, in this order. A place still without a photo shows its own icon artwork, so no photo is ever repeated. */
 const ART = {earn:['wallet','xheart','xtrend'], signup:['globe','users','check'], login:['lock','shield','check'], easy:['smile','speaker','phone'], agents:['users','wallet','store'],
-  'collect-shops':['store','ticket','xheart'], 'collect-find':['search','building','store'], 'collect-partners':['split','bolt','users'], 'collect-reference':['invoice','search','check'], 'collect-access':['lock','school','ticket'],
+  'collect-find':['search','building','store'], 'collect-partners':['split','bolt','users'], 'collect-reference':['invoice','search','check'], 'collect-access':['lock','school','ticket'],
   'collect-plans':['repeat','link','invoice'], 'collect-transfers':['send','bank','split'], 'collect-integrations':['plug','code','link'], 'collect-plugins':['link','code','store'], 'collect-premiums':['shield','repeat','xheart'],
   'collect-gov':['gov','invoice','check'], 'collect-market':['ticket','store','qr'], 'collect-revenue':['xtrend','gov','list'], 'collect-rates':['building','invoice','gov'], 'collect-payouts':['bank','users','send'], 'collect-transport':['car','ticket','qr'], 'collect-bills':['drop','repeat','xheart'],
   'pay-accounts':['list','wallet','pot'], 'pay-cover':['shield','xheart','check'], 'pay-levies':['qr','ticket','gov'], 'pay-rates':['home','invoice','gov'], 'pay-transport':['ticket','car','qr'], 'pay-bills':['bolt','drop','repeat']};
@@ -6011,11 +6013,8 @@ const catList = () => `<datalist id="shCats">${[...new Set(prods().map(p=>pcat(M
 const shopKeys = () => Object.keys(MERCHANTS).filter(k=>layoutOf(k)==='shop'&&(MERCHANTS[k].own||listed(k))&&prods(k).length).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].sample?1:0)-(MERCHANTS[a].sample?1:0));
 const shMini = k => `<div class="shmini">${prods(k).filter(p=>!pOut(k,p)).slice(0,3).map(p=>`<a href="#c-${MERCHANTS[k].handle}/${esc(p.id)}">${shPic(k,p)}<span>${esc(p.name.split(/ · |:/)[0])}</span></a>`).join('')}</div>`;
 function shopShow(){ const k=MERCHANTS['mama-ngozi']?'mama-ngozi':shopKeys()[0]; if(!k) return ''; const M=MERCHANTS[k];
-  return `<section class="shshow" style="background:${brandOf(k)}" aria-label="Shops on Linilis"><div class="stack" style="gap:14px"><h2>Your shop, open to the world</h2><p>Everything you sell, beautifully presented on one page. Customers browse, fill a basket and pay in their own currency, wherever they are.</p>
-    <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Visit ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-shops">Browse all shops</a></div></div>${shMini(k)}</section>`; }
-function cpShops(){ return `<div class="stack" style="gap:20px"><div class="shopslist">${shopKeys().map(k=>{ const M=MERCHANTS[k]; return `<div class="panel"><div class="hd">${shFace(k,52)}<div class="stack" style="gap:2px"><b>${esc(M.name)}</b><span class="muted mini">${prods(k).length} product${prods(k).length===1?'':'s'}</span></div></div>${shMini(k)}
-    <div class="cta"><a class="btn red small" href="#c-${M.handle}">Visit shop</a>${M.own?`<a class="btn soft small" href="#dash-page" data-shown="${esc(k)}">Manage</a>`:''}</div></div>`; }).join('')}</div>
-    <div class="panel"><h3>There is room for yours</h3><p class="muted">Bring your name, your products and your story, and share your shop with customers everywhere.</p><a class="btn red" style="align-self:flex-start" href="#collect" data-goreg>Open my shop</a></div></div>`; }
+  return `<section class="shshow" style="background:${brandOf(k)}" aria-label="A shop on Linilis"><div class="stack" style="gap:14px"><h2>Your shop, open to the world</h2><p>Everything you sell, beautifully presented on one page. Customers browse, fill a basket and pay in their own currency, wherever they are.</p>
+    <div class="cta"><a class="shbtn lite" href="#c-${M.handle}">Visit ${esc(M.name)}</a><a class="shbtn shwa" href="#collect-find">Browse all shops</a></div></div>${shMini(k)}</section>`; }
 /* The designer's live preview when the page is a shop */
 function stShopPreview(){ const n=ST.name||'Your shop name', h=slug(ST.name)||'your-shop', img=safeImg(ST.img), L=ST.items;
   const card=(p,i,g)=>`<article class="shcard ${g?'ghost':''}"><div class="shpic" ${safeImg(p.img)?'':`style="background:${i%2?'#151112':safeHex(ST.bg)}"`}>${safeImg(p.img)?`<img src="${p.img}" alt="">`:`<span class="tx">${esc(p.name)}</span>`}</div><span class="in"><b>${esc(p.name)}</b><span class="shpr">${p.price?fmtN(p.price).replace(/\.00$/,''):'₦0'}${p.kind==='Subscription'?' <small>/ month</small>':''}</span></span><div class="ft"><span class="shbtn main">${p.kind==='Subscription'?'Subscribe':'Add to basket'}</span></div></article>`;
@@ -6029,7 +6028,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-stlay]');
   STAB='banner'; stDraw(); });
 
 /* Older addresses still work */
-const REDIRECT = {developers:'collect-developers', integrations:'collect-integrations', collectors:'collect-find', products:'home', bills:'pay-collector', wallet:'pay', solutions:'collect-reference', shop:'collect', 'shop-view':'collect', paywalls:'collect-access', 'dash-storefront':'dash-page', 'dash-paywalls':'dash-access'};
+const REDIRECT = {'collect-shops':'collect-find', developers:'collect-developers', integrations:'collect-integrations', collectors:'collect-find', products:'home', bills:'pay-collector', wallet:'pay', solutions:'collect-reference', shop:'collect', 'shop-view':'collect', paywalls:'collect-access', 'dash-storefront':'dash-page', 'dash-paywalls':'dash-access'};
 let LAST='';
 const HIST=[];
 let ORDER_Q=new URLSearchParams();

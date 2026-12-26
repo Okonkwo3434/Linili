@@ -137,7 +137,7 @@ A trader's collector page now works as their website. The code is in the block m
 - **Page editor:** layout, photo or logo, WhatsApp number, delivery areas, product groups, sold out, price changes and removing a product.
 - **Shop colour:** the banner colour (`brandOf`) sets the header, buttons, prices, groups, basket and footer. Shops with a photo banner keep the last colour chosen.
 - **Orders** from the basket appear in Products and orders with the delivery address. Unfinished basket payments appear in Missed payments.
-- **On the Collect page:** a finished shop to open, a "Shops on Linilis" page (`#collect-shops`), and a designer that starts with "A shop" or "Fees and bills" and previews the matching page, with product photos.
+- **On the Collect page:** a finished shop to open, every shop listed with its products under Find collectors (`#collect-find`; the old `#collect-shops` address leads there), and a designer that starts with "A shop" or "Fees and bills" and previews the matching page, with product photos.
 - **Sample trader** (`#c-mama-ngozi`) shows while Sample shop is on in Admin › Features. It is off by default.
 
 ### Notes for the backend
