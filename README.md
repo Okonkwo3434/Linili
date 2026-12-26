@@ -209,3 +209,14 @@ Every collector has a Merchant ID such as `LNM-446247` (function `MID`). It show
 ## Checkout hand-off from sister sites
 
 Everfreshly, The Springs, GreatHall and SpacePlacers open `https://www.linilis.com/#order?from=<site>&item=&amount=&currency=&ref=`. The page shows the order and says Linilis payments open soon. It takes no card details and no money. The list of allowed sites is `ORDER_SITES` in `index.html`. When the bank partner is connected, replace the notice in `pageOrder` with the real server-backed payment session. Don't send these orders to the on-page checkout, which completes without charging. Never put a buyer's name, email or phone in the link.
+
+## Added 26 December 2026
+
+- **Hero currency strip** (`curStrip`): solid coins are the currencies switched on in Admin → Pricing and currencies. Outlined coins are planned ones, listed in `NEXT_CUR`. Visitors can pause it, and it stays still for people who prefer less motion.
+- **Earn** (`#earn`): affiliate activities and application form. Activities are in `EARN_ACTS`. Switch the page off in Admin → Features.
+- **Affiliate rates** (`#admin-affiliates`, `CFG.affiliate`): 20% of what Linilis keeps after bank and card costs, for 12 months, for each business or website; ₦200 for each person who verifies and makes a first fee-paying payment of ₦5,000 or more; 30-day wait; optional monthly limit; free-text rates for the other activities.
+- **Until the backend is connected, Admin changes stay in one browser.** To change the public rates before then, edit `affiliate` in `CFG_DEFAULT` and deploy.
+- **Applications** are saved as `affiliate` leads. Until a leads web address is set in Admin → Site content, the applicant sends theirs by WhatsApp or email.
+- **Affiliate links**: `https://www.linilis.com/?aff=LNF-123456` keeps the code in the visitor's browser and adds it to any lead they send.
+- **Backend still to build:** store and approve affiliates, link the code to each new account, block self-referrals, apply the wait and limit, calculate and pay earnings, and keep the rate each affiliate agreed.
+- **One photo, one place:** pages with their own photo are listed in `PAGE_PHOTO`. Photos added in Admin → Site content → People photos are placed once each on the pages in `ART`. Pages without a photo show icon artwork.
