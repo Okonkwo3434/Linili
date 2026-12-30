@@ -1171,6 +1171,7 @@ body.shopfront .shtop{background:var(--shopdeep);border-bottom:0} .shopfront .sh
     <nav class="mainnav" id="mainnav" aria-label="Main">
       <a href="#collect" data-r="collect">Collect</a>
       <a href="#pay" data-r="pay">Pay</a>
+      <a href="#settle" data-r="settle">Settle</a>
       <a href="#earn" data-r="earn">Earn</a>
       <a href="#pricing" data-r="pricing">Pricing</a>
       <a href="#about" data-r="about">About</a>
@@ -1445,7 +1446,7 @@ const CFG_DEFAULT = {
   pricing:{localPct:1.4, localCapN:2000, intlPct:3.9, fxSpread:1.5, lockMins:15, t1:10, t2:25, t3:50},
   cur:{},
   partner:{name:'', type:'Sponsor bank (holds wallets and settlement accounts)', model:'share', local:25, intl:20, fx:20, payout:30, float:50, fixed:15, minimum:0, paid:'Monthly, by the 10th'},
-  features:{affiliates:true, circles:true, circlecover:true, premiums:true, safepay:true, easymode:true, sampleshop:false, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, linilisId:true, newsletter:true, testaids:false},
+  features:{settle:true, affiliates:true, circles:true, circlecover:true, premiums:true, safepay:true, easymode:true, sampleshop:false, paywalls:true, storefront:true, integrations:true, automations:true, blog:true, linilisId:true, newsletter:true, testaids:false},
   merchants:{linds:'live', awelen:'live', everfreshly:'live'},
   leads:{endpoint:'', popup:true},
   ussd:{code:''},
@@ -1453,6 +1454,7 @@ const CFG_DEFAULT = {
   circlecover:{pct:0.5, insurer:''},
   earn:EARN_DEF(),
   affiliate:{share:20, months:12, reward:200, minPay:5000, wait:30, cap:0, setup:'', content:'', community:'', language:''},
+  settle:{telVal:262909200, telPct:0.2, venVal:106154915, venPct:0.1, route:0.1, routed:1000000, member:150000, members:9, check:200000, checks:3, share:20, costs:2000000},
   banks:{},
   partners:[],
   testimonials:[],
@@ -2899,7 +2901,7 @@ function renderFoot(){ const C=CFG.contact, S=CFG.social||{};
     <div hidden><h4>Products</h4><nav aria-label="Products">${L('collect','Linilis Collect')}${L('bills','Linilis Bills')}${L('checkout','Payments and checkout')}${L('pricing','Multi-currency')}${L('wallet','Linilis ID and wallet','linilisId')}${L('dash-transfers','Transfers and payouts')}${L('dash-links','Payment links')}${L('dash-subscriptions','Subscriptions')}${L('paywalls','Paywalls','paywalls')}${L('shop','Storefront','storefront')}${L('integrations','Integrations','integrations')}${L('dash-automations','Automations','automations')}</nav></div>
     <div hidden><h4>Solutions</h4><nav aria-label="Solutions">${L('sol-utilities','Utilities')}${L('sol-estates','Estates and landlords')}${L('sol-schools','Schools and exam bodies')}${L('sol-associations','Associations')}${L('sol-government','Government')}${L('sol-creators','Creators and shops')}</nav></div>
     <div class="fadmin"><h4>Developers</h4><nav aria-label="Developers">${L('collect-developers','Developers and API')}${L('collect-integrations','Integrations','integrations')}${L('platform','Security')}</nav></div>
-    <div><h4>Company</h4><nav aria-label="Company">${L('about','About Linilis')}${L('earn','Earn with Linilis','affiliates')}${L('blog','Blog','blog')}${L('pricing','Pricing')}${L('contact','Contact us')}${L('legal','Terms of service')}${L('legal','Privacy policy')}${L('legal','Compliance')}</nav></div>
+    <div><h4>Company</h4><nav aria-label="Company">${L('about','About Linilis')}${L('settle','Linilis Settle','settle')}${L('earn','Earn with Linilis','affiliates')}${L('blog','Blog','blog')}${L('pricing','Pricing')}${L('contact','Contact us')}${L('legal','Terms of service')}${L('legal','Privacy policy')}${L('legal','Compliance')}</nav></div>
     <div><h4>Contact</h4><div class="cinfo">
       <span class="fct"><span class="fi">${ic('phone')}</span><span>${esc(C.phone)}</span></span>
       <span class="fct"><span class="fi">${ic('mail')}</span><span>${esc(C.email)}</span></span>
@@ -2920,7 +2922,7 @@ function renderFoot(){ const C=CFG.contact, S=CFG.social||{};
 
 /* ============ Admin portal ============ */
 const ANAV = [['admin','Overview','home'],['admin-engineering','Engineering notes','code'],['admin-content','Site content','invoice'],['admin-pricing','Pricing and currencies','globe'],['admin-earn','Earn on pots','pot'],['admin-affiliates','Affiliate rates','split'],['admin-features','Features','plug'],['admin-merchants','Collectors','users'],['admin-partner','Licence partner','bank'],['admin-blog','Blog','list'],['admin-leads','Leads','send'],['admin-activity','Activity log','shield']];
-const SECTIONS = {faces:'People photos',facesHide:'People photos',ussd:'USSD code',cashback:'Cashback',banks:'Bank service notices',partners:'Partners',testimonials:'Testimonials',hero:'Home page hero',tagline:'Tagline',contact:'Contact details',social:'Social links',announce:'Announcement bar',pricing:'Pricing',cur:'Currencies',features:'Features',merchants:'Merchant status',posts:'Blog',leads:'Leads and pop-up',earn:'Earn on pots',affiliate:'Affiliate rates'};
+const SECTIONS = {faces:'People photos',facesHide:'People photos',ussd:'USSD code',cashback:'Cashback',banks:'Bank service notices',partners:'Partners',testimonials:'Testimonials',hero:'Home page hero',tagline:'Tagline',contact:'Contact details',social:'Social links',announce:'Announcement bar',pricing:'Pricing',cur:'Currencies',features:'Features',merchants:'Merchant status',posts:'Blog',leads:'Leads and pop-up',earn:'Earn on pots',affiliate:'Affiliate rates',settle:'Settle fees'};
 let ADRAFT = clone(CFG), ADIRTY = false;
 const gp = (o,p) => p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function sp(o,p,v){ const ks=p.split('.'); let a=o; for(let i=0;i<ks.length-1;i++){ if(a[ks[i]]==null) a[ks[i]]={}; a=a[ks[i]]; } a[ks[ks.length-1]]=v; }
@@ -2968,7 +2970,7 @@ function adminPricing(){
   <div class="panel"><h3>Currencies at checkout</h3><p class="note">Naira is always on. Rates are naira for one unit of each currency, before the conversion margin.</p>
     <div class="tw"><table><thead><tr><th>On</th><th>Currency</th><th class="r">Rate (₦)</th></tr></thead><tbody>${Object.keys(ADRAFT.cur).map(c=>`<tr><td><input type="checkbox" aria-label="Accept ${c}" data-a="cur.${c}.on" data-t="checkbox" ${ADRAFT.cur[c].on?'checked':''} ${ADIS()}></td><td>${c} · ${esc(CUR[c].name)}</td><td class="r"><input type="number" step="0.01" min="0" aria-label="${c} rate" data-a="cur.${c}.rate" data-t="number" value="${esc(ADRAFT.cur[c].rate)}" ${ADIS()} style="width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);text-align:right"></td></tr>`).join('')}</tbody></table></div></div>`; }
 function adminFeatures(){
-  const F=[['affiliates','Earn (affiliates)','The Earn page and menu link, where people apply to promote Linilis.'],['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['sampleshop','Sample shop','Mama Ngozi Foodstuff, a made-up trader shown in the shops list. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linilis Journal.'],['linilisId','Linilis ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linilis Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','Linilis Handshake','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
+  const F=[['settle','Settle','Settlement between companies: the Settle page, menu link and sample workspace.'],['affiliates','Earn (affiliates)','The Earn page and menu link, where people apply to promote Linilis.'],['testaids','Testing aids','Test cards, test PIN and code hints, and an opening wallet balance. Switch off before launch.'],['sampleshop','Sample shop','Mama Ngozi Foodstuff, a made-up trader shown in the shops list. Switch off before launch.'],['paywalls','Access rules','What payment unlocks: courses, gate passes, services, certificates and PINs.'],['storefront','Collectors directory','The public list of collectors and its search. Collector pages still open by link.'],['integrations','Integrations','The integrations catalogue and webhook portal.'],['automations','Automations','When-this-then-that rules with other services.'],['blog','Blog','The Linilis Journal.'],['linilisId','Linilis ID payments','Paying with a phone number at checkout.'],['newsletter','Newsletter sign-up','The sign-up form in the footer.'],['circles','Linilis Circles','Rotating group savings (ajo, esusu, adashe) in the wallet.'],['circlecover','Circle Cover','Optional cover from a partner insurer that pays a member’s share if they stop paying after collecting, or die.'],['premiums','Insurance premiums','Premium collection for insurers and HMOs, and My cover for people paying premiums.'],['government','Government collections','Market Pass, revenue lines, levy agents and the revenue dashboard for councils, state revenue services and agencies, and Market Pass for traders.'],['safepay','Linilis Handshake','Buyer protection: money held until the buyer confirms delivery.'],['easymode','Easy Mode','Big buttons, five languages and read-aloud for people who read little.']];
   return `<div class="rowh"><h1>Features</h1></div><div class="panel">${F.map(f=>asw(f[1],f[2],'features.'+f[0])).join('')}</div><p class="note">A switched-off feature disappears from menus, and its pages show a short notice instead.</p>`; }
 function adminMerchants(){
   const ks=Object.keys(MERCHANTS).sort((a,b)=>(MERCHANTS[b].reg?1:0)-(MERCHANTS[a].reg?1:0)||(MERCHANTS[b].own?1:0)-(MERCHANTS[a].own?1:0)||MERCHANTS[a].name.localeCompare(MERCHANTS[b].name));
@@ -6059,8 +6061,9 @@ function render(){
   $('testbar').textContent = STORE.mode==='shared' ? 'Admin portal. Changes you publish here update Linilis for everyone.' : 'Admin portal. Changes are kept in this browser until the Linilis backend is connected.';
   $('announce').hidden = isApp || !CFG.announce.on || !String(CFG.announce.text||'').trim(); $('announceText').textContent = CFG.announce.text||'';
   { const a=document.querySelector('#mainnav [data-r="earn"]'); if(a) a.hidden=!feat('affiliates'); }
+  { const a=document.querySelector('#mainnav [data-r="settle"]'); if(a) a.hidden=!feat('settle'); }
   { const a=document.querySelector('#mainnav [data-r="collectors"]'); if(a) a.hidden=!feat('storefront'); }
-  const navOf = colK || r.startsWith('collect') ? 'collect' : r==='checkout' || r.startsWith('pay-') ? 'pay' : r;
+  const navOf = colK || r.startsWith('collect') ? 'collect' : r==='checkout' || r.startsWith('pay-') ? 'pay' : r.startsWith('settle') ? 'settle' : r;
   document.querySelectorAll('#mainnav a').forEach(a=>{ if(a.dataset.r===navOf) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   $('dashLink').textContent = isApp ? 'Back to site' : 'Dashboard'; $('dashLink').href = isApp ? '#home' : '#dash';
   const signed=!!ACCT; $('dashLink').hidden = !isApp && !signed; $('loginLink').hidden = isApp || signed || r==='login'; $('signupLink').hidden = isApp || signed || r==='signup'; $('signoutBtn').hidden = !signed || !isDash;
@@ -8815,6 +8818,365 @@ function wireEarn(){ const m=$('main');
     EARN_ME=a; lsSet('lp-aff',a); render(); const d=$('earnApply'); d.scrollIntoView({block:'center'}); d.focus({preventScroll:true}); }; }
 ROUTES.earn=[pageEarn, wireEarn];
 
+
+/* =====================================================================
+   SETTLE (30 Dec 2026): settlement between companies, with telecom interconnect and airtime/electricity vending
+   Public page #settle. Sample workspace: #settle-desk, -members, -records, -netting, -disputes, -payments, -statements, -routing.
+   Money: Linilis works out the figures and sends instructions. A licensed settlement bank holds and moves the money.
+   Routing: Linilis keeps the rules and the record. A licensed exchange (NCC) or switch (CBN) carries the traffic.
+   All companies, rates and traffic below are made up. State is kept in this browser under 'ln-settle'.
+   BACKEND: records, approvals and the ledger must move to the server, with maker and checker as two separate logins.
+   All amounts are whole kobo. A rate is naira per unit (telecom) or commission % (vending).
+   ===================================================================== */
+IC.net='<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.5 8.4M17.7 8.2l-4.5 8.4"/>';
+IC.route='<circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"/>';
+
+const SNET = {
+  tel:{name:'Telecom interconnect', short:'Telecom', icon:'phone', cycle:'Monthly',
+    who:'Mobile, fixed and internet voice operators', does:'Settles calls and SMS that one network finishes for another.',
+    mem:{SAV:['Savanna Mobile','Mobile operator'], BLU:['Bluecrest Telecom','Mobile operator'], COA:['Coastline Networks','Fixed and internet voice'], HIG:['Highland Voice','Regional operator']},
+    svc:{voice:['Voice calls','minutes'], sms:['SMS','messages']},
+    rate:{'SAV|voice':4, 'BLU|voice':4, 'COA|voice':4.5, 'HIG|voice':4.5, 'SAV|sms':1, 'BLU|sms':1, 'COA|sms':1, 'HIG|sms':1},
+    dep:{SAV:20000000, BLU:25000000, COA:15000000, HIG:6000000}, tol:1,
+    a:'Sending network', b:'Receiving network', rl:'Rate per unit (₦)', rn:'The network that starts the call pays the network that finishes it, at the receiving network’s agreed rate.',
+    rec:[['SAV','BLU','voice',18400000,18371000],['SAV','COA','voice',3250000,3244000],['SAV','HIG','voice',2100000,2096500],
+      ['BLU','SAV','voice',16950000,16921000],['BLU','COA','voice',2840000,2836200],['BLU','HIG','voice',1980000,1861000],
+      ['COA','SAV','voice',4120000,4113400],['COA','BLU','voice',3675000,3669900],['COA','HIG','voice',640000,639100],
+      ['HIG','SAV','voice',2760000,2755800],['HIG','BLU','voice',2415000,2410600],['HIG','COA','voice',585000,584200],
+      ['SAV','BLU','sms',9300000,9288000],['BLU','SAV','sms',8750000,8741000],['COA','SAV','sms',1240000,1238900],['HIG','BLU','sms',980000,null,['b',979100]]]},
+  ven:{name:'Airtime, data, power and TV', short:'Vending', icon:'bolt', cycle:'Daily',
+    who:'Providers, aggregators and agent networks', does:'Settles every sale after each seller’s commission.',
+    mem:{GRD:['Grid East Power','Electricity provider'], TLK:['Talkline Airtime','Airtime and data provider'], STV:['StarView TV','TV provider'], VND:['VendHub','Aggregator'], TOP:['TopUp Plaza','Aggregator and agent network']},
+    svc:{power:['Electricity tokens','naira sold'], air:['Airtime and data','naira sold'], tv:['TV subscriptions','naira sold'], refund:['Refunds for failed sales','naira refunded',true]},
+    rate:{'GRD|power':1.5, 'VND|power':1.2, 'TLK|air':3, 'TOP|air':2.5, 'STV|tv':2, 'VND|tv':1.5},
+    dep:{GRD:2000000, TLK:2000000, STV:1000000, VND:50000000, TOP:30000000}, tol:0.5,
+    a:'Seller', b:'Supplier', rl:'Commission (%)', rn:'The seller keeps its commission and owes the rest to the supplier.',
+    rec:[['VND','GRD','power',38450000,38450000],['TOP','VND','power',12600000,12600000],['TOP','TLK','air',27300000,27285000],
+      ['VND','TOP','air',16850000,16850000],['VND','STV','tv',9400000,9400000],['TOP','VND','tv',3150000,3089000,['b',3150000]],
+      ['GRD','VND','refund',415000,415000],['TLK','TOP','refund',268000,268000]]}
+};
+/* ---------- Connections: every party's system sends its own records. Simulated here ----------
+   BACKEND: replace with signed feeds (API, webhook or secure file). Each record carries one reference and is accepted once only. */
+const SCON = {
+  tel:{SAV:['Call and SMS records','Secure file, every hour'], BLU:['Call and SMS records','Secure file, every hour'], COA:['Call and SMS records','API, as they happen'], HIG:['Call and SMS records','Secure file, every hour'], bank:['Money in, payouts and balances','API, as they happen','Settlement bank'], path:['Path used and call result','API, as they happen','Interconnect exchange'], acct:['Statements and accounting entries','Sent back to each member','Members’ own accounts']},
+  ven:{GRD:['Tokens issued and refunds','API, as they happen'], TLK:['Airtime and data delivered','API, as they happen'], STV:['Subscriptions renewed','Secure file, every hour'], VND:['Sales, with one shared reference','API, as they happen'], TOP:['Sales from its shops and agents','API, as they happen'], bank:['Money in, payouts and balances','API, as they happen','Settlement bank'], path:['Path used and sale result','API, as they happen','Licensed switch'], acct:['Statements and accounting entries','Sent back to each member','Members’ own accounts']}
+};
+const sConFresh = k => ({h:9, f:Object.fromEntries(Object.keys(SCON[k]).map(i=>[i,{on:true,last:9,miss:0}]))});
+const sFresh = k => { const N=SNET[k]; return {n:0, rec:N.rec.map(r=>({f:r[0],t:r[1],s:r[2],a:r[3],b:r[4],...(r[5]?{gap:r[5]}:{})})), rate:{...N.rate}, dep:Object.fromEntries(Object.entries(N.dep).map(([m,v])=>[m,v*100])), tol:N.tol, stage:'open', recv:{}, res:{}, old:[], carry:[], log:[], snap:null, con:sConFresh(k)}; };
+let SET = lsGet('ln-settle',null);
+if(!SET||SET.v!==1||!SNET[SET.net]||!SET.d||!SET.d.tel||!SET.d.ven) SET={v:1, net:'tel', stm:{tel:'SAV',ven:'VND'}, d:{tel:sFresh('tel'), ven:sFresh('ven')}, route:null, chk:{}};
+/* Workspaces saved before connections were added */
+if(!SET.chk) SET.chk={};
+for(const k of ['tel','ven']) if(!SET.d[k].con){ SET.d[k].con=sConFresh(k); if(SET.d[k].n===0) SNET[k].rec.forEach(r=>{ const x=r[5]&&SET.d[k].rec.find(z=>z.f===r[0]&&z.t===r[1]&&z.s===r[2]&&z.b===r[4]); if(x) x.gap=r[5]; }); }
+const RTDEF = () => ({tel:{to:'BLU', pref:'cost', min:95, off:{}}, ven:{to:'power', pref:'cost', min:95, off:{}}});
+if(!SET.route) SET.route=RTDEF();
+/* Naira, without the kobo when it is a whole amount */
+const sF = v => fmtN(v).replace(/\.00$/,'');
+const saveSet = () => lsSet('ln-settle',SET);
+const sN = () => SNET[SET.net], sD = () => SET.d[SET.net];
+const sNm = m => sN().mem[m][0];
+const sKey = r => r.f+'|'+r.t+'|'+r.s;
+const sQty = v => v==null ? 'Not sent' : Number(v).toLocaleString('en-GB');
+const sLog = (what,who) => { const d=sD(); d.log.unshift({at:new Date().toISOString(), what, who:who||'Settlement officer'}); d.log=d.log.slice(0,40); };
+function sCycle(k=SET.net, n=SET.d[k].n){ return k==='tel' ? new Date(Date.UTC(2026,11+n,1)).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}) : new Date(Date.UTC(2026,11,29+n)).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}); }
+
+/* The amount in kobo for a quantity */
+function sAmt(k, r, q){ const d=SET.d[k], N=SNET[k]; if(!q) return 0;
+  if(k==='tel') return Math.round(q*(d.rate[r.t+'|'+r.s]||0)*100);
+  const c=N.svc[r.s][2]?0:(d.rate[r.t+'|'+r.s]||0); return Math.round(q*(100-c)); }
+/* Match both sides. Within tolerance the receiving side's record stands. Outside it, the lower figure is settled and the rest is held. */
+function sMatch(k, r){ const d=SET.d[k], miss=r.a==null||r.b==null, lo=miss?0:Math.min(r.a,r.b), hi=Math.max(r.a||0,r.b||0), pct=hi?(hi-lo)/hi*100:0;
+  const o={...r, key:sKey(r), miss, lo, hi, pct, held:0, st:'ok'};
+  if(!miss && pct<=d.tol){ o.q=r.b; o.amt=sAmt(k,r,o.q); return o; }
+  const w=d.res[o.key]; if(w){ o.st='agreed'; o.q=w==='hi'?hi:w==='half'?Math.round((lo+hi)/2):lo; o.amt=sAmt(k,r,o.q); return o; }
+  o.st=miss?'missing':'diff'; o.q=lo; o.amt=sAmt(k,r,lo); o.held=sAmt(k,r,hi)-o.amt; return o; }
+function sCalc(k=SET.net){ const d=SET.d[k]; if(d.snap) return d.snap;
+  const ids=Object.keys(SNET[k].mem), L=d.rec.map(r=>sMatch(k,r)), adj=d.carry.filter(c=>c.cyc<d.n), own={}, pos={};
+  ids.forEach(m=>pos[m]={pay:0,get:0});
+  const add=(f,t,v)=>{ if(!v) return; own[f+'|'+t]=(own[f+'|'+t]||0)+v; pos[f].pay+=v; pos[t].get+=v; };
+  L.forEach(x=>add(x.f,x.t,x.amt)); adj.forEach(c=>add(c.f,c.t,c.amt));
+  ids.forEach(m=>pos[m].net=pos[m].get-pos[m].pay);
+  const gross=Object.values(own).reduce((a,v)=>a+v,0), ins=ids.filter(m=>pos[m].net<0), outs=ids.filter(m=>pos[m].net>0), moved=ins.reduce((a,m)=>a-pos[m].net,0);
+  return {L, adj, own, pos, gross, ins, outs, moved, n1:Object.keys(own).length, n2:ins.length+outs.length, held:L.reduce((a,x)=>a+x.held,0)}; }
+const STAGE = [['open','Records'],['ready','Prepared'],['approved','Approved'],['sent','Paying'],['done','Settled']];
+const sIdx = () => STAGE.findIndex(s=>s[0]===sD().stage);
+function sPrepare(){ const d=sD(), c=sCalc(); d.snap=JSON.parse(JSON.stringify(c)); d.stage='ready';
+  c.L.filter(x=>x.held>0).forEach(x=>d.old.push({id:rid('dsp_',6), cyc:d.n, f:x.f, t:x.t, s:x.s, lo:x.lo, hi:x.hi, miss:x.miss, base:x.amt, half:sAmt(SET.net,x,Math.round((x.lo+x.hi)/2)), top:x.amt+x.held, done:null}));
+  sLog('Closed the records and prepared the settlement'); }
+function sReopen(){ const d=sD(); d.snap=null; d.stage='open'; d.old=d.old.filter(o=>o.cyc!==d.n); sLog('Sent the settlement back for changes','Finance approver'); }
+/* Money in first. Payouts are released only when every payer is in. */
+function sCheckDone(){ const d=sD(), c=sCalc(); if(d.stage==='sent' && c.ins.every(m=>d.recv[m])){ d.stage='done'; sLog('All money is in. Released '+c.outs.length+' payout'+(c.outs.length===1?'':'s'),'Settlement bank'); } }
+function sNext(){ const k=SET.net, d=sD(), n=d.n+1; d.carry=d.carry.filter(c=>c.cyc>=d.n); d.old=d.old.filter(o=>!o.done);
+  d.rec=SNET[k].rec.map((r,i)=>{ const g=0.94+(((n*37+i*53)%21)/100), base=Math.round(r[3]*g/100)*100, bad=(i+n)%9===0;
+    return {f:r[0],t:r[1],s:r[2],a:base,b:bad?Math.round(base*0.955):k==='tel'?Math.round(base*0.998):base}; });
+  Object.assign(d,{n, stage:'open', recv:{}, res:{}, snap:null}); sLog('Opened the '+sCycle()+' cycle'); }
+
+/* ---------- Layout ---------- */
+const SNAV=[['g','Settle'],['settle','About Settle','home'],['g','Run a settlement'],['settle-desk','Settlement desk','list'],['settle-members','Members and rates','users'],['settle-connect','Connections','plug'],['settle-records','Records and matching','invoice'],['settle-disputes','Disputes','xscale'],['settle-netting','Netting and approval','net'],['settle-payments','Payments','bank'],['settle-statements','Statements','split'],['settle-routing','Routing','route'],['g','Your own side'],['settle-check','Check your settler','shield']];
+const sTabs = () => `<div class="stabs" role="group" aria-label="Choose a network">${Object.entries(SNET).map(([k,N])=>`<button type="button" data-st="net:${k}" aria-pressed="${k===SET.net}">${ic(N.icon)}<span>${N.name}</span></button>`).join('')}</div>`;
+function sShell(r, title, sub, inner, cta=''){
+  return `<section class="s cpage setl"><div class="wrap cgrid"><nav class="cside" aria-label="Settle">${SNAV.map(n=>n[0]==='g'?`<span class="grp">${n[1]}</span>`:`<a href="#${n[0]}" ${n[0]===r?'aria-current="page"':''}>${ic(n[2])}${n[1]}</a>`).join('')}</nav>
+  <div class="cmain stack" style="gap:20px"><div class="ssample"><b>Sample workspace.</b> The companies, rates, traffic and bank confirmations are made up. No money moves.</div>
+  ${sTabs()}<div class="rowh"><div><h1>${title}</h1><p class="muted" style="margin-top:4px">${sub}</p></div><div class="cta">${cta}</div></div>${inner}</div></div></section>`; }
+const sSteps = () => { const i=sIdx(); return `<ol class="ssteps" aria-label="Progress of this cycle">${STAGE.map((s,j)=>`<li class="${j<i||(i===4&&j===4)?'d':j===i?'n':''}" ${j===i?'aria-current="step"':''}>${s[1]}</li>`).join('')}</ol>`; };
+const sPill = (t,c) => `<span class="pill ${c||''}">${t}</span>`;
+const sBtn = (act,label,cls='soft') => `<button class="btn ${cls} small" type="button" data-st="${act}">${label}</button>`;
+const sMemSub = m => `<b>${esc(sNm(m))}</b><span class="sub">${esc(sN().mem[m][1])}</span>`;
+
+function pgDesk(){ const d=sD(), c=sCalc(), op=sOpenDisp(), big=Math.max(1,...Object.values(c.pos).map(p=>Math.abs(p.net)));
+  const next={open:['settle-records','Check the records, then prepare the settlement.','Go to records'],ready:['settle-netting','Waiting for the finance approver.','Review and approve'],approved:['settle-payments','Approved. Send the payment instructions.','Go to payments'],sent:['settle-payments','Waiting for money from the paying members.','Go to payments'],done:['settle-statements','This cycle is settled. Statements are ready.','See statements']}[d.stage];
+  return sShell('settle-desk','Settlement desk',`${sN().cycle} cycle · ${sCycle()}`,`${sSteps()}
+  <div class="kpis"><div class="kpi dark"><span>Owed before netting</span><b>${sF(c.gross)}</b><small>${c.n1} separate debts</small></div>
+    <div class="kpi"><span>To move after netting</span><b>${sF(c.moved)}</b><small>${c.n2} payments in all</small></div>
+    <div class="kpi"><span>Money kept from moving</span><b>${c.gross?Math.round((1-c.moved/c.gross)*100):0}%</b><small>${sF(c.gross-c.moved)}</small></div>
+    <div class="kpi"><span>Held in dispute</span><b>${sF(op.reduce((a,o)=>a+o.top-o.base,0))}</b><small>${op.length} open</small></div></div>
+  <div class="callout rowh"><span><b>Next step.</b> ${next[1]}</span><a class="btn red small" href="#${next[0]}">${next[2]}</a></div>
+  ${sAlerts().map(a=>`<div class="ro rowh"><span>${a[1]}</span><a href="#settle-connect">See connections</a></div>`).join('')}
+  <div class="panel"><h3>Who pays and who receives</h3><div class="sbars">${Object.entries(c.pos).sort((a,b)=>b[1].net-a[1].net).map(([m,p])=>`<div><span>${esc(sNm(m))}</span><i aria-hidden="true"><em class="${p.net<0?'p':'g'}" style="width:${Math.abs(p.net)/big*50}%"></em></i><b class="num">${p.net<0?'Pays ':p.net>0?'Receives ':''}${sF(Math.abs(p.net))}</b></div>`).join('')}</div></div>
+  <div class="panel"><h3>Activity</h3>${d.log.length?`<ol class="tl">${d.log.slice(0,8).map(l=>`<li>${esc(l.what)}<span class="sub mini muted"> · ${esc(l.who)} · ${dt(l.at)}</span></li>`).join('')}</ol>`:'<p class="muted">Every action in this cycle is listed here with who did it and when.</p>'}</div>`, sBtn('reset','Reset the sample')); }
+
+function pgMembers(){ const N=sN(), d=sD(), c=sCalc(), lock=d.stage!=='open';
+  return sShell('settle-members','Members and rates','Who takes part, what they agreed and how they are covered.',`
+  ${lock?'<div class="ro">Rates and limits are locked while this cycle is being settled.</div>':''}
+  <div class="panel"><h3>Members</h3><p class="note">Each member keeps a security deposit at the settlement bank. If a member pays late, the deposit covers it so the others are still paid.</p>
+  <div class="tw"><table><thead><tr><th>Member</th><th class="r">Deposit (₦)</th><th class="r">Net position</th><th>Cover</th></tr></thead><tbody>${Object.keys(N.mem).map(m=>{ const p=c.pos[m].net, paidUp=['done'].includes(d.stage), short=!paidUp&&p<0&&-p>d.dep[m];
+    return `<tr><td>${sMemSub(m)}</td><td class="r"><input type="number" min="0" step="1000" data-sdep="${m}" value="${d.dep[m]/100}" aria-label="Deposit for ${esc(sNm(m))}" ${lock?'disabled':''}></td><td class="r">${p<0?'Pays ':p>0?'Receives ':''}${sF(Math.abs(p))}</td><td>${p>=0?sPill('No risk','good'):paidUp?sPill('Paid','good'):short?sPill('Short by '+sF(-p-d.dep[m]),'bad'):sPill('Covered','good')}</td></tr>`; }).join('')}</tbody></table></div></div>
+  <div class="panel"><h3>Agreed rates</h3><p class="note">${N.rn} These are sample rates. Use the ones in your signed agreements.</p>
+  <div class="tw"><table><thead><tr><th>${N.b}</th><th>Service</th><th class="r">${N.rl}</th></tr></thead><tbody>${Object.keys(d.rate).map(k=>{ const [m,s]=k.split('|'); return `<tr><td><b>${esc(sNm(m))}</b></td><td>${N.svc[s][0]}</td><td class="r"><input type="number" min="0" ${SET.net==='ven'?'max="50"':'max="1000"'} step="0.05" data-srate="${k}" value="${d.rate[k]}" aria-label="${N.rl} for ${esc(sNm(m))}, ${N.svc[s][0]}" ${lock?'disabled':''}></td></tr>`; }).join('')}</tbody></table></div>
+  <label class="f" for="s-tol" style="max-width:340px">Difference allowed between two records (%)<input id="s-tol" type="number" min="0" max="10" step="0.1" value="${d.tol}" ${lock?'disabled':''}><span class="hint">Anything bigger is flagged and held.</span></label></div>`); }
+
+function sExample(m){ const N=sN(), d=sD(); return 'from,to,service,quantity\n'+d.rec.filter(r=>r.f===m||r.t===m).map(r=>[r.f,r.t,r.s,(r.f===m?r.a:r.b)??r.a??r.b].join(',')).join('\n'); }
+let SUP={m:null, txt:'', err:''};
+function pgRecords(){ const N=sN(), d=sD(), c=sCalc(), lock=d.stage!=='open', ids=Object.keys(N.mem); if(!ids.includes(SUP.m)) SUP={m:ids[0],txt:'',err:'',open:SUP.open};
+  const bad=c.L.filter(x=>x.held>0).length, ok=c.L.filter(x=>x.st==='ok').length;
+  return sShell('settle-records','Records and matching','Each side’s system sends its own count. Settle compares them line by line.',`
+  <div class="kpis k3"><div class="kpi"><span>Matched</span><b>${ok} of ${c.L.length}</b><small>Within ${d.tol}%</small></div><div class="kpi"><span>Need attention</span><b>${bad}</b><small><a href="#settle-disputes">See disputes</a></small></div><div class="kpi"><span>Undisputed value</span><b>${sF(c.L.reduce((a,x)=>a+x.amt,0))}</b><small>Goes into this cycle</small></div></div>
+  <div class="tw"><table class="srec"><thead><tr><th>${N.a} → ${N.b.toLowerCase()}</th><th class="r">${SET.net==='tel'?'Sent':'Sold'}</th><th class="r">${SET.net==='tel'?'Received':'Supplied'}</th><th class="r">Gap</th><th>Result</th><th class="r">Amount</th></tr></thead><tbody>${c.L.map(x=>`<tr><td><b>${esc(sNm(x.f))}</b> → ${esc(sNm(x.t))}<span class="sub">${N.svc[x.s][0]}</span></td><td class="r">${sQty(x.a)}</td><td class="r">${sQty(x.b)}</td><td class="r">${x.miss?'—':x.pct.toFixed(2)+'%'}</td><td>${x.st==='ok'?sPill('Matched','good'):x.st==='agreed'?sPill('Agreed','good'):x.st==='missing'?sPill('One side missing','bad'):sPill('Does not match','warn')}</td><td class="r">${sF(x.amt)}${x.held?`<span class="sub">${sF(x.held)} held</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">When the two counts agree within ${d.tol}%, the ${N.b.toLowerCase()}’s count is used. When they do not, the lower count is settled now and only the difference is held.</p>
+  ${lock?'<div class="ro">Records are closed for this cycle.</div>':`<details class="panel" id="s-upd" ${SUP.open||SUP.err?'open':''}><summary><b>Backup: send a file for a member</b></summary><p class="muted" style="margin:10px 0 14px">Records normally arrive by themselves through <a href="#settle-connect">Connections</a>. Use this when a member’s system cannot connect.</p><div class="fgrid"><label class="f" for="s-mem">Member<select id="s-mem">${ids.map(m=>`<option value="${m}" ${m===SUP.m?'selected':''}>${esc(sNm(m))} (${m})</option>`).join('')}</select></label><label class="f" for="s-file">CSV file<input id="s-file" type="file" accept=".csv,text/csv,text/plain"></label>
+    <label class="f wide" for="s-csv">Or paste the rows<textarea id="s-csv" rows="6" class="mono" placeholder="from,to,service,quantity" aria-describedby="s-err">${esc(SUP.txt)}</textarea><span class="hint">Services: ${Object.keys(N.svc).join(', ')}. Quantity is ${SET.net==='tel'?'billable minutes or messages':'naira value'}. A member can only send lines it is part of.</span></label></div>
+    <p class="err" id="s-err" role="alert" ${SUP.err?'':'hidden'}>${esc(SUP.err)}</p><div class="cta">${sBtn('load','Send these records','red')}${sBtn('example','Fill in an example')}</div></details>
+    <div class="cta">${sBtn('prepare','Close records and prepare settlement','red')}</div>`}
+  <div class="panel"><h3>How this works at full size</h3><p class="muted">${SET.net==='tel'?'Operators send call and message records from their own systems, by secure file or API. Records are compared by route, day and hour, so a gap can be traced to the calls that caused it. The table above shows the monthly totals.':'Providers and aggregators send each sale with its own reference, by secure file or API. Sales are compared one by one, so a missing or failed sale is found the same day. The table above shows the daily totals.'}</p></div>`); }
+function sLoad(txt){ const N=sN(), d=sD(), m=SUP.m, rows=String(txt||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean), up=[], seen={};
+  if(rows.length && /^from\s*,/i.test(rows[0])) rows.shift(); if(!rows.length) return 'Add at least one row.'; if(rows.length>500) return 'Send up to 500 rows at a time.';
+  for(let i=0;i<rows.length;i++){ const c=rows[i].split(',').map(x=>x.trim().replace(/^"|"$/g,'')), w='Row '+(i+1)+': '; if(c.length!==4) return w+'needs four values: from, to, service, quantity.';
+    const f=c[0].toUpperCase(), t=c[1].toUpperCase(), s=c[2].toLowerCase(), q=/^\d+$/.test(c[3])?Number(c[3]):NaN;
+    if(!Object.hasOwn(N.mem,f)||!Object.hasOwn(N.mem,t)) return w+'use the member codes '+Object.keys(N.mem).join(', ')+'.'; if(!Object.hasOwn(N.svc,s)) return w+'the service must be one of '+Object.keys(N.svc).join(', ')+'.';
+    if(f===t) return w+'a member cannot owe itself.'; if(f!==m&&t!==m) return w+sNm(m)+' is not part of this line.'; if(!(q>=0&&q<=1e12)) return w+'the quantity must be a whole number.';
+    if(!N.svc[s][2]&&d.rate[t+'|'+s]==null) return w+'there is no agreed rate for '+N.svc[s][0].toLowerCase()+' with '+sNm(t)+'.'; const k=f+'|'+t+'|'+s; if(seen[k]) return w+'this line appears twice.'; seen[k]=1; up.push({f,t,s,q,k}); }
+  up.forEach(u=>{ let r=d.rec.find(x=>sKey(x)===u.k); if(!r){ r={f:u.f,t:u.t,s:u.s,a:null,b:null}; d.rec.push(r); } r[u.f===m?'a':'b']=u.q; delete r.gap; delete d.res[u.k]; });
+  sLog('Received '+up.length+' record line'+(up.length===1?'':'s')+' from '+sNm(m), sNm(m)); return ''; }
+
+/* Open disputes: this cycle's (worked out live while records are open) and any kept from before */
+function sOpenDisp(){ const d=sD(), k=SET.net, live=d.stage==='open'?sCalc().L.filter(x=>x.held>0).map(x=>({live:true, id:x.key, cyc:d.n, f:x.f,t:x.t,s:x.s,lo:x.lo,hi:x.hi,miss:x.miss, base:x.amt, half:sAmt(k,x,Math.round((x.lo+x.hi)/2)), top:x.amt+x.held})):[];
+  return [...live, ...d.old.filter(o=>!o.done)]; }
+function pgDisputes(){ const N=sN(), d=sD(), O=sOpenDisp(), wait=d.stage==='ready', agreed=[...sCalc().L.filter(x=>x.st==='agreed').map(x=>({f:x.f,t:x.t,s:x.s,amt:x.amt,why:'Settled in this cycle'})), ...d.old.filter(o=>o.done).map(o=>({f:o.f,t:o.t,s:o.s,amt:o.done.amt,why:o.done.amt?'Added to the next cycle':'Closed with nothing more to pay'}))];
+  return sShell('settle-disputes','Disputes','Only the part in question is held. Everything else is paid on time.',`
+  ${wait?'<div class="ro">A settlement is waiting for approval. Disputes can be agreed again once it is approved or sent back.</div>':''}
+  ${O.length?O.map(o=>`<div class="panel"><div class="rowh"><h3>${esc(sNm(o.f))} and ${esc(sNm(o.t))}</h3>${sPill(sF(o.top-o.base)+' held','warn')}</div>
+    <p class="muted">${N.svc[o.s][0]} · ${sCycle(SET.net,o.cyc)}. ${o.miss?`Only one side has sent its count: ${sQty(o.hi)} ${N.svc[o.s][1]}.`:`One side counted ${sQty(o.hi)} and the other ${sQty(o.lo)}, a gap of ${sQty(o.hi-o.lo)} ${N.svc[o.s][1]}.`}</p>
+    <div class="cta">${[['hi','Accept the higher count',o.top],['half','Meet in the middle',o.half],['lo','Accept the lower count',o.base]].map(b=>`<button class="btn soft small" type="button" data-st="res:${b[0]}:${esc(o.id)}" ${wait?'disabled':''}>${b[1]} · ${sF(b[2])}</button>`).join('')}</div></div>`).join(''):'<div class="panel"><p class="muted">No open disputes.</p></div>'}
+  ${agreed.length?`<div class="panel"><h3>Agreed</h3><div class="tw"><table><thead><tr><th>Between</th><th>Service</th><th>Outcome</th><th class="r">Amount</th></tr></thead><tbody>${agreed.map(a=>`<tr><td>${esc(sNm(a.f))} → ${esc(sNm(a.t))}</td><td>${N.svc[a.s][0]}</td><td>${a.why}</td><td class="r">${sF(a.amt)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <p class="note">If a dispute is agreed after a cycle is approved, the extra amount is added to the next cycle. An approved settlement is never rewritten.</p>`); }
+
+function pgNetting(){ const N=sN(), d=sD(), c=sCalc(), ids=Object.keys(N.mem);
+  const act={open:sBtn('prepare','Close records and prepare settlement','red'), ready:sBtn('approve','Approve as finance approver','red')+sBtn('reopen','Send back for changes'), approved:'<a class="btn red small" href="#settle-payments">Go to payments</a>', sent:'<a class="btn red small" href="#settle-payments">Go to payments</a>', done:'<a class="btn red small" href="#settle-statements">See statements</a>'}[d.stage];
+  return sShell('settle-netting','Netting and approval',`${sCycle()} · every debt set against every other, down to one figure for each member.`,`${sSteps()}
+  <div class="panel"><h3>Who owes whom</h3><div class="tw"><table class="matrix"><thead><tr><th>Owes ↓ to →</th>${ids.map(m=>`<th title="${esc(sNm(m))}">${m}</th>`).join('')}<th>Total owed</th></tr></thead><tbody>${ids.map(a=>`<tr><td><b>${esc(sNm(a))}</b> <span class="mini muted">${a}</span></td>${ids.map(b=>`<td class="num">${a===b?'':c.own[a+'|'+b]?sF(c.own[a+'|'+b]):'–'}</td>`).join('')}<td class="num"><b>${sF(c.pos[a].pay)}</b></td></tr>`).join('')}</tbody></table></div>
+    ${c.adj.length?`<p class="note">Includes ${c.adj.length} amount${c.adj.length===1?'':'s'} agreed after an earlier cycle: ${sF(c.adj.reduce((a,x)=>a+x.amt,0))}.</p>`:''}</div>
+  <div class="panel"><h3>One figure each</h3><div class="tw"><table><thead><tr><th>Member</th><th class="r">Owed to them</th><th class="r">They owe</th><th class="r">Net</th><th></th></tr></thead><tbody>${ids.map(m=>{ const p=c.pos[m]; return `<tr><td>${sMemSub(m)}</td><td class="r">${sF(p.get)}</td><td class="r">${sF(p.pay)}</td><td class="r"><b>${sF(Math.abs(p.net))}</b></td><td>${p.net<0?sPill('Pays','warn'):p.net>0?sPill('Receives','good'):sPill('Even')}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="callout"><b>${c.n1} debts become ${c.n2} payments.</b> ${sF(c.moved)} comes in and the same ${sF(c.outs.reduce((a,m)=>a+c.pos[m].net,0))} goes out. Linilis invoices its own fee separately, so it never changes a member’s position.</div></div>
+  <div class="panel"><h3>Approval</h3><p class="muted">One person prepares, another approves. On the live service these are two separate logins, and nobody can approve their own work.</p><div class="cta">${act}</div></div>`); }
+
+const sRef = (m,x) => `STL-${SET.net==='tel'?'TEL':'VEN'}-${String(sD().n+1).padStart(3,'0')}-${m}-${x}`;
+function pgPayments(){ const d=sD(), c=sCalc(), i=sIdx(), inn=c.ins.filter(m=>d.recv[m]).reduce((a,m)=>a-c.pos[m].net,0);
+  return sShell('settle-payments','Payments','Linilis sends the instructions. The settlement bank holds and moves the money.',`${sSteps()}
+  ${i<2?`<div class="panel"><p class="muted">Payment instructions are created once the settlement is approved.</p><div class="cta"><a class="btn red small" href="#settle-netting">Go to netting and approval</a></div></div>`:`
+  <div class="kpis k3"><div class="kpi dark"><span>To collect</span><b>${sF(c.moved)}</b><small>From ${c.ins.length} member${c.ins.length===1?'':'s'}</small></div><div class="kpi"><span>Received so far</span><b>${sF(inn)}</b><small>In the settlement account</small></div><div class="kpi"><span>To pay out</span><b>${sF(d.stage==='done'?0:c.moved)}</b><small>${d.stage==='done'?'All paid':'Released when all money is in'}</small></div></div>
+  ${d.stage==='approved'?`<div class="callout rowh"><span>The settlement is approved and ready to go to the bank.</span>${sBtn('send','Send instructions','red')}</div>`:''}
+  ${d.stage==='sent'?`<div class="callout rowh"><span>${d.con.f.bank.on?'The bank is connected, so its confirmations arrive by themselves.':'The bank’s connection is stopped. Mark each payment by hand, or reconnect it.'}</span>${d.con.f.bank.on?sBtn('bankall','Receive the bank’s confirmations','red'):'<a class="btn soft small" href="#settle-connect">Go to connections</a>'}</div>`:''}
+  <div class="panel"><h3>1. Money in</h3><div class="tw"><table><thead><tr><th>From</th><th>Reference</th><th class="r">Amount</th><th>Status</th><th></th></tr></thead><tbody>${c.ins.map(m=>{ const v=-c.pos[m].net, how=d.recv[m]; return `<tr><td><b>${esc(sNm(m))}</b></td><td class="mono">${sRef(m,'IN')}</td><td class="r">${sF(v)}</td><td>${how?sPill(how==='dep'?'Paid from deposit':'Received','good'):d.stage==='sent'?sPill('Waiting','warn'):sPill('Not sent')}</td><td>${d.stage==='sent'&&!how?`<div class="cta">${sBtn('recv:'+m,'Mark as received')}<button class="btn soft small" type="button" data-st="dep:${m}" ${d.dep[m]<v?'disabled title="The deposit is smaller than this payment"':''}>Use deposit</button></div>`:''}</td></tr>`; }).join('')}</tbody></table></div></div>
+  <div class="panel"><h3>2. Money out</h3><div class="tw"><table><thead><tr><th>To</th><th>Reference</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>${c.outs.map(m=>`<tr><td><b>${esc(sNm(m))}</b></td><td class="mono">${sRef(m,'OUT')}</td><td class="r">${sF(c.pos[m].net)}</td><td>${d.stage==='done'?sPill('Paid','good'):sPill('Held until all money is in')}</td></tr>`).join('')}</tbody></table></div></div>
+  ${d.stage==='done'?`<div class="callout rowh"><span><b>${sCycle()} is settled.</b> ${c.n2} payments cleared ${c.n1} debts.</span>${sBtn('next','Start the next cycle','red')}</div>`:''}`}`); }
+
+function sStmt(m){ const c=sCalc(), N=sN(), rows=[...c.L.filter(x=>(x.f===m||x.t===m)&&(x.amt||x.held)).map(x=>({o:x.f===m?x.t:x.f, s:N.svc[x.s][0], q:x.q, get:x.t===m?x.amt:0, pay:x.f===m?x.amt:0, held:x.held})), ...c.adj.filter(x=>x.f===m||x.t===m).map(x=>({o:x.f===m?x.t:x.f, s:'Agreed from '+sCycle(SET.net,x.cyc), q:null, get:x.t===m?x.amt:0, pay:x.f===m?x.amt:0, held:0}))]; return {rows, p:c.pos[m]}; }
+function pgStatements(){ const N=sN(), d=sD(), ids=Object.keys(N.mem), m=ids.includes(SET.stm[SET.net])?SET.stm[SET.net]:ids[0], S=sStmt(m), fin=['approved','sent','done'].includes(d.stage);
+  return sShell('settle-statements','Statements','Each member sees its own lines and nobody else’s.',`
+  <div class="rowh"><label class="f" for="s-stm" style="min-width:240px">Member<select id="s-stm">${ids.map(x=>`<option value="${x}" ${x===m?'selected':''}>${esc(sNm(x))}</option>`).join('')}</select></label>${sBtn('copy','Copy as CSV')}</div>
+  <div class="panel sstm"><div class="rowh"><div>${lpMark()}<h3 style="margin-top:8px">Settlement statement</h3><p class="muted mini">${esc(sNm(m))} · ${esc(N.name)} · ${sCycle()}</p></div>${sPill(fin?(d.stage==='done'?'Settled':'Final'):'Draft',fin?'good':'warn')}</div>
+  <div class="tw"><table><thead><tr><th>With</th><th>Service</th><th class="r">Quantity</th><th class="r">Owed to you</th><th class="r">You owe</th><th class="r">Held</th></tr></thead><tbody>${S.rows.map(r=>`<tr><td><b>${esc(sNm(r.o))}</b></td><td>${esc(r.s)}</td><td class="r">${r.q==null?'':sQty(r.q)}</td><td class="r">${r.get?sF(r.get):''}</td><td class="r">${r.pay?sF(r.pay):''}</td><td class="r">${r.held?sF(r.held):''}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="3"><b>Total</b></td><td class="r"><b>${sF(S.p.get)}</b></td><td class="r"><b>${sF(S.p.pay)}</b></td><td class="r">${sF(S.rows.reduce((a,r)=>a+r.held,0))}</td></tr></tbody></table></div>
+  <div class="snet"><span>${S.p.net<0?'You pay':S.p.net>0?'You receive':'Nothing to pay'}</span><b>${sF(Math.abs(S.p.net))}</b></div></div>`); }
+function sCsv(m){ const S=sStmt(m), q=v=>`"${String(v).replace(/"/g,'""')}"`, n=v=>(v/100).toFixed(2); return ['With,Service,Quantity,Owed to you (NGN),You owe (NGN),Held (NGN)', ...S.rows.map(r=>[q(sNm(r.o)),q(r.s),r.q??'',n(r.get),n(r.pay),n(r.held)].join(',')), ['Net','','',n(Math.max(0,S.p.net)),n(Math.max(0,-S.p.net)),''].join(',')].join('\n'); }
+
+/* ---------- Routing ---------- */
+function sRoutes(){ const k=SET.net, R=SET.route[k], d=sD();
+  if(k==='tel'){ const base=d.rate[R.to+'|voice']; return {what:'calls', unit:' a minute', all:[['direct','Direct link to '+sNm(R.to),base,97.2],['exch','Licensed interconnect exchange',base+0.3,98.6],['alt','Through another operator',base+0.75,95.4]]}; }
+  const T={power:[['direct','Direct to Grid East Power',8,96.8],['agg','Through a second aggregator',14,98.9],['sw','Licensed switch',18,98.2]], air:[['direct','Direct to Talkline Airtime',3,98.4],['agg','Through a second aggregator',5,97.1],['sw','Licensed switch',9,99]], tv:[['direct','Direct to StarView TV',10,95.6],['agg','Through a second aggregator',16,97.8],['sw','Licensed switch',19,98.7]]};
+  return {what:'sales', unit:' a sale', all:T[R.to]}; }
+function sPlan(){ const R=SET.route[SET.net], A=sRoutes().all; const ok=A.filter(r=>!R.off[r[0]]&&r[3]>=R.min).sort((a,b)=>R.pref==='cost'?a[2]-b[2]||b[3]-a[3]:b[3]-a[3]||a[2]-b[2]);
+  let left=10000; const run=ok.map(r=>{ const sent=left, won=Math.round(sent*r[3]/100); left-=won; return {id:r[0],name:r[1],sent,won}; }); return {ok, run, left}; }
+function pgRouting(){ const N=sN(), k=SET.net, R=SET.route[k], S=sRoutes(), P=sPlan(), best=P.ok[0], opts=k==='tel'?Object.keys(N.mem).map(m=>[m,'Calls to '+sNm(m)]):[['power','Electricity tokens'],['air','Airtime and data'],['tv','TV subscriptions']];
+  return sShell('settle-routing','Routing',k==='tel'?'Choose the best path for each call, and what to do when a path fails.':'Choose the best path for each sale, and what to do when a path fails.',`
+  <div class="callout"><b>Who carries the traffic.</b> ${k==='tel'?'A licensed interconnect exchange or the operators themselves carry the calls.':'A licensed switch or the providers themselves carry the sales.'} Linilis keeps the routing rules and records the result for settlement.</div>
+  <div class="panel"><h3>Rules</h3><div class="fgrid"><label class="f" for="s-rto">Traffic<select id="s-rto">${opts.map(o=>`<option value="${o[0]}" ${o[0]===R.to?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label><label class="f" for="s-rpref">Choose by<select id="s-rpref"><option value="cost" ${R.pref==='cost'?'selected':''}>Lowest cost</option><option value="quality" ${R.pref==='quality'?'selected':''}>Highest success rate</option></select></label><label class="f" for="s-rmin">Skip paths below this success rate (%)<input id="s-rmin" type="number" min="0" max="100" step="0.1" value="${R.min}"></label></div></div>
+  <div class="tw"><table><thead><tr><th>Path</th><th class="r">Cost${S.unit}</th><th class="r">Success rate</th><th>Order</th><th></th></tr></thead><tbody>${S.all.map(r=>{ const off=R.off[r[0]], n=P.ok.findIndex(x=>x[0]===r[0]); return `<tr><td><b>${esc(r[1])}</b></td><td class="r">₦${r[2].toFixed(2)}</td><td class="r">${r[3].toFixed(1)}%</td><td>${off?sPill('Down','bad'):n<0?sPill('Below the limit','warn'):n===0?sPill('First choice','good'):sPill('Backup '+n)}</td><td>${sBtn('path:'+r[0],off?'Bring back up':'Take down')}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="panel"><h3>What happens to 10,000 ${S.what}</h3>${best?`<p><b>${esc(best[1])}</b> is tried first${R.pref==='cost'?' because it is the cheapest path that meets your limit':' because it has the highest success rate'}. ${P.ok.length>1?'Anything that fails moves to the next path.':'There is no backup path, so anything that fails is lost.'}</p>
+    <div class="tw"><table><thead><tr><th>Path</th><th class="r">Tried</th><th class="r">Completed</th></tr></thead><tbody>${P.run.map(r=>`<tr><td>${esc(r.name)}</td><td class="r">${sQty(r.sent)}</td><td class="r">${sQty(r.won)}</td></tr>`).join('')}<tr class="tot"><td><b>All paths</b></td><td></td><td class="r"><b>${sQty(10000-P.left)}</b><span class="sub">${sQty(P.left)} not completed</span></td></tr></tbody></table></div><p class="note">Worked out from the sample success rates above.</p>`:'<p class="err">No path is available. Bring one back up or lower the limit.</p>'}</div>`); }
+
+const sConNm = i => SCON[SET.net][i][2] || sNm(i);
+const sGaps = i => sD().stage!=='open' ? [] : sD().rec.filter(r=>r.gap&&(r.gap[0]==='a'?r.f:r.t)===i);
+const sOff = () => Object.keys(sN().mem).filter(m=>!sD().con.f[m].on);
+const sHour = h => String(h%24).padStart(2,'0')+':00';
+function sAlerts(){ return Object.keys(SCON[SET.net]).map(i=>{ const f=sD().con.f[i], g=sGaps(i); return !f.on?[i,`${esc(sConNm(i))} has stopped sending${f.miss?`. ${f.miss} batch${f.miss===1?'':'es'} missed`:''}.`]:g.length?[i,`${esc(sConNm(i))}: a batch of ${sN().svc[g[0].s][0]==='SMS'?'SMS':sN().svc[g[0].s][0].toLowerCase()} records did not arrive.`]:null; }).filter(Boolean); }
+function pgConnect(){ const k=SET.net, d=sD(), C=SCON[k], al=sAlerts(), ids=Object.keys(C);
+  const J=k==='tel'?{reference:'SAV-20261229-0004417',from:'SAV',to:'BLU',service:'voice',started_at:'2026-12-29T09:14:07+01:00',billable_seconds:184,route:'direct',result:'completed'}:{reference:'TOP-20261229-0091830',from:'TOP',to:'VND',service:'power',sold_at:'2026-12-29T09:14:07+01:00',value_kobo:500000,route:'direct',result:'delivered'};
+  return sShell('settle-connect','Connections','Every party’s own system sends its records. Nobody has to upload files by hand.',`
+  ${al.length?al.map(a=>`<div class="ro rowh"><span>${a[1]}</span>${d.con.f[a[0]].on?sBtn('fetch:'+a[0],'Collect the missing batch'):sBtn('tog:'+a[0],'Reconnect')}</div>`).join(''):'<div class="callout"><b>All connected.</b> Every party is sending and nothing is missing.</div>'}
+  <div class="tw"><table><thead><tr><th>Party</th><th>What flows</th><th>Last received</th><th>Status</th><th></th></tr></thead><tbody>${ids.map(i=>{ const f=d.con.f[i], g=sGaps(i).length; return `<tr><td><b>${esc(sConNm(i))}</b>${sN().mem[i]?`<span class="sub">${esc(sN().mem[i][1])}</span>`:''}</td><td>${C[i][0]}<span class="sub">${C[i][1]}</span></td><td class="num">${sHour(f.last)}</td><td>${!f.on?sPill('Stopped','bad'):g?sPill('Batch missing','warn'):sPill('Connected','good')}</td><td>${sBtn('tog:'+i,f.on?'Stop':'Reconnect')}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="rowh"><p class="note">Sample clock: ${sHour(d.con.h)}. These connections are simulated. Stop one and run the next hour to see the alert.</p>${sBtn('hour','Run the next hour')}</div>
+  <div class="two"><div class="panel"><h3>What connecting changes</h3><ul class="ticks">${['Records are matched all day, not at the end of the month.','A party that goes quiet raises an alert within the hour.','A settlement cannot be prepared while a member’s records are stopped.','The bank’s confirmation marks a payment as received.','People step in only for disputes and approvals.'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+    <div class="panel"><h3>One record, for your developer</h3><pre class="code">${esc(JSON.stringify(J,null,2))}</pre><p class="note">Proposed format. Each record is signed by the sender and counted once, even if it is sent twice.</p></div></div>
+  <div class="panel"><h3>If a system cannot connect yet</h3><p class="muted">That member can send a CSV file under <a href="#settle-records">Records and matching</a>. It goes through the same checks.</p></div>`); }
+
+/* ---------- Check your settler: Linilis works for one company, against a statement someone else prepared ---------- */
+function sAmtR(k,s,q,rate){ return !q?0:k==='tel'?Math.round(q*rate*100):Math.round(q*(100-(SNET[k].svc[s][2]?0:rate))); }
+const sRateOf = (k,r) => SNET[k].svc[r.s][2]?0:(SET.d[k].rate[r.t+'|'+r.s]||0);
+const chkM = () => { const x=SET.chk[SET.net]; return x&&sN().mem[x.m]?x:(SET.chk[SET.net]={m:SET.net==='tel'?'SAV':'VND', lines:null, q:{}}); };
+/* A made-up statement from the main settler, with planted mistakes. Some go against the client and one goes in its favour */
+function chkSample(m){ const k=SET.net, R=sD().rec.filter(r=>r.f===m||r.t===m), gets=R.filter(r=>r.t===m&&!SNET[k].svc[r.s][2]), pays=R.filter(r=>r.f===m&&!SNET[k].svc[r.s][2]), out=[];
+  R.forEach(r=>{ const get=r.t===m; let q=(get?r.a:r.b)??(get?r.b:r.a), rate=sRateOf(k,r);
+    if(gets.length>1&&r===gets[gets.length-1]) return;
+    if(r===gets[0]) q=Math.round(q*0.97); if(gets.length>3&&r===gets[1]) q=Math.round(q*1.02);
+    if(r===(pays[1]||pays[0])) rate=Math.round((k==='tel'?rate+0.25:Math.max(0,rate-0.5))*100)/100;
+    out.push({o:get?r.f:r.t, dir:get?'get':'pay', s:r.s, q, rate, amt:sAmtR(k,r.s,q,rate)}); });
+  return out; }
+function chkCalc(){ const k=SET.net, X=chkM(), m=X.m, d=sD(), T=X.lines||chkSample(m), rows=[], used=new Set(), id=l=>l.dir+'|'+l.o+'|'+l.s;
+  const own=d.rec.filter(r=>r.f===m||r.t===m).map(r=>{ const get=r.t===m; return {o:get?r.f:r.t, dir:get?'get':'pay', s:r.s, q:get?r.b:r.a, rate:sRateOf(k,r)}; }).filter(l=>l.q!=null);
+  own.forEach(l=>{ const key=id(l), t=T.find(x=>id(x)===key), mine=sAmtR(k,l.s,l.q,l.rate), why=[]; let ours=mine; if(t) used.add(key);
+    if(!t) why.push('Left out of the statement'); else { const hi=Math.max(l.q,t.q), off=hi&&Math.abs(l.q-t.q)/hi*100>d.tol, rt=Math.abs(l.rate-t.rate)>1e-9, sum=Math.abs(t.amt-sAmtR(k,l.s,t.q,t.rate))>100;
+      if(off) why.push('Different quantity'); if(rt) why.push(k==='tel'?'Wrong rate':'Wrong commission'); if(sum) why.push('Does not add up'); ours=why.length?sAmtR(k,l.s,off?l.q:t.q,l.rate):t.amt; }
+    rows.push({key, ...l, t, why, ours, theirs:t?t.amt:0}); });
+  T.filter(t=>!used.has(id(t))).forEach(t=>rows.push({key:id(t), o:t.o, dir:t.dir, s:t.s, q:null, rate:null, t, why:['Not in your records'], ours:0, theirs:t.amt}));
+  rows.forEach(r=>r.fav=(r.ours-r.theirs)*(r.dir==='get'?1:-1));   /* above zero: the client is short */
+  const net=f=>rows.reduce((a,r)=>a+(r.dir==='get'?1:-1)*r[f],0), bad=rows.filter(r=>r.why.length);
+  return {m, rows, bad, theirs:net('theirs'), ours:net('ours'), short:bad.reduce((a,r)=>a+Math.max(0,r.fav),0), over:bad.reduce((a,r)=>a+Math.max(0,-r.fav),0)}; }
+const sSide = v => (v<0?'You pay ':v>0?'You receive ':'')+sF(Math.abs(v));
+let CUP={txt:'',err:'',open:false};
+function pgCheck(){ const N=sN(), k=SET.net, X=chkM(), C=chkCalc(), rt=v=>v==null?'':k==='tel'?'at ₦'+v:v+'% commission';
+  return sShell('settle-check','Check your settler','For one company whose settlement is run by someone else. Linilis works out your own figure and compares it with theirs.',`
+  <label class="f" for="s-chm" style="max-width:320px">We are working for<select id="s-chm">${Object.keys(N.mem).map(m=>`<option value="${m}" ${m===X.m?'selected':''}>${esc(sNm(m))}</option>`).join('')}</select></label>
+  <div class="kpis"><div class="kpi"><span>The main settler says</span><b>${sSide(C.theirs)}</b><small>${X.lines?'From the statement you added':'From a sample statement'}</small></div><div class="kpi dark"><span>Your own records say</span><b>${sSide(C.ours)}</b><small>${sCycle()}</small></div><div class="kpi"><span>You are short by</span><b>${sF(C.short)}</b><small>To claim from the settler</small></div><div class="kpi"><span>Settled in your favour</span><b>${sF(C.over)}</b><small>Expect to give this back</small></div></div>
+  <div class="tw"><table class="srec"><thead><tr><th>With</th><th class="r">Your records</th><th class="r">Their statement</th><th>Finding</th><th class="r">Effect on you</th><th></th></tr></thead><tbody>${[...C.rows].sort((a,b)=>(b.why.length>0)-(a.why.length>0)||Math.abs(b.fav)-Math.abs(a.fav)).map(r=>{ const st=X.q[r.key]; return `<tr><td><b>${esc(sNm(r.o))}</b><span class="sub">${N.svc[r.s][0]} · ${r.dir==='get'?'owed to you':'you owe'}</span></td><td class="r">${r.q==null?'—':sQty(r.q)}<span class="sub">${N.svc[r.s][2]?'':rt(r.rate)}</span></td><td class="r">${r.t?sQty(r.t.q):'—'}<span class="sub">${r.t&&!N.svc[r.s][2]?rt(r.t.rate):''}</span></td><td>${r.why.length?r.why.map(w=>sPill(w,'warn')).join('<br>'):sPill('Agrees','good')}</td><td class="r">${r.why.length?`<b>${r.fav<0?'+':r.fav>0?'−':''}${sF(Math.abs(r.fav))}</b>`:''}</td><td>${!r.why.length?'':st==='fixed'?sPill('Agreed by settler','good'):st==='sent'?sBtn('chk:fixed:'+r.key,'Settler agrees'):sBtn('chk:sent:'+r.key,'Raise it')}</td></tr>`; }).join('')}</tbody></table></div>
+  <p class="note">Quantities within ${sD().tol}% of each other are accepted. A minus means you are losing money on that line; a plus means it was settled in your favour. Both are shown, so your query is fair and stands up.</p>
+  <div class="cta">${C.bad.length?sBtn('chkall','Raise all '+C.bad.length+' findings','red')+sBtn('chkcopy','Copy the query letter'):''}</div>
+  <details class="panel" id="s-chd" ${CUP.open?'open':''}><summary><b>Add the main settler’s statement</b></summary><div class="stack" style="margin-top:12px;gap:12px"><label class="f" for="s-chf" style="max-width:340px">CSV file<input id="s-chf" type="file" accept=".csv,text/csv,text/plain"></label><label class="f" for="s-chk">Or paste the rows<textarea id="s-chk" rows="6" class="mono" placeholder="with,direction,service,quantity,rate,amount" aria-describedby="s-cher">${esc(CUP.txt)}</textarea><span class="hint">Direction is get (owed to you) or pay (you owe). Rate is ${k==='tel'?'naira per minute or message':'the commission %'}. Amount is in naira.</span></label><p class="err" id="s-cher" role="alert" ${CUP.err?'':'hidden'}>${esc(CUP.err)}</p><div class="cta">${sBtn('chkload','Compare this statement','red')}${sBtn('chkex','Fill in the sample')}${X.lines?sBtn('chkback','Go back to the sample'):''}</div></div></details>
+  <div class="two"><div class="panel"><h3>Why hire Linilis for this</h3><ul class="ticks">${['You know your own figure before the statement arrives.','Left-out lines, wrong rates and wrong counts are found every cycle.','Your records come straight from your own systems.','No other member has to join, and Linilis never touches your money.'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul></div>
+    <div class="panel"><h3>Independence</h3><p class="muted">Linilis does not check a settlement that it runs itself. If Linilis is already the main settler for your group, someone else should do your check.</p></div></div>`); }
+function chkLoad(txt){ const N=sN(), m=chkM().m, L=String(txt||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean), out=[], seen={}; if(L.length&&/^with\s*,/i.test(L[0])) L.shift(); if(!L.length) return 'Add at least one row.'; if(L.length>500) return 'Add up to 500 rows at a time.';
+  for(let i=0;i<L.length;i++){ const c=L[i].split(',').map(x=>x.trim().replace(/^"|"$/g,'')), w='Row '+(i+1)+': '; if(c.length!==6) return w+'needs six values: with, direction, service, quantity, rate, amount.';
+    const o=c[0].toUpperCase(), dir=c[1].toLowerCase(), s=c[2].toLowerCase(), n=c.slice(3).map(v=>/^-?\d+(\.\d+)?$/.test(v)?Number(v):NaN); if(!Object.hasOwn(N.mem,o)||o===m) return w+'use the code of another member: '+Object.keys(N.mem).filter(x=>x!==m).join(', ')+'.'; if(dir!=='get'&&dir!=='pay') return w+'the direction must be get or pay.'; if(!Object.hasOwn(N.svc,s)) return w+'the service must be one of '+Object.keys(N.svc).join(', ')+'.';
+    if(!(n[0]>=0&&Number.isInteger(n[0])&&n[0]<=1e12)) return w+'the quantity must be a whole number.'; if(!(n[1]>=0&&n[1]<=(SET.net==='tel'?1000:100))) return w+'check the rate.'; if(!(n[2]>=0&&n[2]<=1e13)) return w+'check the amount.'; const key=dir+o+s; if(seen[key]) return w+'this line appears twice.'; seen[key]=1; out.push({o,dir,s,q:n[0],rate:n[1],amt:Math.round(n[2]*100)}); }
+  Object.assign(chkM(),{lines:out,q:{}}); return ''; }
+const chkCsv = () => 'with,direction,service,quantity,rate,amount\n'+chkSample(chkM().m).map(l=>[l.o,l.dir,l.s,l.q,l.rate,(l.amt/100).toFixed(2)].join(',')).join('\n');
+function chkLetter(){ const N=sN(), C=chkCalc(); return [`Settlement query: ${sNm(C.m)}, ${sCycle()}`,'','We have compared your statement with our own records and found the following:','',...C.bad.map((r,i)=>`${i+1}. ${sNm(r.o)}, ${N.svc[r.s][0]} (${r.dir==='get'?'owed to us':'owed by us'}): ${r.why.join(', ').toLowerCase()}. Our figure ${sF(r.ours)}, your figure ${sF(r.theirs)}.`),'',`Your statement: ${C.theirs<0?'we pay':'we receive'} ${sF(Math.abs(C.theirs))}`,`Our records: ${C.ours<0?'we pay':'we receive'} ${sF(Math.abs(C.ours))}`,'','Please review these lines and send a corrected statement, or the records behind your figures.'].join('\n'); }
+
+/* ---------- Public page ---------- */
+function sFig(after){ const P={A:[70,46],B:[290,46],C:[180,196]}, node=(k,t)=>`<g><circle cx="${P[k][0]}" cy="${P[k][1]}" r="24" fill="${after?'#F4E409':'#fff'}"/><text x="${P[k][0]}" y="${P[k][1]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#151112">${k}</text></g>`;
+  const ln=(x1,y1,x2,y2,t,tx,ty,c)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.5" marker-end="url(#sa${after?1:0})"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text>`, c=after?'#F4E409':'#FF8191';
+  return `<svg viewBox="0 0 360 232" role="img" aria-label="${after?'After netting: A and B each pay one million naira into the settlement account and C receives two million':'Before netting: A owes B ten million, B owes A seven million, B owes C four million and C owes A two million'}"><defs><marker id="sa${after?1:0}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="${c}"/></marker></defs>
+  ${after?ln(90,62,142,92,'₦1m',100,92,c)+ln(270,62,218,92,'₦1m',262,92,c)+ln(180,132,180,168,'₦2m',204,154,c)+'<rect x="114" y="92" width="132" height="40" rx="10" fill="#2A2324" stroke="#F4E409"/><text x="180" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Settlement bank</text>'
+    :ln(98,36,262,36,'₦10m',180,26,c)+ln(262,58,98,58,'₦7m',180,78,c)+ln(278,70,198,174,'₦4m',262,132,c)+ln(162,174,82,70,'₦2m',98,132,c)}${node('A')}${node('B')}${node('C')}</svg>`; }
+function pageSettle(){
+  return `<section class="band phead shero"><div class="wrap"><div class="shl"><div class="eyebrow">Linilis Settle</div><h1>Know who owes whom. <em>Settle once.</em></h1><p>For companies that owe each other money every day. Settle matches both sides’ records, works out one figure for each company and sends the payment instructions.</p><div class="cta"><a class="btn lemon" href="#settle-desk">Open the sample workspace</a><a class="btn ghost" href="#contact">Talk to us</a></div></div>
+    <div class="sfig"><figure>${sFig(false)}<figcaption>Before: 4 payments, ₦23m</figcaption></figure><figure>${sFig(true)}<figcaption>After: 3 payments, ₦2m in and ₦2m out</figcaption></figure></div></div></section>
+  <section class="s setl"><div class="wrap stack" style="gap:22px"><div class="shead" style="margin:0"><h2>Built for traffic that never stops.</h2></div><div class="two">${Object.entries(SNET).map(([k,N])=>`<div class="pcard" style="padding:22px"><span class="ic">${ic(N.icon)}</span><h3>${N.name}</h3><p>${N.does}</p><ul class="ticks">${(k==='tel'?['Voice and SMS between mobile, fixed and internet voice operators','Different rates for each network, service and agreement','Monthly statements that both sides can trace to the route','Routing by cost or call success, with backup paths']:['Electricity tokens, airtime, data and TV','Commission worked out for every seller','Failed sales refunded in the same cycle','Daily positions for providers, aggregators and agent networks']).map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul><div class="cta" style="margin-top:auto;padding-top:8px"><button class="btn soft small" type="button" data-st="open:${k}">See the ${k==='tel'?'telecom':'vending'} example</button></div></div>`).join('')}</div></div></section>
+  <section class="s setl"><div class="wrap two" style="align-items:center"><div class="stack"><h2>Someone else settles for you? Check them.</h2><p class="muted" style="font-size:16.5px">Hire Linilis for your own side only. We work out your figure from your own records, then compare it line by line with the statement the main settler presents.</p><ul class="ticks">${['Finds left-out lines, wrong rates and wrong counts','Shows what to claim, and what you may have to give back','No other company has to join'].map(t=>`<li>${ic('check')}<span>${t}</span></li>`).join('')}</ul><div class="cta"><a class="btn red" href="#settle-check">See a sample check</a></div></div>
+    <div class="panel schk"><div><span>The main settler says you receive</span><b>₦9,200,000</b></div><div><span>Your own records say</span><b>₦10,000,000</b></div><div class="t"><span>To claim</span><b>₦800,000</b></div><p class="note">Example figures.</p></div></div></section>
+  <section class="s setl"><div class="wrap stack" style="gap:22px"><div class="shead" style="margin:0"><h2>How a cycle runs.</h2></div><ol class="scyc">${[['Records in','Each company’s own system sends its records as they happen.'],['Match','The two counts are compared. Gaps are flagged at once.'],['Net','All debts are set against each other, leaving one figure each.'],['Approve','One person prepares and another approves.'],['Pay','The settlement bank collects first, then pays out.'],['Statement','Every member gets a statement it can trace line by line.']].map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div></section>
+  <section class="s setl"><div class="wrap stack" style="gap:22px"><div class="shead" style="margin:0"><h2>Everyone keeps to their own part.</h2></div><div class="cards3">${[['net','Linilis','Matches the records, works out each position, manages disputes and sends the instructions. It does not hold members’ money.'],['bank','A licensed settlement bank','Holds the settlement account and members’ deposits, collects what is due and pays it out.'],['route','A licensed exchange or switch','Carries the calls, messages or sales. Linilis keeps the routing rules and records the result.']].map(x=>`<div class="pcard"><span class="ic">${ic(x[0])}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div>
+    <div class="callout rowh"><span><b>Pricing.</b> A monthly membership and a small percentage of the value settled, agreed with you in writing.</span><a class="btn red small" href="#contact">Talk to us</a></div>
+    <p class="note">Settle is for companies that join a settlement group. If you collect with Linilis, your payments are still paid out to you as they are today.</p></div></section>`; }
+
+/* ---------- Actions ---------- */
+function sAct(e){ const b=e.target.closest('[data-st]'); if(!b||b.disabled) return; const [a,x,...rest]=b.dataset.st.split(':'), id=rest.join(':'), d=sD(); let msg='';
+  if(a==='open'){ SET.net=x; saveSet(); location.hash='settle-desk'; return; }
+  if(a==='net'){ SET.net=x; SUP={m:null,txt:'',err:''}; CUP={txt:'',err:'',open:false}; }
+  if(a==='reset'){ SET.d[SET.net]=sFresh(SET.net); SET.route[SET.net]=RTDEF()[SET.net]; delete SET.chk[SET.net]; msg='The sample is back to the start.'; }
+  if(a==='example'){ SUP.txt=sExample(SUP.m); SUP.err=''; }
+  if(a==='load'&&d.stage==='open'){ SUP.txt=$('s-csv').value; SUP.err=sLoad(SUP.txt); if(!SUP.err){ SUP.txt=''; msg='Records received and matched.'; } }
+  if(a==='prepare'&&d.stage==='open'&&sOff().length){ toast(sNm(sOff()[0])+' has stopped sending records. Reconnect it first.'); location.hash='settle-connect'; return; }
+  if(a==='prepare'&&d.stage==='open'){ sPrepare(); saveSet(); if(location.hash!=='#settle-netting'){ location.hash='settle-netting'; return; } }
+  if(a==='reopen'&&d.stage==='ready') sReopen();
+  if(a==='approve'&&d.stage==='ready'){ d.stage='approved'; sLog('Approved the settlement','Finance approver'); msg='Settlement approved.'; }
+  if(a==='send'&&d.stage==='approved'){ d.stage='sent'; sLog('Sent the payment instructions to the settlement bank'); sCheckDone(); }
+  if(a==='recv'&&d.stage==='sent'&&!d.recv[x]){ d.recv[x]='bank'; sLog('Received '+sF(-sCalc().pos[x].net)+' from '+sNm(x),'Settlement bank'); sCheckDone(); }
+  if(a==='dep'&&d.stage==='sent'&&!d.recv[x]){ const v=-sCalc().pos[x].net; if(d.dep[x]>=v){ d.dep[x]-=v; d.recv[x]='dep'; sLog('Used '+sF(v)+' of '+sNm(x)+'’s deposit. The member must top it up','Settlement bank'); sCheckDone(); } }
+  if(a==='next'&&d.stage==='done'){ sNext(); saveSet(); location.hash='settle-desk'; return; }
+  if(a==='res'&&d.stage!=='ready'){ const o=sOpenDisp().find(z=>z.id===id); if(o){ if(o.live) d.res[o.id]=x; else { const amt=(x==='hi'?o.top:x==='half'?o.half:o.base)-o.base; o.done={k:x,amt}; if(amt) d.carry.push({f:o.f,t:o.t,amt,cyc:d.stage==='open'?d.n-1:d.n}); } sLog('Agreed a dispute between '+sNm(o.f)+' and '+sNm(o.t)); msg='Dispute agreed.'; } }
+  if(a==='hour'){ const c=d.con; c.h++; Object.values(c.f).forEach(f=>{ if(f.on) f.last=c.h; else f.miss++; }); msg='One hour later.'; }
+  if(a==='tog'){ const f=d.con.f[x]; f.on=!f.on; if(f.on){ msg=f.miss?'Reconnected. '+f.miss+' missed batch'+(f.miss===1?'':'es')+' collected.':'Reconnected.'; f.miss=0; f.last=d.con.h; } sLog((f.on?'Reconnected ':'Stopped ')+sConNm(x)); }
+  if(a==='fetch'){ sGaps(x).forEach(r=>{ r[r.gap[0]]=r.gap[1]; delete r.gap; delete d.res[sKey(r)]; }); sLog('Collected the missing batch from '+sConNm(x),'Linilis'); msg='Batch collected and matched.'; }
+  if(a==='bankall'&&d.stage==='sent'&&d.con.f.bank.on){ sCalc().ins.filter(m=>!d.recv[m]).forEach(m=>{ d.recv[m]='bank'; sLog('Received '+sF(-sCalc().pos[m].net)+' from '+sNm(m),'Settlement bank'); }); sCheckDone(); }
+  if(a==='chk') chkM().q[id]=x;
+  if(a==='chkall'){ const X=chkM(); chkCalc().bad.forEach(r=>{ if(!X.q[r.key]) X.q[r.key]='sent'; }); msg='All findings raised.'; }
+  if(a==='chkcopy'){ copyText(chkLetter()); return; }
+  if(a==='chkex'){ CUP={txt:chkCsv(),err:'',open:true}; }
+  if(a==='chkback'){ Object.assign(chkM(),{lines:null,q:{}}); }
+  if(a==='chkload'){ CUP.txt=$('s-chk').value; CUP.err=chkLoad(CUP.txt); CUP.open=!!CUP.err; if(!CUP.err){ CUP.txt=''; msg='Statement compared.'; } }
+  if(a==='path'){ const R=SET.route[SET.net]; R.off[x]=!R.off[x]; }
+  if(a==='copy'){ copyText(sCsv(SET.stm[SET.net])); return; }
+  saveSet(); render(); if(SUP.err&&$('s-csv')) $('s-csv').focus(); else { const n=[...document.querySelectorAll('#main [data-st]')].find(q=>q.dataset.st===b.dataset.st); if(n) n.focus({preventScroll:true}); } if(msg) toast(msg); }
+function sNum(el,lo,hi){ const v=el.value.trim()===''?NaN:Number(el.value); if(!(v>=lo&&v<=hi)){ toast('Enter a number from '+lo.toLocaleString('en-GB')+' to '+hi.toLocaleString('en-GB')+'.'); return null; } return v; }
+function wireSettle(){ const m=$('main'); m.onclick=sAct; { const nv=m.querySelector('.cside'), cu=nv&&nv.querySelector('[aria-current]'); if(cu&&nv.scrollWidth>nv.clientWidth) nv.scrollLeft=cu.offsetLeft-nv.offsetLeft-12; } const d=sD(), again=el=>{ const i=el.id, q=el.dataset.srate?`[data-srate="${el.dataset.srate}"]`:el.dataset.sdep?`[data-sdep="${el.dataset.sdep}"]`:''; saveSet(); setTimeout(()=>{ const a=document.activeElement, keep=a&&a!==el&&m.contains(a)?(a.id?'#'+a.id:a.dataset.srate?`[data-srate="${a.dataset.srate}"]`:a.dataset.sdep?`[data-sdep="${a.dataset.sdep}"]`:''):''; render(); const n=m.querySelector(keep||(i?'#'+i:q)||'x-none'); if(n) n.focus({preventScroll:true}); },0); };
+  m.querySelectorAll('[data-srate]').forEach(el=>el.onchange=()=>{ const v=sNum(el,0,SET.net==='ven'?50:1000); if(v!=null&&d.stage==='open'){ d.rate[el.dataset.srate]=v; sLog('Changed an agreed rate'); } again(el); });
+  m.querySelectorAll('[data-sdep]').forEach(el=>el.onchange=()=>{ const v=sNum(el,0,1e10); if(v!=null&&d.stage==='open') d.dep[el.dataset.sdep]=Math.round(v*100); again(el); });
+  const on=(id,f)=>{ const el=$(id); if(el) el.onchange=()=>{ f(el); again(el); }; }, R=SET.route[SET.net];
+  on('s-tol',el=>{ const v=sNum(el,0,10); if(v!=null&&d.stage==='open') d.tol=v; });
+  on('s-mem',el=>{ SUP={m:el.value,txt:'',err:'',open:true}; }); on('s-chm',el=>{ SET.chk[SET.net]={m:el.value,lines:null,q:{}}; CUP={txt:'',err:'',open:false}; }); on('s-stm',el=>{ SET.stm[SET.net]=el.value; });
+  on('s-rto',el=>{ R.to=el.value; }); on('s-rpref',el=>{ R.pref=el.value; }); on('s-rmin',el=>{ const v=sNum(el,0,100); if(v!=null) R.min=v; });
+  const f=$('s-file'); if(f) f.onchange=async()=>{ const x=f.files[0]; if(!x) return; if(x.size>200000){ toast('Choose a file under 200 KB.'); return; } SUP.txt=await x.text(); SUP.err=''; render(); toast('File read. Check the rows, then send them.'); };
+  const cf=$('s-chf'); if(cf) cf.onchange=async()=>{ const x=cf.files[0]; if(!x) return; if(x.size>200000){ toast('Choose a file under 200 KB.'); return; } CUP={txt:await x.text(),err:'',open:true}; render(); toast('File read. Check the rows, then compare.'); };
+  const ct=$('s-chk'); if(ct) ct.oninput=()=>{ CUP.txt=ct.value; }; const u1=$('s-upd'); if(u1) u1.ontoggle=()=>{ SUP.open=u1.open; }; const u2=$('s-chd'); if(u2) u2.ontoggle=()=>{ CUP.open=u2.open; };
+  const t=$('s-csv'); if(t) t.oninput=()=>{ SUP.txt=t.value; }; }
+
+/* ---------- Admin: what Settle earns ---------- */
+const SFEE=['telVal','telPct','venVal','venPct','route','routed','member','members','check','checks','share','costs'];
+function setMath(){ const A=ADRAFT.settle||{}; if(!SFEE.every(k=>typeof A[k]==='number'&&isFinite(A[k])&&A[k]>=0)) return 'Fill in every number to see the result.';
+  const tel=A.telVal*A.telPct/100, ven=A.venVal*30*A.venPct/100, rt=A.route*A.routed, mem=A.member*A.members, chk=A.check*A.checks, flow=tel+ven+rt, tot=flow+mem+chk, sh=flow*A.share/100, left=tot-sh-A.costs, f=x=>(x<0?'−':'')+nairaN(Math.abs(Math.round(x))), row=(a,b,c)=>`<tr${c?' class="tot"':''}><td>${c?'<b>'+a+'</b>':a}</td><td class="r">${c?'<b>'+b+'</b>':b}</td></tr>`;
+  return `<div class="tw"><table><tbody>${row('Telecom, share of value settled',f(tel))}${row('Vending, share of value settled',f(ven))}${row('Routing',f(rt))}${row('From the flow',f(flow),1)}${row('Settlement memberships',f(mem))}${row('Companies checking their settler',f(chk))}${row('Income a month',f(tot),1)}${row('Partners’ share of the flow','−'+f(sh))}${row('Running costs','−'+f(A.costs))}${row('Left for Linilis a month',f(left),1)}${row('Over a year',f(left*12))}</tbody></table></div><p class="note">${tot>0?Math.round(flow/tot*100)+'% of income comes from the flow of transactions.':''}</p>`; }
+function adminSettle(){ return `<div class="rowh"><h1>Settle fees</h1><a class="btn soft small" href="#settle">View the Settle page</a></div><p class="muted" style="max-width:76ch">For your planning only. Visitors do not see these figures. The traffic comes from the made-up examples, and the rates are trial rates, not a forecast.</p>
+  <div class="two"><div class="stack"><div class="panel"><h3>From the flow</h3><p class="note">Charged on the value before netting, so good netting does not reduce what Linilis earns.</p><div class="fgrid">${afld('Telecom value a month (₦)','settle.telVal','number','','min="0"')}${afld('Telecom rate (%)','settle.telPct','number','','min="0" max="5" step="0.01"')}${afld('Vending value a day (₦)','settle.venVal','number','Counted for 30 days.','min="0"')}${afld('Vending rate (%)','settle.venPct','number','Keep it well below the seller’s commission.','min="0" max="5" step="0.01"')}${afld('Routing fee for each success (₦)','settle.route','number','','min="0" step="0.01"')}${afld('Successes routed a month','settle.routed','number','','min="0" step="1000"')}${afld('Partners’ share of the flow (%)','settle.share','number','Settlement bank, exchange or switch.','min="0" max="100"')}</div></div>
+    <div class="panel"><h3>Steady monthly fees</h3><div class="fgrid">${afld('Membership for each member (₦)','settle.member','number','','min="0"')}${afld('Members','settle.members','number','The two examples have nine.','min="0" step="1"')}${afld('Settler check, each company (₦)','settle.check','number','No partner is needed, so none of it is shared.','min="0"')}${afld('Companies using the check','settle.checks','number','','min="0" step="1"')}${afld('Running costs a month (₦)','settle.costs','number','Staff, hosting, security and support.','min="0"')}</div></div></div>
+    <div class="panel"><h3>What it earns</h3><div id="setMath" aria-live="polite">${setMath()}</div><p class="note">Not included: one-time connection fees, any share of interest on deposits, and normal Linilis fees when the customer also pays through Linilis. Do not charge a settlement fee on top of that fee for the same sale.</p></div></div>`; }
+
+/* ---------- Styles and registration ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style id="setlcss">
+.setl h1{font-size:30px;font-weight:800}.setl .kpi b{font-size:21px}.setl .kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.setl .callout.rowh .btn{flex:none}
+.ssample{background:var(--sunk);border-radius:10px;padding:9px 13px;font-size:13.5px;color:var(--muted)}.ssample b{color:var(--ink)}
+.stabs{display:flex;gap:8px;flex-wrap:wrap}.stabs button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:14px}.stabs svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stabs button[aria-pressed="true"]{background:var(--band);color:#fff;border-color:var(--band)}.stabs button[aria-pressed="true"] svg{stroke:var(--lemon)}
+.ssteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.ssteps li{border-top:4px solid var(--line);padding-top:7px;font-size:13px;font-weight:600;color:var(--muted)}.ssteps li.d{border-color:var(--good);color:var(--ink)}.ssteps li.n{border-color:var(--red);color:var(--red-ink)}
+.sbars{display:grid;gap:12px}.sbars>div{display:grid;grid-template-columns:150px minmax(0,1fr) 200px;gap:14px;align-items:center;font-size:14px}.sbars>div>b{text-align:right}.sbars i{position:relative;height:18px;background:var(--sunk);border-radius:4px}.sbars i::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}.sbars em{position:absolute;top:0;bottom:0}.sbars em.g{left:50%;background:var(--good);border-radius:0 4px 4px 0}.sbars em.p{right:50%;background:var(--red);border-radius:4px 0 0 4px}
+.setl table.matrix td{white-space:nowrap}.setl tr.tot td{background:var(--sunk)}.setl.cpage td input[type=number]{min-width:140px;max-width:170px;text-align:right}.setl table.matrix{font-size:13px}.setl table.matrix td,.setl table.matrix th{padding-inline:7px}
+.srec td:first-child{min-width:170px}
+.schk>div{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.schk b{font:800 22px var(--display);font-variant-numeric:tabular-nums}.schk .t{border:0}.schk .t b{color:var(--red-ink)}.setl summary{cursor:pointer;min-height:28px}.setl details.panel{display:block}.setl .ro .btn,.setl .ro a{flex:none}.setl td .pill+br+.pill{margin-top:4px}
+.snet{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--band);color:#fff;border-radius:12px;padding:14px 18px;font-weight:600}.snet b{font:800 24px var(--display);color:var(--lemon);font-variant-numeric:tabular-nums}
+.sstm .lpm{background:#151112;border-radius:8px;padding:3px 10px}
+.phead.shero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}.shl{display:flex;flex-direction:column;gap:14px;min-width:0}.phead.shero h1{font-size:clamp(32px,4vw,48px)}
+.sfig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.sfig figure{margin:0;background:var(--band-raise);border:1px solid var(--band-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}.sfig svg{width:100%;height:auto;font-family:var(--body)}.sfig figcaption{font-size:13.5px;font-weight:600;text-align:center;color:var(--band-muted)}
+.scyc{list-style:none;counter-reset:c;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.scyc li{counter-increment:c;border-top:4px solid var(--red);padding-top:12px;display:flex;flex-direction:column;gap:4px;font-size:14px}.scyc li b{font-size:16px}.scyc li b::before{content:counter(c) ". "}.scyc span{color:var(--muted)}
+@media (max-width:940px){.phead.shero .wrap{grid-template-columns:minmax(0,1fr)}.scyc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.setl .kpis,.setl .kpis.k3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setl .kpi b{font-size:17px}.sfig,.scyc{grid-template-columns:minmax(0,1fr)}.sbars>div{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.sbars i{grid-column:1/-1;grid-row:2}.ssteps li{font-size:11.5px}}
+</style>`);
+const sGate = f => () => feat('settle') ? f() : offPage('Settle');
+const sWire = () => { if(feat('settle')) wireSettle(); };
+Object.assign(ROUTES,{settle:[sGate(pageSettle),sWire],'settle-desk':[sGate(pgDesk),sWire],'settle-members':[sGate(pgMembers),sWire],'settle-records':[sGate(pgRecords),sWire],'settle-disputes':[sGate(pgDisputes),sWire],'settle-netting':[sGate(pgNetting),sWire],'settle-payments':[sGate(pgPayments),sWire],'settle-statements':[sGate(pgStatements),sWire],'settle-routing':[sGate(pgRouting),sWire],'settle-connect':[sGate(pgConnect),sWire],'settle-check':[sGate(pgCheck),sWire],'admin-settle':[adminSettle]});
+SNAV.filter(n=>n[0]!=='g').forEach(n=>NOPOP.push(n[0]));
+{ const i=ANAV.findIndex(n=>n[0]==='admin-affiliates'); ANAV.splice(i+1,0,['admin-settle','Settle fees','net']); }
+{ const base=wireAdmin; wireAdmin=function(){ base(); const el=$('setMath'); if(!el) return; const m=$('main'), prev=m.oninput; m.oninput=e=>{ prev(e); el.innerHTML=setMath(); }; }; }
+{ const base=validateCfg; validateCfg=function(c){ const e=base(c); if(e) return e; const A=c.settle||{}; if(!SFEE.every(k=>typeof A[k]==='number'&&isFinite(A[k])&&A[k]>=0)||A.share>100||A.telPct>5||A.venPct>5) return 'Settle fees must be zero or more, the rates no more than 5%, and the partners’ share no more than 100%.'; return ''; }; }
 
 render();
 </script>

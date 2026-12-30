@@ -220,3 +220,17 @@ Everfreshly, The Springs, GreatHall and SpacePlacers open `https://www.linilis.c
 - **Affiliate links**: `https://www.linilis.com/?aff=LNF-123456` keeps the code in the visitor's browser and adds it to any lead they send.
 - **Backend still to build:** store and approve affiliates, link the code to each new account, block self-referrals, apply the wait and limit, calculate and pay earnings, and keep the rate each affiliate agreed.
 - **One photo, one place:** pages with their own photo are listed in `PAGE_PHOTO`. Photos added in Admin → Site content → People photos are placed once each on the pages in `ART`. Pages without a photo show icon artwork.
+
+## Linilis Settle (added 30 December 2026)
+
+Settlement between companies, with two worked examples: telecom interconnect, and airtime, data, power and TV vending. The code sits in the block marked **SETTLE** near the end of `index.html`. Switch it on or off in **Admin portal → Features → Settle**.
+
+- **Public page (`#settle`)** and a sample workspace: desk, members and rates, connections, records and matching, disputes, netting and approval, payments, statements and routing.
+- **Check your settler (`#settle-check`)**: one company hires Linilis to compare its own records with the main settler's statement. Linilis does not check a settlement it runs itself.
+- **Settle fees (`#admin-settle`)**: a planning page. Telecom 0.2% and vending 0.1% of the value before netting are trial rates.
+- **Everything in the workspace is a sample.** Companies, rates, traffic, connections and bank confirmations are made up, no money moves, and state stays in the browser under `ln-settle`.
+
+### Before real use
+- Move records, rates, approvals and the ledger to a server and database. Preparer and approver must be separate logins.
+- Replace the simulated feeds with signed ones, counting each reference once only.
+- A licensed settlement bank holds and moves the money. A licensed exchange (NCC) or switch (CBN) carries the traffic. Confirm with counsel which licence Linilis itself needs.
